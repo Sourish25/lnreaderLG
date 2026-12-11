@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     paddingTop: 30,
   },
   icon: {
-    borderRadius: 30,
+    borderRadius: 16,
   },
   metadataContainer: {
     marginVertical: 4,
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   picture: {
-    borderRadius: 8,
+    borderRadius: 12,
   },
   statsContainer: {
     flexDirection: 'row',
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   text: {
-    borderRadius: 8,
+    borderRadius: 6,
     marginTop: 5,
   },
 });

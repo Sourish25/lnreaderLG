@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   listText: {
-    borderRadius: 4,
+    borderRadius: 6,
     marginLeft: 16,
     marginRight: 8,
   },
@@ -112,10 +112,10 @@ const styles = StyleSheet.create({
     padding: 4.8,
   },
   picture: {
-    borderRadius: 4,
+    borderRadius: 12,
   },
   text: {
-    borderRadius: 8,
+    borderRadius: 6,
     marginTop: 5,
   },
 });

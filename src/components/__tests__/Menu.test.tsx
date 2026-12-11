@@ -2,6 +2,7 @@ import './mocks';
 import { fireEvent, render, screen } from '@test-utils';
 
 import Menu from '../Menu';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 const mockUseTheme = jest.fn();
 
@@ -73,7 +74,17 @@ describe('Menu', () => {
     expect(onDismiss).not.toHaveBeenCalled();
   });
 
-  it('uses Material 3 container and item tokens', () => {
+  it('uses Folio container and item tokens', () => {
+    const tokens = getFolioTokens({
+      isDark: false,
+      onSurface: '#1d1b20',
+      rippleColor: '#1d1b201f',
+      shadow: '#000000',
+      surface: '#fffbfe',
+      surface2: '#f7f2fa',
+      surfaceContainerLow: '#f7f2fa',
+    });
+
     render(
       <Menu anchor={<></>} onDismiss={() => {}} visible>
         <Menu.Item onPress={() => {}} title="Open" />
@@ -83,14 +94,16 @@ describe('Menu', () => {
     expect(
       screen.getByTestId('menu', { includeHiddenElements: true }),
     ).toHaveStyle({
-      backgroundColor: '#f7f2fa',
-      borderRadius: 4,
-      elevation: 2,
+      backgroundColor: tokens.chromeElevated,
+      borderColor: tokens.rimTop,
+      borderRadius: FOLIO_RADII.button,
+      borderWidth: 1,
+      elevation: 6,
       minWidth: 112,
     });
     expect(screen.getByRole('menuitem', { name: 'Open' })).toHaveStyle({
       minHeight: 48,
-      paddingHorizontal: 12,
+      paddingHorizontal: 14,
       paddingVertical: 8,
     });
     expect(screen.getByText('Open')).toHaveStyle({

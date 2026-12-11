@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { AnimatedFAB } from 'react-native-paper';
 import { ThemeColors } from '@theme/types';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { NOVEL_FAB_HEIGHT, NOVEL_FAB_MARGIN } from '../novelLayout';
 
 interface NovelFloatingActionsProps {
@@ -27,19 +28,30 @@ const NovelFloatingActions = ({
   showScrollToTop,
   theme,
 }: NovelFloatingActionsProps) => {
+  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
   const scrollToTopStyle = useMemo(
     () => [
       styles.scrollToTop,
-      { backgroundColor: theme.surface2, marginBottom: bottomInset },
+      {
+        backgroundColor: tokens.chromeElevated,
+        borderColor: tokens.rimTop,
+        marginBottom: bottomInset,
+        shadowColor: tokens.shadowColor,
+      },
     ],
-    [bottomInset, theme.surface2],
+    [bottomInset, tokens.chromeElevated, tokens.rimTop, tokens.shadowColor],
   );
   const continueStyle = useMemo(
     () => [
       styles.continue,
-      { backgroundColor: theme.primary, marginBottom: bottomInset },
+      {
+        backgroundColor: theme.primary,
+        borderColor: tokens.activePillRim,
+        marginBottom: bottomInset,
+        shadowColor: tokens.shadowColor,
+      },
     ],
-    [bottomInset, theme.primary],
+    [bottomInset, theme.primary, tokens.activePillRim, tokens.shadowColor],
   );
 
   return (
@@ -74,14 +86,20 @@ export default memo(NovelFloatingActions);
 
 const styles = StyleSheet.create({
   continue: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
     bottom: NOVEL_FAB_MARGIN,
+    elevation: 6,
     height: NOVEL_FAB_HEIGHT,
     margin: NOVEL_FAB_MARGIN,
     position: 'absolute',
     right: 0,
   },
   scrollToTop: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
     bottom: NOVEL_FAB_MARGIN,
+    elevation: 5,
     position: 'absolute',
   },
 });

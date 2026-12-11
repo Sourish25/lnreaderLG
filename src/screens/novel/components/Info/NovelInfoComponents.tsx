@@ -46,37 +46,71 @@ const CoverImage = memo(
     const [failedUri, setFailedUri] = useState<string>();
     const { reduceAppAnimations = false } = useAppSettings();
     const overlayBg = useMemo(
-      () => color(theme.background).alpha(0.7).string(),
-      [theme.background],
+      () =>
+        color(theme.background)
+          .alpha(theme.isDark ? 0.56 : 0.62)
+          .string(),
+      [theme.background, theme.isDark],
     );
     const overlayStyle = useMemo(
       () => [{ backgroundColor: overlayBg }, styles.flex1],
       [overlayBg],
     );
+    const accentWashColors = useMemo(
+      () =>
+        [
+          color(theme.primary ?? theme.background)
+            .alpha(theme.isDark ? 0.14 : 0.08)
+            .string(),
+          'rgba(0,0,0,0)',
+        ] as const,
+      [theme.background, theme.isDark, theme.primary],
+    );
     const gradientColors = useMemo(
-      () => ['rgba(0,0,0,0)', theme.background] as const,
+      () =>
+        [
+          color(theme.background).alpha(0.12).string(),
+          theme.background,
+        ] as const,
       [theme.background],
     );
 
     if (hideBackdrop) {
-      return <View>{children}</View>;
+      return (
+        <View>
+          <LinearGradient
+            colors={accentWashColors}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.9, y: 1 }}
+          >
+            {children}
+          </LinearGradient>
+        </View>
+      );
     }
 
     const showPlaceholder =
       isMissingNovelCover(source.uri) || failedUri === source.uri;
     const content = (
       <View style={overlayStyle}>
-        {!showPlaceholder ? (
-          <LinearGradient
-            colors={gradientColors}
-            locations={GRADIENT_LOCATIONS}
-            style={styles.linearGradient}
-          >
-            {children}
-          </LinearGradient>
-        ) : (
-          children
-        )}
+        <LinearGradient
+          colors={accentWashColors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0.85, y: 0.85 }}
+          style={styles.flex1}
+        >
+          {!showPlaceholder ? (
+            <LinearGradient
+              colors={gradientColors}
+              locations={GRADIENT_LOCATIONS}
+              style={styles.linearGradient}
+            >
+              {children}
+            </LinearGradient>
+          ) : (
+            children
+          )}
+        </LinearGradient>
       </View>
     );
 
@@ -384,22 +418,34 @@ const styles = StyleSheet.create({
   novelInfoContainer: {
     flexDirection: 'row',
     margin: 16,
-    marginBottom: 0,
+    marginBottom: 4,
     marginTop: 28,
-    paddingTop: 90,
+    paddingTop: 92,
   },
   novelThumbnail: {
-    borderRadius: 6,
+    borderColor: 'rgba(128,128,128,0.28)',
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     height: 150,
     width: 100,
   },
   novelThumbnailContainer: {
+    borderRadius: 12,
+    elevation: 8,
     height: 150,
     marginHorizontal: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.28,
+    shadowRadius: 10,
     width: 100,
   },
   novelTitle: {
-    fontSize: 20,
+    fontSize: 21,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    lineHeight: 26,
+    marginBottom: 4,
   },
   zIndex: { zIndex: 10 },
 });

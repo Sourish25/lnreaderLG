@@ -21,6 +21,7 @@ import SourceScreenSkeletonLoading from '@screens/browse/loadingAnimation/Source
 import NovelCoverImage from './NovelCoverImage';
 import { useNovelCoverLayout } from './NovelCoverLayoutContext';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 interface UnreadBadgeProps {
   showDownloadBadges: boolean;
@@ -90,6 +91,7 @@ function NovelCover<
 }: INovelCover<TNovel>) {
   const selectionActive =
     hasSelection ?? (selectedNovelIds != null && selectedNovelIds.length > 0);
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
   const {
     coverHeight,
     coverWidth,
@@ -121,12 +123,17 @@ function NovelCover<
           event.stopPropagation();
           onContinueReading();
         }}
-        style={[
+        style={({ pressed }) => [
           styles.continueReadingButton,
-          { backgroundColor: Color(theme.primary).alpha(0.9).string() },
+          {
+            backgroundColor: Color(theme.primary).alpha(0.92).string(),
+            borderColor: tokens.activePillRim,
+            shadowColor: tokens.shadowColor,
+          },
+          pressed && styles.continuePressed,
         ]}
       >
-        <MaterialCommunityIcons name="play" size={20} color={theme.onPrimary} />
+        <MaterialCommunityIcons name="play" size={19} color={theme.onPrimary} />
       </Pressable>
     ) : null;
 
@@ -202,9 +209,10 @@ function NovelCover<
           iconSize={36}
           style={[
             {
+              borderColor: tokens.inkHairline,
               height: coverHeight,
             },
-            styles.standardBorderRadius,
+            styles.coverFrame,
             libraryStatus && styles.opacityPoint5,
           ]}
         />
@@ -292,7 +300,8 @@ const ComfortableTitle = ({
 const CompactTitle = ({ novelName }: { novelName: string }) => (
   <View style={styles.titleContainer}>
     <LinearGradient
-      colors={['transparent', 'rgba(0,0,0,0.7)']}
+      colors={['transparent', 'rgba(10,12,16,0.42)', 'rgba(10,12,16,0.88)']}
+      locations={[0, 0.45, 1]}
       style={styles.linearGradient}
     >
       <Text numberOfLines={2} style={[styles.title, styles.compactTitle]}>
@@ -375,12 +384,12 @@ const DownloadBadge: React.FC<DownloadBadgeProps> = ({
 
 const styles = StyleSheet.create({
   LeftBorderRadius: {
-    borderBottomLeftRadius: 4,
-    borderTopLeftRadius: 4,
+    borderBottomLeftRadius: 6,
+    borderTopLeftRadius: 6,
   },
   RightBorderRadius: {
-    borderBottomRightRadius: 4,
-    borderTopRightRadius: 4,
+    borderBottomRightRadius: 6,
+    borderTopRightRadius: 6,
   },
   activityBadge: {
     marginHorizontal: 4,
@@ -400,46 +409,60 @@ const styles = StyleSheet.create({
     textShadowRadius: 10,
   },
   compactTitleContainer: {
-    bottom: 4,
-    left: 4,
+    bottom: 5,
+    left: 5,
     position: 'absolute',
-    right: 4,
+    right: 5,
+  },
+  continuePressed: {
+    opacity: 0.85,
   },
   continueReadingButton: {
     alignItems: 'center',
-    borderRadius: 8,
-    height: 36,
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: 1,
+    elevation: 4,
+    height: 34,
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 36,
+    width: 34,
   },
   continueReadingOverlay: {
     position: 'absolute',
     right: 12,
   },
+  coverFrame: {
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   downloadBadge: {
-    borderBottomLeftRadius: 4,
-    borderTopLeftRadius: 4,
+    borderBottomLeftRadius: 6,
+    borderTopLeftRadius: 6,
     fontSize: 12,
-    paddingHorizontal: 5,
-    paddingTop: 2,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
   extensionIcon: {
-    borderRadius: 4,
+    borderRadius: 6,
     height: 42,
     width: 42,
   },
   inLibraryBadge: {
-    fontSize: 12,
-    paddingHorizontal: 4,
+    fontSize: 11,
+    fontWeight: '700',
+    paddingHorizontal: 6,
     paddingVertical: 2,
   },
   linearGradient: {
-    borderRadius: 4,
+    borderBottomLeftRadius: FOLIO_RADII.chip,
+    borderBottomRightRadius: FOLIO_RADII.chip,
+    paddingTop: 12,
   },
   listView: {
     alignItems: 'center',
-    borderRadius: 4,
+    borderRadius: 6,
     flex: 1,
     flexDirection: 'row',
     paddingHorizontal: 12,
@@ -447,7 +470,7 @@ const styles = StyleSheet.create({
   },
 
   opac: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     flex: 1,
     padding: 4.8,
   },
@@ -457,10 +480,10 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   standardBorderRadius: {
-    borderRadius: 4,
+    borderRadius: 6,
   },
   standardNovelCover: {
-    borderRadius: 6,
+    borderRadius: FOLIO_RADII.chip,
     overflow: 'hidden',
   },
   title: {
@@ -469,14 +492,16 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   titleContainer: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     flex: 1,
   },
   unreadBadge: {
-    borderBottomRightRadius: 4,
-    borderTopRightRadius: 4,
+    borderBottomRightRadius: 6,
+    borderTopRightRadius: 6,
     fontSize: 12,
-    paddingHorizontal: 4,
-    paddingTop: 2,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
 });

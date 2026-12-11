@@ -4,7 +4,7 @@ import { IconButton } from 'react-native-paper';
 import color from 'color';
 import { ThemeColors } from '@theme/types';
 import { Row } from '@components/Common';
-import { borderColor } from '@theme/colors';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 interface PagePaginationControlProps {
   pages: string[];
@@ -21,6 +21,7 @@ const PagePaginationControl: React.FC<PagePaginationControlProps> = ({
   onOpenDrawer,
   theme,
 }) => {
+  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
   const totalPages = pages.length;
 
   const pageIndices = useMemo(() => {
@@ -90,8 +91,8 @@ const PagePaginationControl: React.FC<PagePaginationControlProps> = ({
           styles.button,
           styles.navButton,
           {
-            borderColor: borderColor,
-            backgroundColor: theme.surface,
+            borderColor: tokens.inkHairline,
+            backgroundColor: tokens.chromeSurface,
           },
           !canGoPrevious && styles.disabledButton,
         ]}
@@ -117,8 +118,8 @@ const PagePaginationControl: React.FC<PagePaginationControlProps> = ({
                   styles.button,
                   styles.ellipsisButton,
                   {
-                    borderColor: borderColor,
-                    backgroundColor: theme.surface,
+                    borderColor: tokens.inkHairline,
+                    backgroundColor: tokens.chromeSurface,
                   },
                 ]}
                 onPress={onOpenDrawer}
@@ -138,10 +139,15 @@ const PagePaginationControl: React.FC<PagePaginationControlProps> = ({
               key={`page-${pageIndex}`}
               style={[
                 styles.button,
-                {
-                  backgroundColor: isActive ? theme.primary : theme.surface,
-                },
-                isActive ? styles.activeButton : styles.inactiveButton,
+                isActive
+                  ? {
+                      backgroundColor: theme.primary,
+                      borderColor: tokens.activePillRim,
+                    }
+                  : {
+                      backgroundColor: tokens.chromeSurface,
+                      borderColor: tokens.inkHairline,
+                    },
               ]}
               onPress={() => handlePagePress(pageIndex)}
               android_ripple={{
@@ -172,8 +178,8 @@ const PagePaginationControl: React.FC<PagePaginationControlProps> = ({
           styles.button,
           styles.navButton,
           {
-            borderColor: borderColor,
-            backgroundColor: theme.surface,
+            borderColor: tokens.inkHairline,
+            backgroundColor: tokens.chromeSurface,
           },
           !canGoNext && styles.disabledButton,
         ]}
@@ -195,7 +201,7 @@ const PagePaginationControl: React.FC<PagePaginationControlProps> = ({
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     borderWidth: 1,
     height: 40,
     justifyContent: 'center',
@@ -211,7 +217,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   disabledButton: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
   ellipsisButton: {
     borderStyle: 'dashed',
@@ -235,21 +241,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pageText: {
-    fontSize: 15,
+    fontSize: 14,
+    fontVariant: ['tabular-nums'],
     letterSpacing: 0.15,
     maxWidth: 80,
   },
-  activeButton: {
-    borderColor: 'transparent',
-  },
-  inactiveButton: {
-    borderColor: borderColor,
-  },
   activePageText: {
-    fontWeight: '600',
+    fontWeight: '700',
   },
   inactivePageText: {
-    fontWeight: '400',
+    fontWeight: '500',
   },
 });
 

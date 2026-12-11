@@ -26,6 +26,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMeasureInWindow } from '@components/BottomSheet/measureInWindow';
 import { getAvailableMenuWidth, getMenuPosition } from './layout';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 const MAX_MENU_WIDTH = 280;
 const MAX_MENU_HEIGHT_RATIO = 0.6;
@@ -94,6 +95,7 @@ const MenuPopup = ({
   fullWidth,
 }: MenuPopupProps) => {
   const theme = useTheme();
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
   const insets = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
@@ -181,8 +183,8 @@ const MenuPopup = ({
           style={[
             styles.menuContainer,
             {
-              backgroundColor:
-                theme.surfaceContainerLow ?? theme.surface2 ?? theme.surface,
+              backgroundColor: tokens.chromeElevated,
+              borderColor: tokens.rimTop,
             },
             contentStyle,
             menuPosition,
@@ -233,24 +235,25 @@ const styles = StyleSheet.create({
   },
   menuContainer: {
     borderCurve: 'continuous',
-    borderRadius: 4,
-    elevation: 2,
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
+    elevation: 6,
     minWidth: 112,
     shadowOffset: {
       width: 0,
-      height: 1,
+      height: 4,
     },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
+    shadowOpacity: 0.24,
+    shadowRadius: 8,
     overflow: 'hidden',
     position: 'absolute',
     zIndex: 1,
   },
   menuContent: {
-    paddingVertical: 8,
+    paddingVertical: 6,
   },
   menuItem: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 8,
     minHeight: 48,
     justifyContent: 'center',

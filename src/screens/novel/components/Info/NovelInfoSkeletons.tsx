@@ -155,9 +155,9 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   buttonSkeleton: {
-    borderRadius: 8,
+    borderRadius: 16,
     flex: 1,
-    height: 52,
+    height: 56,
     overflow: 'hidden',
   },
   buttonSkeletonGradient: {
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     width: '60%',
   },
   chapterCountSkeleton: {
-    borderRadius: 4,
+    borderRadius: 6,
     height: 14,
     marginHorizontal: 16,
     overflow: 'hidden',
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   infoSkeletonBar: {
-    borderRadius: 4,
+    borderRadius: 6,
     height: 14,
     overflow: 'hidden',
   },

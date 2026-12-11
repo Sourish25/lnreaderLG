@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
 
-import color from 'color';
 import { ThemeColors } from '@theme/types';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { type ImageRequestInit, NovelItem } from '@plugins/types';
 import { NovelInfo } from '@database/types';
 import NovelCoverImage from './NovelCoverImage';
@@ -32,14 +32,16 @@ const ListView = ({
   continueReadingButton,
   requestInit,
 }: ListViewProps) => {
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
   const fadedImage = { opacity: inLibraryBadge ? 0.5 : 1 };
   return (
     <Pressable
       android_ripple={{ color: theme.rippleColor }}
       style={[
         styles.listView,
+        { borderBottomColor: tokens.inkHairline },
         isSelected && {
-          backgroundColor: color(theme.primary).alpha(0.12).string(),
+          backgroundColor: tokens.activePillTop,
         },
       ]}
       onPress={onPress}
@@ -50,7 +52,11 @@ const ListView = ({
         requestInit={requestInit}
         theme={theme}
         iconSize={20}
-        style={[styles.extensionIcon, fadedImage]}
+        style={[
+          styles.extensionIcon,
+          { borderColor: tokens.inkHairline },
+          fadedImage,
+        ]}
       />
       <Text
         style={[{ color: theme.onSurface }, styles.novelName]}
@@ -77,22 +83,26 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   extensionIcon: {
-    borderRadius: 4,
-    height: 40,
-    width: 40,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 44,
+    width: 44,
   },
   listView: {
     alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderRadius: FOLIO_RADII.chip,
     flex: 1,
     flexDirection: 'row',
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 9,
   },
   novelName: {
     flex: 1,
     flexWrap: 'wrap',
     fontSize: 15,
-    marginStart: 16,
+    fontWeight: '600',
+    marginStart: 14,
     paddingEnd: 8,
   },
 });

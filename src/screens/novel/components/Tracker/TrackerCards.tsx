@@ -1,8 +1,9 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconButton } from 'react-native-paper';
 
 import { useTheme } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import {
   getAniListScoreFormatting,
   getKitsuScoreFormatting,
@@ -47,7 +48,8 @@ export const TrackedItemCard: React.FC<TrackedItemCardProps> = ({
   icon,
 }) => {
   const theme = useTheme();
-  const borderColor = 'rgba(0, 0, 0, 0.12)';
+  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
+  const borderColor = tokens.inkHairline;
 
   const renderScore = useCallback(() => {
     if (trackItem.score === 0) {
@@ -82,7 +84,15 @@ export const TrackedItemCard: React.FC<TrackedItemCardProps> = ({
   }, [trackItem.progress, trackItem.totalChapters]);
 
   return (
-    <View style={[{ backgroundColor: theme.surface }, styles.cardContainer]}>
+    <View
+      style={[
+        {
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
+        },
+        styles.cardContainer,
+      ]}
+    >
       <View style={[styles.titleContainer, { borderBottomColor: borderColor }]}>
         <Image source={icon} style={styles.trackerIcon} fadeDuration={0} />
         <View style={styles.listItemContainer}>
@@ -150,8 +160,10 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   cardContainer: {
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
     margin: 8,
+    overflow: 'hidden',
   },
   flex1: {
     flex: 1,
@@ -193,7 +205,7 @@ const styles = StyleSheet.create({
     height: 50,
   },
   trackerIcon: {
-    borderRadius: 8,
+    borderRadius: 10,
     height: 40,
     width: 40,
   },

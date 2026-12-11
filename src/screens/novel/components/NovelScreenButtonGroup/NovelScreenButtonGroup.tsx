@@ -36,25 +36,53 @@ const NButton = ({
   color?: string;
   theme: ThemeColors;
 }) => {
+  const tokens = theme.folio;
+  const isActive = Boolean(color);
+  const slotStyle = isActive
+    ? {
+        backgroundColor:
+          tokens?.activePillTop ??
+          theme.secondaryContainer ??
+          'rgba(103, 80, 164, 0.14)',
+        borderColor: tokens?.activePillRim ?? color,
+      }
+    : {
+        backgroundColor:
+          tokens?.chromeSurface ??
+          theme.surfaceContainerHigh ??
+          'rgba(128, 128, 128, 0.08)',
+        borderColor: tokens?.inkHairline ?? 'rgba(128, 128, 128, 0.18)',
+      };
+
   return (
     <Animated.View
       entering={ZoomIn.duration(150)}
       exiting={ZoomOut.duration(150)}
       collapsable={false}
-      style={styles.buttonContainer}
+      style={[styles.buttonContainer, slotStyle]}
     >
       <Pressable
         android_ripple={{ color: theme.rippleColor }}
         onPress={onPress}
         onLongPress={onLongPress}
-        style={styles.button}
+        style={({ pressed }) => [
+          styles.button,
+          pressed && styles.buttonPressed,
+        ]}
       >
         <MaterialCommunityIcons
           name={icon}
           color={color ?? theme.outline}
-          size={24}
+          size={22}
         />
-        <Text style={[styles.buttonLabel, { color: color ?? theme.outline }]}>
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.buttonLabel,
+            { color: color ?? theme.outline },
+            isActive && styles.buttonLabelActive,
+          ]}
+        >
           {label}
         </Text>
       </Pressable>
@@ -211,23 +239,32 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
+    paddingHorizontal: 4,
+    paddingVertical: 10,
   },
   buttonContainer: {
-    borderRadius: 50,
+    borderRadius: 16,
+    borderWidth: 1,
     flex: 1,
-    marginHorizontal: 4,
     overflow: 'hidden',
   },
   buttonGroupContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    gap: 8,
+    justifyContent: 'space-between',
     marginHorizontal: 16,
-    paddingTop: 8,
+    paddingBottom: 4,
+    paddingTop: 10,
   },
   buttonLabel: {
     fontSize: 12,
     marginTop: 4,
     textAlign: 'center',
+  },
+  buttonLabelActive: {
+    fontWeight: '600',
+  },
+  buttonPressed: {
+    opacity: 0.78,
   },
 });

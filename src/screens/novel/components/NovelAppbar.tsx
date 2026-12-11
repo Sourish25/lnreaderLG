@@ -11,9 +11,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import ExportNovelAsEpubButton from './ExportNovelAsEpubButton';
 import { NovelInfo } from '@database/types';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { MaterialDesignIconName } from '@type/icon';
 import { NOVEL_APPBAR_HEIGHT } from '../novelLayout';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 const NovelAppbarAction = memo(
   ({
@@ -56,14 +57,17 @@ const Menu = React.memo(
     theme: ThemeColors;
     items: { label: string; onPress: () => void }[];
   }) => {
+    const tokens = useMemo(() => getFolioTokens(theme), [theme]);
     const contentStyle = useMemo(
-      () => ({ backgroundColor: theme.surface2 }),
-      [theme.surface2],
+      () => ({
+        backgroundColor: tokens.chromeElevated,
+        borderColor: tokens.rimTop,
+        borderRadius: FOLIO_RADII.button,
+        borderWidth: 1,
+      }),
+      [tokens.chromeElevated, tokens.rimTop],
     );
-    const itemStyle = useMemo(
-      () => ({ backgroundColor: theme.surface2 }),
-      [theme.surface2],
-    );
+    const itemStyle = useMemo(() => ({ backgroundColor: 'transparent' }), []);
     const titleStyle = useMemo(
       () => ({ color: theme.onSurface }),
       [theme.onSurface],
@@ -126,14 +130,43 @@ const NovelAppbar = ({
   headerOpacity: SharedValue<number>;
   hideActions?: boolean;
 }) => {
+  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
+  const solidBg = tokens.chromeSurface;
+  const hairline = tokens.inkHairline;
+  const pillBg = tokens.chromeElevated;
+  const pillBorder = tokens.rimTop;
+
   const headerOpacityStyle = useAnimatedStyle(() => {
     const backgroundColor = interpolateColor(
       headerOpacity.value,
       [0, 1],
-      ['transparent', theme.surface2 || theme.surface],
+      ['transparent', solidBg],
+    );
+    const borderBottomColor = interpolateColor(
+      headerOpacity.value,
+      [0.35, 1],
+      ['transparent', hairline],
     );
     return {
       backgroundColor,
+      borderBottomColor,
+    };
+  });
+
+  const pillBackdropStyle = useAnimatedStyle(() => {
+    const backgroundColor = interpolateColor(
+      headerOpacity.value,
+      [0, 0.85],
+      [pillBg, 'transparent'],
+    );
+    const borderColor = interpolateColor(
+      headerOpacity.value,
+      [0, 0.85],
+      [pillBorder, 'transparent'],
+    );
+    return {
+      backgroundColor,
+      borderColor,
     };
   });
 
@@ -247,13 +280,17 @@ const NovelAppbar = ({
   return (
     <Animated.View
       exiting={SlideOutUp.duration(250)}
-      style={headerOpacityStyle}
+      style={[styles.container, headerOpacityStyle]}
     >
       <Appbar.Header style={styles.header} theme={headerTheme}>
-        <Appbar.BackAction onPress={goBack} />
+        <Animated.View style={[styles.backPill, pillBackdropStyle]}>
+          <Appbar.BackAction onPress={goBack} />
+        </Animated.View>
 
         {hideActions ? null : (
-          <View style={styles.row}>
+          <Animated.View
+            style={[styles.row, styles.actionGroupPill, pillBackdropStyle]}
+          >
             <ExportNovelAsEpubButton
               novel={novel}
               renderIcon={renderExportIcon}
@@ -293,7 +330,7 @@ const NovelAppbar = ({
               theme={theme}
               items={extraMenuItems}
             />
-          </View>
+          </Animated.View>
         )}
       </Appbar.Header>
     </Animated.View>
@@ -301,10 +338,29 @@ const NovelAppbar = ({
 };
 
 const styles = StyleSheet.create({
+  actionGroupPill: {
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    end: 8,
+    paddingHorizontal: 2,
+  },
+  backPill: {
+    alignItems: 'center',
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 40,
+    justifyContent: 'center',
+    marginStart: 4,
+    width: 40,
+  },
+  container: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   header: {
     height: NOVEL_APPBAR_HEIGHT,
   },
   row: {
+    alignItems: 'center',
     flexDirection: 'row',
     position: 'absolute',
     end: 0,
