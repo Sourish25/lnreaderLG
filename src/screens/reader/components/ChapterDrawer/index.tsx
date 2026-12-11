@@ -6,6 +6,7 @@ import { Button, LoadingScreenV2 } from '@components/index';
 import IconButtonV2 from '@components/IconButtonV2/IconButtonV2';
 import { EdgeInsets, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { useChapterContext } from '@screens/reader/ChapterContext';
 import { useNovelActions, useNovelValue } from '@screens/novel/NovelContext';
@@ -293,8 +294,10 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
 };
 
 const createStylesheet = (theme: ThemeColors, insets: EdgeInsets) => {
+  const tokens = getFolioTokens(theme);
   return StyleSheet.create({
     button: {
+      borderRadius: FOLIO_RADII.pill,
       marginVertical: 4,
     },
     drawer: {
@@ -303,18 +306,19 @@ const createStylesheet = (theme: ThemeColors, insets: EdgeInsets) => {
       paddingTop: insets.top,
     },
     footer: {
-      borderTopColor: theme.outlineVariant,
+      backgroundColor: tokens.chromeSurface,
+      borderTopColor: tokens.inkHairline,
       borderTopWidth: StyleSheet.hairlineWidth,
-      paddingBottom: Math.max(insets.bottom, 8),
+      paddingBottom: Math.max(insets.bottom, 10),
       paddingHorizontal: 16,
-      paddingTop: 8,
+      paddingTop: 10,
     },
     headerCtn: {
       alignItems: 'center',
-      borderBottomColor: theme.outlineVariant,
-      borderBottomWidth: 1,
+      borderBottomColor: tokens.inkHairline,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
-      minHeight: 64,
+      minHeight: 60,
       paddingLeft: 16,
       paddingRight: 4,
       paddingVertical: 8,
@@ -322,9 +326,10 @@ const createStylesheet = (theme: ThemeColors, insets: EdgeInsets) => {
     headerTitle: {
       color: theme.onSurface,
       flex: 1,
-      fontSize: 20,
+      fontSize: 19,
       fontWeight: '600',
-      lineHeight: 28,
+      letterSpacing: -0.25,
+      lineHeight: 26,
     },
   });
 };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   Keyboard,
   StyleSheet,
@@ -9,10 +9,12 @@ import {
 } from 'react-native';
 
 import { IconButtonV2 } from '@components';
+import { useAppSettings } from '@hooks/persisted/useSettings';
+import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { useChapterContext } from '../ChapterContext';
 import { ReaderSearchResult } from '../types';
-import { getString } from '@i18n/translations';
 
 interface ReaderSearchbarProps {
   theme: ThemeColors;
@@ -39,6 +41,12 @@ const ReaderSearchbar = ({
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { searchChapterText, clearChapterSearch, navigateChapterSearch } =
     useChapterContext();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+
   const normalizedSearchText = searchText.trim();
   const hasSearchText = normalizedSearchText.length > 0;
   const hasSpecialCharacter =
@@ -141,10 +149,12 @@ const ReaderSearchbar = ({
     <View style={styles.container}>
       <View style={styles.searchbar}>
         <IconButtonV2
+          accessibilityLabel={getString('common.search')}
           name="magnify"
           color={theme.onSurfaceVariant}
           onPress={() => inputRef.current?.focus()}
-          padding={12}
+          padding={10}
+          size={20}
           theme={theme}
         />
         <TextInput
@@ -162,32 +172,50 @@ const ReaderSearchbar = ({
           value={searchText}
         />
         {hasSearchText && !isSearchBlocked ? (
-          <Text style={[styles.resultText, { color: theme.onSurfaceVariant }]}>
-            {searchResult.current}/{resultTotalText}
-          </Text>
+          <View
+            style={[
+              styles.resultBadge,
+              {
+                backgroundColor: tokens.chromeSurface,
+                borderColor: tokens.inkHairline,
+              },
+            ]}
+          >
+            <Text
+              style={[styles.resultText, { color: theme.onSurfaceVariant }]}
+            >
+              {searchResult.current}/{resultTotalText}
+            </Text>
+          </View>
         ) : null}
         <IconButtonV2
+          accessibilityLabel={getString('readerScreen.previousChapterLabel')}
           name="chevron-up"
           color={theme.onSurface}
           disabled={!hasMatches}
           onPress={() => navigateChapterSearch('PREV', searchText)}
-          padding={12}
+          padding={10}
+          size={22}
           theme={theme}
         />
         <IconButtonV2
+          accessibilityLabel={getString('readerScreen.nextChapterLabel')}
           name="chevron-down"
           color={theme.onSurface}
           disabled={!hasMatches}
           onPress={() => navigateChapterSearch('NEXT', searchText)}
-          padding={12}
+          padding={10}
+          size={22}
           theme={theme}
         />
         {hasSearchText ? (
           <IconButtonV2
+            accessibilityLabel={getString('common.clear')}
             name="close"
             color={theme.onSurface}
             onPress={handleClearSearch}
-            padding={12}
+            padding={10}
+            size={20}
             theme={theme}
           />
         ) : null}
@@ -210,32 +238,42 @@ export default ReaderSearchbar;
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 4,
+    paddingBottom: 4,
+    paddingHorizontal: 6,
+  },
+  helperText: {
+    fontSize: 12,
+    marginBottom: 4,
+    marginTop: 2,
+    paddingHorizontal: 14,
   },
   input: {
     flex: 1,
-    fontSize: 16,
-    height: 56,
+    fontSize: 15,
+    height: 46,
     includeFontPadding: false,
     lineHeight: 20,
     paddingVertical: 0,
     textAlignVertical: 'center',
   },
+  resultBadge: {
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
+    marginRight: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
   resultText: {
     fontSize: 12,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '600',
     includeFontPadding: false,
     lineHeight: 16,
-    minWidth: 44,
     textAlign: 'center',
-  },
-  helperText: {
-    fontSize: 12,
-    marginTop: 4,
-    paddingHorizontal: 16,
   },
   searchbar: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: 56,
+    minHeight: 48,
   },
 });

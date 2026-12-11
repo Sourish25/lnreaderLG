@@ -654,9 +654,12 @@ export interface StringMap {
   'readerScreen.imageSaved': 'string';
   'readerScreen.loadingNextChapter': 'string';
   'readerScreen.nextChapter': 'string';
+  'readerScreen.nextChapterLabel': 'string';
   'readerScreen.nextChapterLoadFailed': 'string';
   'readerScreen.noNextChapter': 'string';
   'readerScreen.noPreviousChapter': 'string';
+  'readerScreen.previousChapterLabel': 'string';
+  'readerScreen.bookmarkChapterLabel': 'string';
   'readerScreen.saveImage': 'string';
   'readerScreen.searchMinLength': 'string';
   'readerScreen.searchPlaceholder': 'string';

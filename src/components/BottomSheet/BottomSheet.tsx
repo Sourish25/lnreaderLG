@@ -22,6 +22,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { useAppSettings, useTheme } from '@hooks/persisted';
 import { runWhenIdle } from '@utils/runWhenIdle';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import { getBottomSheetMaxHeight, toBottomSheetDetents } from './layout';
 import {
   MeasureInWindow,
@@ -104,8 +105,13 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
   const { height, width } = useWindowDimensions();
   const frame = useSafeAreaFrame();
   const theme = useTheme();
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
   const animated = !reduceAppAnimations;
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   // Mounting the content up front makes presenting a pure native animation,
   // but doing it during the host screen's first render would slow that down.
@@ -172,7 +178,11 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
       style={styles.flex}
       grabber={false}
       cornerRadius={CORNER_RADIUS}
-      backgroundColor={theme.surfaceContainerLow ?? theme.surface}
+      backgroundColor={
+        ePaperOptimizations
+          ? theme.surface
+          : (theme.surfaceContainerLow ?? tokens.chromeElevated)
+      }
       dimColor={theme.scrim}
       dimOpacity={DIM_OPACITY}
       onDetentChange={event => onChange?.(event.nativeEvent.index)}
@@ -183,6 +193,14 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
           its container extends behind the navigation bar. */}
       <GestureHandlerRootView style={styles.flex}>
         <View ref={contentRef} style={[styles.flex, { paddingBottom: bottom }]}>
+          <View pointerEvents="none" style={styles.grabberWrap}>
+            <View
+              style={[
+                styles.grabberPill,
+                { backgroundColor: tokens.inkHairline },
+              ]}
+            />
+          </View>
           <MeasureInWindowContext.Provider value={measureInSheet}>
             {children}
           </MeasureInWindowContext.Provider>
@@ -196,4 +214,14 @@ export default React.memo(BottomSheet);
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  grabberPill: {
+    borderRadius: 99,
+    height: 4,
+    width: 38,
+  },
+  grabberWrap: {
+    alignItems: 'center',
+    paddingBottom: 2,
+    paddingTop: 8,
+  },
 });

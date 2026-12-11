@@ -23,6 +23,7 @@ import {
 } from '@hooks/persisted';
 import SheetTabView from '@components/BottomSheet/SheetTabView';
 import { getString } from '@i18n/translations';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 
 import TextSizeSlider from './TextSizeSlider';
 import ReaderThemeSelector from './ReaderThemeSelector';
@@ -250,10 +251,12 @@ const ReaderBottomSheetV2: React.FC<ReaderBottomSheetV2Props> = ({
   bottomSheetRef,
 }) => {
   const theme = useTheme();
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
   const layout = useWindowDimensions();
+  const tokens = getFolioTokens(theme, ePaperOptimizations);
 
-  const tabHeaderColor = theme.surfaceContainerLow ?? theme.surface;
+  const tabHeaderColor = theme.surfaceContainerLow ?? tokens.chromeElevated;
 
   const [index, setIndex] = useState(0);
   const { register, scrollableRef } = useTabScrollables(routes[index].key);
@@ -282,7 +285,7 @@ const ReaderBottomSheetV2: React.FC<ReaderBottomSheetV2Props> = ({
           styles.tabBar,
           {
             backgroundColor: tabHeaderColor,
-            borderBottomColor: theme.outlineVariant,
+            borderBottomColor: tokens.inkHairline,
           },
         ]}
         inactiveColor={theme.onSurfaceVariant}
@@ -290,12 +293,25 @@ const ReaderBottomSheetV2: React.FC<ReaderBottomSheetV2Props> = ({
         pressColor={Color(theme.primary).alpha(0.12).string()}
       />
     ),
-    [theme, tabHeaderColor],
+    [theme, tabHeaderColor, tokens.inkHairline],
   );
 
-  const renderLabel = useCallback(({ route, color }: TabViewLabelProps) => {
-    return <Text style={{ color }}>{route.title}</Text>;
-  }, []);
+  const renderLabel = useCallback(
+    ({ route, color, focused }: TabViewLabelProps) => (
+      <Text
+        style={[
+          styles.tabLabel,
+          {
+            color,
+            fontWeight: focused ? '600' : '500',
+          },
+        ]}
+      >
+        {route.title}
+      </Text>
+    ),
+    [],
+  );
 
   return (
     <BottomSheet
@@ -331,8 +347,12 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   tabBar: {
-    borderBottomWidth: 0.5,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     elevation: 0,
+  },
+  tabLabel: {
+    fontSize: 13.5,
+    letterSpacing: 0.1,
   },
   flex: { flex: 1 },
 });

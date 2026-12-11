@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useChapterReaderSettings, useTheme } from '@hooks/persisted';
 import { Slider } from '@components';
 import { ChapterReaderSettings } from '@hooks/persisted/useSettings';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 type ValueKey<T extends object> = Exclude<
   {
@@ -34,18 +35,31 @@ const ReaderValueChange: React.FC<ReaderValueChangeProps> = ({
   unit = '×',
 }) => {
   const theme = useTheme();
+  const tokens = getFolioTokens(theme);
   const { setChapterReaderSettings, ...settings } = useChapterReaderSettings();
   const [dragValue, setDragValue] = useState<number>();
 
   return (
     <View style={styles.container}>
       <View style={styles.labelRow}>
-        <Text style={[{ color: theme.onSurfaceVariant }, labelStyle]}>
+        <Text
+          style={[styles.label, { color: theme.onSurfaceVariant }, labelStyle]}
+        >
           {label}
         </Text>
-        <Text style={[styles.value, { color: theme.onSurface }]}>
-          {`${(dragValue ?? settings[valueKey]).toFixed(decimals)}${unit}`}
-        </Text>
+        <View
+          style={[
+            styles.valuePill,
+            {
+              backgroundColor: tokens.chromeSurface,
+              borderColor: tokens.inkHairline,
+            },
+          ]}
+        >
+          <Text style={[styles.value, { color: theme.onSurface }]}>
+            {`${(dragValue ?? settings[valueKey]).toFixed(decimals)}${unit}`}
+          </Text>
+        </View>
       </View>
       <Slider
         value={settings[valueKey]}
@@ -67,17 +81,30 @@ const ReaderValueChange: React.FC<ReaderValueChangeProps> = ({
 export default ReaderValueChange;
 
 const styles = StyleSheet.create({
+  label: {
+    fontSize: 13.5,
+    fontWeight: '500',
+  },
   labelRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: 4,
   },
   container: {
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
   value: {
+    fontSize: 12.5,
     fontVariant: ['tabular-nums'],
+    fontWeight: '600',
     textAlign: 'center',
+  },
+  valuePill: {
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
   },
 });

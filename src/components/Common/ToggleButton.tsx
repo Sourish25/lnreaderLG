@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import { ThemeColors } from '../../theme/types';
-import Color from 'color';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { MaterialDesignIconName } from '@type/icon';
 import { Pressable } from 'react-native-gesture-handler';
 
@@ -12,12 +12,15 @@ const getToggleButtonPressableStyle = (
   selected: boolean,
   theme: ThemeColors,
   disabled?: boolean,
-) => ({
-  opacity: disabled ? 0.6 : 1,
-  backgroundColor: selected
-    ? Color(theme.primary).alpha(0.12).string()
-    : 'transparent',
-});
+) => {
+  const tokens = getFolioTokens(theme);
+  return {
+    opacity: disabled ? 0.55 : 1,
+    backgroundColor: selected ? tokens.activePillTop : tokens.chromeSurface,
+    borderColor: selected ? tokens.activePillRim : tokens.inkHairline,
+    borderWidth: StyleSheet.hairlineWidth,
+  };
+};
 
 // --- Components ---
 
@@ -72,44 +75,51 @@ export const ToggleColorButton: React.FC<ToggleColorButtonProps> = ({
   textColor,
   theme,
   onPress,
-}) => (
-  <Pressable
-    accessibilityRole="radio"
-    accessibilityState={{ checked: selected }}
-    android_ripple={{ color: theme.rippleColor, foreground: true }}
-    style={[
-      styles.toggleColorButtonContainer,
-      {
-        borderColor: selected ? theme.primary : 'transparent',
-      },
-    ]}
-    onPress={onPress}
-  >
-    <View
+}) => {
+  const tokens = getFolioTokens(theme);
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      android_ripple={{ color: theme.rippleColor, foreground: true }}
       style={[
-        styles.toggleColorButtonSwatch,
+        styles.toggleColorButtonContainer,
         {
-          backgroundColor,
+          borderColor: selected ? theme.primary : tokens.inkHairline,
         },
       ]}
+      onPress={onPress}
     >
-      <MaterialCommunityIcons
-        name={selected ? 'check' : 'format-color-text'}
-        color={textColor}
-        size={24}
-      />
-    </View>
-  </Pressable>
-);
+      <View
+        style={[
+          styles.toggleColorButtonSwatch,
+          {
+            backgroundColor,
+            borderColor: tokens.inkHairline,
+            borderWidth: StyleSheet.hairlineWidth,
+          },
+        ]}
+      >
+        <MaterialCommunityIcons
+          name={selected ? 'check' : 'format-color-text'}
+          color={textColor}
+          size={22}
+        />
+      </View>
+    </Pressable>
+  );
+};
 
 const styles = StyleSheet.create({
   toggleButtonContainer: {
-    borderRadius: 6,
+    borderRadius: FOLIO_RADII.chip,
     overflow: 'hidden',
-    marginHorizontal: 6,
+    marginHorizontal: 5,
   },
   toggleButtonPressable: {
-    padding: 8,
+    borderRadius: FOLIO_RADII.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
