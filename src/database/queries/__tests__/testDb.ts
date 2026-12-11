@@ -92,8 +92,8 @@ const MIGRATION_STATEMENTS = [
  * @returns Database instance and dbManager
  */
 export function createTestDb() {
-  // Create in-memory database
-  const sqlite = open({ name: ':memory:' });
+  // Pass location: ':memory:' so op-sqlite's Node adapter does not join './:memory:' (invalid on Windows)
+  const sqlite = open({ name: ':memory:', location: ':memory:' });
   // drizzle-orm/op-sqlite expects executeAsync on the client
   (sqlite as any).executeAsync ??= sqlite.execute;
   (sqlite as any).executeRawAsync ??= sqlite.executeRaw;
