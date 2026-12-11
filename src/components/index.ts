@@ -36,3 +36,9 @@ export { default as AnimatedIconButton } from './IconButtonV2/AnimatedIconButton
 export { default as TextInput } from './TextInput';
 export { default as Slider } from './Slider/Slider';
 export type { SliderProps } from './Slider/Slider';
+export { default as FolioSurface } from './FolioSurface/FolioSurface';
+export type {
+  FolioSurfaceDimensions,
+  FolioSurfaceProps,
+  FolioSurfaceVariant,
+} from './FolioSurface/FolioSurface';

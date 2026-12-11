@@ -36,6 +36,22 @@ export interface MD3ThemeType {
   backdrop: string;
 }
 
+export interface FolioSurfaceTokens {
+  chromeSurface: string;
+  chromeElevated: string;
+  chromeTintTop: string;
+  chromeTintBottom: string;
+  rimTop: string;
+  rimMid: string;
+  rimBottom: string;
+  activePillTop: string;
+  activePillBottom: string;
+  activePillRim: string;
+  inkHairline: string;
+  accentGlow: string;
+  shadowColor: string;
+}
+
 export interface ThemeColors extends MD3ThemeType {
   rippleColor?: string;
   surfaceContainerLow?: string;
@@ -43,4 +59,5 @@ export interface ThemeColors extends MD3ThemeType {
   surface2?: string;
   overlay3?: string;
   surfaceReader?: string;
+  folio?: FolioSurfaceTokens;
 }

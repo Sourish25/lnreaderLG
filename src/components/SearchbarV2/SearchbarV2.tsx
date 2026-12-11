@@ -1,17 +1,27 @@
-import React, { memo, useRef, useState } from 'react';
-import {
-  StyleSheet,
-  View,
-  TextInput,
-  type TextInputInstance,
-} from 'react-native';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { StyleSheet, TextInput, type TextInputInstance } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
+import { useSharedValue, withSpring } from 'react-native-reanimated';
 
 import IconButtonV2 from '../IconButtonV2/IconButtonV2';
-import { ThemeColors } from '../../theme/types';
 import Menu from '../Menu';
+import FolioSurface from '../FolioSurface/FolioSurface';
+import { ThemeColors } from '../../theme/types';
 import { MaterialDesignIconName } from '@type/icon';
 import { getString } from '@i18n/translations';
-import { Pressable } from 'react-native-gesture-handler';
+import { useAppSettings } from '@hooks/persisted/useSettings';
+import {
+  FOLIO_RADII,
+  FOLIO_SPRINGS,
+  getFolioTokens,
+} from '@theme/folioDesignSystem';
 
 export interface RightIcon {
   accessibilityLabel?: string;
@@ -52,21 +62,39 @@ const Searchbar: React.FC<SearcbarProps> = ({
   onLeftIconPress,
   theme,
 }) => {
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
+  const instant = reduceAppAnimations || ePaperOptimizations;
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+
   const searchbarRef = useRef<TextInputInstance>(null);
   const focusSearchbar = () => searchbarRef.current?.focus();
   const [extraMenu, showExtraMenu] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const focusProgress = useSharedValue(0);
 
-  const marginTop = 8;
+  useEffect(() => {
+    const target = isFocused ? 1 : 0;
+    focusProgress.value = instant
+      ? target
+      : withSpring(target, FOLIO_SPRINGS.press);
+  }, [isFocused, instant, focusProgress]);
+
+  const handleFocus = useCallback(() => setIsFocused(true), []);
+  const handleBlur = useCallback(() => setIsFocused(false), []);
 
   return (
-    <View
-      style={[
-        styles.searchbarContainer,
-        {
-          marginTop,
-          backgroundColor: theme.surface2,
-        },
-      ]}
+    <FolioSurface
+      theme={theme}
+      variant="capsule"
+      borderRadius={FOLIO_RADII.capsule}
+      ePaper={ePaperOptimizations}
+      focusProgress={focusProgress}
+      style={styles.searchbarContainer}
+      contentStyle={styles.surfaceInner}
     >
       <Pressable
         accessible={false}
@@ -98,6 +126,8 @@ const Searchbar: React.FC<SearcbarProps> = ({
           style={[styles.textInput, { color: theme.onSurface }]}
           placeholder={placeholder}
           placeholderTextColor={theme.onSurfaceVariant}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           onChangeText={onChangeText}
           onSubmitEditing={onSubmitEditing}
           value={searchText}
@@ -135,14 +165,14 @@ const Searchbar: React.FC<SearcbarProps> = ({
               />
             }
             contentStyle={{
-              backgroundColor: theme.surface2,
+              backgroundColor: tokens.chromeElevated,
             }}
           >
-            {menuButtons?.map((button, index) => (
+            {menuButtons.map((button, index) => (
               <Menu.Item
                 key={index}
                 title={button.title}
-                style={{ backgroundColor: theme.surface2 }}
+                style={{ backgroundColor: tokens.chromeElevated }}
                 titleStyle={{
                   color: theme.onSurface,
                 }}
@@ -157,37 +187,33 @@ const Searchbar: React.FC<SearcbarProps> = ({
           </Menu>
         ) : null}
       </Pressable>
-    </View>
+    </FolioSurface>
   );
 };
 
 export default memo(Searchbar);
 
 const styles = StyleSheet.create({
-  icon: {
-    marginHorizontal: 8,
-  },
-  searchIconContainer: {
-    borderRadius: 50,
-    overflow: 'hidden',
-  },
   searchbar: {
     alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
   },
   searchbarContainer: {
-    borderRadius: 28,
-    marginBottom: 12,
-    marginHorizontal: 16,
-    minHeight: 56,
-    overflow: 'hidden',
+    marginBottom: 10,
+    marginHorizontal: 14,
+    marginTop: 8,
+    minHeight: 54,
     zIndex: 1,
+  },
+  surfaceInner: {
+    flexDirection: 'row',
   },
   textInput: {
     flex: 1,
     fontSize: 16,
-    marginHorizontal: 8,
+    letterSpacing: -0.1,
+    marginHorizontal: 6,
   },
 });

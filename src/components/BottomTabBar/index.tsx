@@ -1,11 +1,25 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { Pressable, View, StyleSheet } from 'react-native';
 import { Badge, Text } from 'react-native-paper';
-import { ThemeColors } from '@theme/types';
-import Animated from 'react-native-reanimated';
-import Color from 'color';
+import { LinearGradient, RoundedRect, vec } from 'react-native-skia';
+import {
+  useDerivedValue,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import FolioSurface, {
+  type FolioSurfaceDimensions,
+} from '@components/FolioSurface/FolioSurface';
 import { useAppSettings } from '@hooks/persisted/useSettings';
+import {
+  FOLIO_RADII,
+  FOLIO_SPRINGS,
+  getFolioTokens,
+} from '@theme/folioDesignSystem';
+import { ThemeColors } from '@theme/types';
 
 interface CustomBottomTabBarProps extends BottomTabBarProps {
   theme: ThemeColors;
@@ -19,6 +33,10 @@ interface CustomBottomTabBarProps extends BottomTabBarProps {
   }) => React.ReactNode;
 }
 
+const DOCK_PADDING_X = 6;
+const PILL_INSET_X = 3;
+const PILL_INSET_Y = 5;
+
 function CustomBottomTabBar({
   navigation,
   state,
@@ -28,121 +46,231 @@ function CustomBottomTabBar({
   showLabelsInNav,
   renderIcon,
 }: CustomBottomTabBarProps) {
-  const { reduceAppAnimations = false } = useAppSettings();
-  const transparentBg = Color(theme.secondaryContainer)
-    .fade(1)
-    .rgb()
-    .toString();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
+  const instant = reduceAppAnimations || ePaperOptimizations;
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+
+  const routeCount = Math.max(state.routes.length, 1);
+  const [dockWidthPx, setDockWidthPx] = useState(0);
+  const animatedIndex = useSharedValue(state.index);
+  const dockGlow = useSharedValue(0);
+
+  useEffect(() => {
+    if (instant) {
+      animatedIndex.value = state.index;
+      dockGlow.value = 0;
+      return;
+    }
+    animatedIndex.value = withSpring(state.index, FOLIO_SPRINGS.capsule);
+    dockGlow.value = withSequence(
+      withTiming(0.85, { duration: 130 }),
+      withTiming(0, { duration: 420 }),
+    );
+  }, [state.index, instant, animatedIndex, dockGlow]);
+
+  const dockHeight = showLabelsInNav ? 66 : 62;
+  const pillHeight = dockHeight - PILL_INSET_Y * 2;
+  const pillRadius = pillHeight / 2;
+  const slotWidth = Math.max(dockWidthPx - DOCK_PADDING_X * 2, 0) / routeCount;
+  const pillWidth = Math.max(slotWidth - PILL_INSET_X * 2, 0);
+
+  const layoutConfig = useSharedValue({
+    slotWidth,
+    routeCount,
+    isRTL: I18nManager.isRTL,
+  });
+
+  useEffect(() => {
+    layoutConfig.value = {
+      slotWidth,
+      routeCount,
+      isRTL: I18nManager.isRTL,
+    };
+  }, [layoutConfig, slotWidth, routeCount]);
+
+  const pillX = useDerivedValue(() => {
+    'worklet';
+    const cfg = layoutConfig.value;
+    const visualIndex = cfg.isRTL
+      ? cfg.routeCount - 1 - animatedIndex.value
+      : animatedIndex.value;
+    return DOCK_PADDING_X + visualIndex * cfg.slotWidth + PILL_INSET_X;
+  });
+
+  const handleDimensionsChange = useCallback(
+    (dimensions: FolioSurfaceDimensions) => {
+      setDockWidthPx(prev =>
+        Math.abs(prev - dimensions.width) < 0.5 ? prev : dimensions.width,
+      );
+    },
+    [],
+  );
+
+  const renderSkiaPill = useCallback(
+    () => (
+      <>
+        <RoundedRect
+          x={pillX}
+          y={PILL_INSET_Y}
+          width={pillWidth}
+          height={pillHeight}
+          r={pillRadius}
+        >
+          <LinearGradient
+            start={vec(0, PILL_INSET_Y)}
+            end={vec(0, PILL_INSET_Y + pillHeight)}
+            colors={[tokens.activePillTop, tokens.activePillBottom]}
+          />
+        </RoundedRect>
+        <RoundedRect
+          x={pillX}
+          y={PILL_INSET_Y + 0.5}
+          width={pillWidth}
+          height={Math.max(pillHeight - 1, 0)}
+          r={pillRadius}
+          style="stroke"
+          strokeWidth={1}
+          color={tokens.activePillRim}
+        />
+      </>
+    ),
+    [
+      pillX,
+      pillWidth,
+      pillHeight,
+      pillRadius,
+      tokens.activePillTop,
+      tokens.activePillBottom,
+      tokens.activePillRim,
+    ],
+  );
+
   return (
     <View
       style={[
-        styles.container,
+        styles.tray,
         {
-          backgroundColor: theme.surface2 || theme.surface,
-          paddingBottom: 16 + (insets?.bottom || 0),
+          backgroundColor: theme.background,
+          paddingBottom: Math.max(insets?.bottom || 0, 10),
         },
       ]}
     >
-      {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
-        const label =
-          typeof options.tabBarLabel === 'string'
-            ? options.tabBarLabel
-            : (options.title ?? route.name);
-        const isFocused = state.index === index;
-        const showLabel = (showLabelsInNav || isFocused) && label;
+      <FolioSurface
+        theme={theme}
+        variant="dock"
+        borderRadius={FOLIO_RADII.dock}
+        ePaper={ePaperOptimizations}
+        focusProgress={dockGlow}
+        onDimensionsChange={handleDimensionsChange}
+        renderSkiaOverlay={renderSkiaPill}
+        style={[styles.dockOuter, { height: dockHeight }]}
+        contentStyle={styles.dockInner}
+      >
+        {state.routes.map((route, index) => {
+          const { options } = descriptors[route.key];
+          const label =
+            typeof options.tabBarLabel === 'string'
+              ? options.tabBarLabel
+              : (options.title ?? route.name);
+          const isFocused = state.index === index;
+          const showLabel = (showLabelsInNav || isFocused) && label;
 
-        const onPress = () => {
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
+          const onPress = () => {
+            const event = navigation.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
 
-          if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name, route.params);
-          }
-        };
+            if (!isFocused && !event.defaultPrevented) {
+              navigation.navigate(route.name, route.params);
+            }
+          };
 
-        const onLongPress = () => {
-          navigation.emit({
-            type: 'tabLongPress',
-            target: route.key,
-          });
-        };
+          const onLongPress = () => {
+            navigation.emit({
+              type: 'tabLongPress',
+              target: route.key,
+            });
+          };
 
-        const iconColor = isFocused
-          ? theme.onSecondaryContainer
-          : theme.onSurfaceVariant;
+          const iconColor = isFocused
+            ? theme.onSecondaryContainer
+            : theme.onSurfaceVariant;
 
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isFocused }}
-            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-            testID={options.tabBarButtonTestID}
-            onPress={onPress}
-            onLongPress={onLongPress}
-            style={styles.pressable}
-          >
-            {/* Icon */}
-            <View
-              style={[
-                styles.iconContainer,
-                { marginBottom: showLabel ? 4 : 20 },
-              ]}
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isFocused }}
+              accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+              testID={options.tabBarButtonTestID}
+              onPress={onPress}
+              onLongPress={onLongPress}
+              style={styles.pressable}
             >
-              {/* The indicator is absolutely positioned and animated with a
-                  transform so that growing it never re-runs layout, which
-                  would otherwise make the icon and label tremble sideways as
-                  their rounded pixel positions shift on every frame. */}
-              <Animated.View
-                style={[
-                  styles.indicator,
-                  {
-                    transitionProperty: ['transform', 'backgroundColor'],
-                    transitionDuration: reduceAppAnimations ? 0 : 250,
-                    transitionTimingFunction: 'ease-in-out',
-                    transform: [{ scaleX: isFocused ? 1 : 0.5 }],
-                    backgroundColor: isFocused
-                      ? theme.secondaryContainer
-                      : transparentBg,
-                  },
-                ]}
-              />
-              {renderIcon({ color: iconColor, route })}
-              {options.tabBarBadge != null ? (
-                <Badge
+              {ePaperOptimizations && isFocused ? (
+                <View
+                  pointerEvents="none"
                   style={[
-                    styles.badge,
-                    { backgroundColor: theme.error, color: theme.onError },
-                    options.tabBarBadgeStyle,
+                    styles.epaperIndicator,
+                    {
+                      backgroundColor: theme.secondaryContainer,
+                      borderColor: tokens.activePillRim,
+                    },
                   ]}
-                >
-                  {options.tabBarBadge}
-                </Badge>
+                />
               ) : null}
-            </View>
 
-            {/* Label */}
-            {showLabel ? (
-              <Text
+              <View
                 style={[
-                  styles.label,
+                  styles.iconWrap,
                   {
-                    color: isFocused ? theme.onSurface : theme.onSurfaceVariant,
-                    fontWeight: '500',
+                    transform: [
+                      { scale: isFocused ? 1.04 : 0.96 },
+                      { translateY: isFocused && showLabel ? -0.5 : 0 },
+                    ],
                   },
                 ]}
-                numberOfLines={1}
               >
-                {label}
-              </Text>
-            ) : null}
-          </Pressable>
-        );
-      })}
+                {renderIcon({ color: iconColor, route })}
+                {options.tabBarBadge != null ? (
+                  <Badge
+                    style={[
+                      styles.badge,
+                      { backgroundColor: theme.error, color: theme.onError },
+                      options.tabBarBadgeStyle,
+                    ]}
+                  >
+                    {options.tabBarBadge}
+                  </Badge>
+                ) : null}
+              </View>
+
+              {showLabel ? (
+                <Text
+                  style={[
+                    styles.label,
+                    {
+                      color: isFocused
+                        ? theme.onSecondaryContainer
+                        : theme.onSurfaceVariant,
+                      fontWeight: isFocused ? '600' : '500',
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {label}
+                </Text>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </FolioSurface>
     </View>
   );
 }
@@ -151,43 +279,48 @@ export default CustomBottomTabBar;
 export type { CustomBottomTabBarProps };
 
 const styles = StyleSheet.create({
-  container: {
+  badge: {
+    end: -10,
+    position: 'absolute',
+    top: -4,
+  },
+  dockInner: {
     flexDirection: 'row',
-    paddingTop: 12,
-    paddingBottom: 16,
-    paddingHorizontal: 0,
-    minHeight: 80,
+    paddingHorizontal: DOCK_PADDING_X,
+  },
+  dockOuter: {
+    width: '100%',
+  },
+  epaperIndicator: {
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    bottom: PILL_INSET_Y,
+    left: PILL_INSET_X,
+    position: 'absolute',
+    right: PILL_INSET_X,
+    top: PILL_INSET_Y,
+  },
+  iconWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  label: {
+    fontSize: 11,
+    letterSpacing: 0.2,
+    lineHeight: 14,
+    marginTop: 2,
+    textAlign: 'center',
   },
   pressable: {
+    alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
     paddingHorizontal: 4,
     position: 'relative',
   },
-  iconContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 64,
-    height: 32,
-  },
-  indicator: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 16,
-  },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    end: 4,
-  },
-  label: {
-    height: 16,
-    fontSize: 12,
-    textAlign: 'center',
+  tray: {
+    paddingHorizontal: 14,
+    paddingTop: 6,
   },
 });

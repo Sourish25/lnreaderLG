@@ -21,6 +21,7 @@ import { overlay } from 'react-native-paper';
 import Color from 'color';
 
 import { ThemeColors } from '@theme/types';
+import { computeFolioTokens } from '@theme/folioDesignSystem';
 import { darkThemes, lightThemes } from '@theme/md3';
 import { normalizeThemeSeed, supportsCustomThemeColor } from '@theme/custom';
 import {
@@ -49,7 +50,10 @@ const getSurfaceContainerLow = (colors: ThemeColors): string =>
     .rgb()
     .string();
 
-const addComputedColors = (colors: ThemeColors): ThemeColors => ({
+const addComputedColors = (
+  colors: ThemeColors,
+  isAmoled = false,
+): ThemeColors => ({
   ...colors,
   surfaceContainerLow: getSurfaceContainerLow(colors),
   surfaceContainerHigh: getSurfaceContainerHigh(colors),
@@ -57,6 +61,7 @@ const addComputedColors = (colors: ThemeColors): ThemeColors => ({
   overlay3: overlay(3, colors.surface),
   rippleColor: Color(colors.primary).alpha(0.12).toString(),
   surfaceReader: Color(colors.surface).alpha(0.9).toString(),
+  folio: computeFolioTokens(colors, { isAmoled }),
 });
 
 const applyAmoledBlack = (
@@ -187,7 +192,10 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
       customTheme && supportsCustomThemeColor(baseTheme.id)
         ? { ...baseTheme, ...customTheme[baseTheme.isDark ? 'dark' : 'light'] }
         : baseTheme;
-    return addComputedColors(applyAmoledBlack(palette, isAmoledBlack));
+    return addComputedColors(
+      applyAmoledBlack(palette, isAmoledBlack),
+      isAmoledBlack,
+    );
   }, [
     themeId,
     themeMode,

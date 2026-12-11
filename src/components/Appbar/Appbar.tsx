@@ -1,8 +1,8 @@
-import React from 'react';
-import { StatusBar } from 'react-native';
-
+import React, { useMemo } from 'react';
+import { StatusBar, StyleSheet } from 'react-native';
 import { Appbar as PaperAppbar } from 'react-native-paper';
 import { ThemeColors } from '../../theme/types';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 
 interface AppbarProps {
   title: string;
@@ -18,24 +18,44 @@ const Appbar: React.FC<AppbarProps> = ({
   theme,
   mode = 'large',
   children,
-}) => (
-  <PaperAppbar.Header
-    style={{ backgroundColor: theme.surface }}
-    statusBarHeight={StatusBar.currentHeight ?? undefined}
-    mode={mode}
-  >
-    {handleGoBack && (
-      <PaperAppbar.BackAction
-        onPress={handleGoBack}
-        iconColor={theme.onSurface}
+}) => {
+  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
+
+  return (
+    <PaperAppbar.Header
+      style={[
+        styles.header,
+        {
+          backgroundColor: theme.surface,
+          borderBottomColor: tokens.inkHairline,
+        },
+      ]}
+      statusBarHeight={StatusBar.currentHeight ?? undefined}
+      mode={mode}
+    >
+      {handleGoBack && (
+        <PaperAppbar.BackAction
+          onPress={handleGoBack}
+          iconColor={theme.onSurface}
+        />
+      )}
+      <PaperAppbar.Content
+        title={title}
+        titleStyle={[styles.title, { color: theme.onSurface }]}
       />
-    )}
-    <PaperAppbar.Content
-      title={title}
-      titleStyle={{ color: theme.onSurface }}
-    />
-    {children}
-  </PaperAppbar.Header>
-);
+      {children}
+    </PaperAppbar.Header>
+  );
+};
 
 export default Appbar;
+
+const styles = StyleSheet.create({
+  header: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  title: {
+    fontWeight: '600',
+    letterSpacing: -0.25,
+  },
+});
