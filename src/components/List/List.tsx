@@ -15,6 +15,7 @@ import {
 } from '@expo/ui/jetpack-compose';
 
 import { ThemeColors } from '@theme/types';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import { ListSlot, ListSlotContent } from './ListSlot';
 
 const Section = ({ children }: { children: ReactNode }) => (
@@ -134,9 +135,12 @@ const Item: React.FC<ItemProps> = ({
   );
 };
 
-const Divider = ({ theme }: { theme: ThemeColors }) => (
-  <View style={[styles.divider, { backgroundColor: theme.outlineVariant }]} />
-);
+const Divider = ({ theme }: { theme: ThemeColors }) => {
+  const tokens = getFolioTokens(theme ?? {});
+  return (
+    <View style={[styles.divider, { backgroundColor: tokens.inkHairline }]} />
+  );
+};
 
 const InfoItem = ({
   title,
@@ -201,7 +205,8 @@ const styles = StyleSheet.create({
     width: 24,
   },
   divider: {
-    height: 1,
+    height: StyleSheet.hairlineWidth,
+    marginHorizontal: 16,
   },
   infoCtn: {
     paddingHorizontal: 16,
@@ -221,11 +226,12 @@ const styles = StyleSheet.create({
   },
   // Matches the MD3 list subheader that react-native-paper rendered.
   subHeader: {
-    fontSize: 14,
-    letterSpacing: 0.25,
-    lineHeight: 20,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    lineHeight: 18,
     paddingHorizontal: 16,
-    paddingVertical: 13,
+    paddingVertical: 12,
   },
   twoLineItem: {
     minHeight: 72,

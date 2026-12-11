@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   StyleSheet,
   Text,
@@ -8,7 +8,11 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 import { getString } from '@i18n/translations';
-import { Button } from '@components';
+import {
+  FOLIO_RADII,
+  getFolioAccentPillColors,
+  getFolioTokens,
+} from '@theme/folioDesignSystem';
 
 import { ThemeColors } from '@theme/types';
 
@@ -25,11 +29,23 @@ const DiscoverCard: React.FC<Props> = ({
   trackerName,
   onPress,
 }) => {
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const pillColors = useMemo(
+    () => getFolioAccentPillColors(theme ?? {}),
+    [theme],
+  );
+
   return (
     <Pressable
       accessibilityLabel={`${getString('browse')} ${trackerName}`}
       accessibilityRole="button"
-      style={styles.container}
+      style={[
+        styles.container,
+        {
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
+        },
+      ]}
       onPress={onPress}
       android_ripple={{ color: theme.rippleColor }}
     >
@@ -41,13 +57,18 @@ const DiscoverCard: React.FC<Props> = ({
           </Text>
         </View>
       </View>
-      <View style={styles.flexRow}>
-        <Button
-          accessible={false}
-          pointerEvents="none"
-          title={getString('browse')}
-          textColor={theme.primary}
-        />
+      <View
+        style={[
+          styles.browsePill,
+          {
+            backgroundColor: pillColors.backgroundColor,
+            borderColor: pillColors.borderColor,
+          },
+        ]}
+      >
+        <Text style={[styles.browseText, { color: theme.primary }]}>
+          {getString('browse')}
+        </Text>
       </View>
     </Pressable>
   );
@@ -56,22 +77,37 @@ const DiscoverCard: React.FC<Props> = ({
 export default DiscoverCard;
 
 const styles = StyleSheet.create({
+  browsePill: {
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  browseText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
   container: {
     alignItems: 'center',
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    padding: 16,
-    paddingVertical: 12,
+    marginHorizontal: 14,
+    marginVertical: 4,
+    overflow: 'hidden',
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
   details: {
-    marginLeft: 16,
+    marginLeft: 14,
   },
   flexRow: {
     alignItems: 'center',
     flexDirection: 'row',
   },
   icon: {
-    borderRadius: 4,
+    borderRadius: 10,
     height: 40,
     width: 40,
   },
@@ -79,7 +115,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: 14,
+    fontSize: 14.5,
+    fontWeight: '600',
     lineHeight: 20,
   },
 });

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from 'react-native-paper';
+import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import { Canvas, Circle, Fill, Shader } from 'react-native-skia';
 import {
   Easing,
@@ -15,6 +16,7 @@ import { useAppSettings } from '@hooks/persisted/useSettings';
 import {
   FOLIO_RADII,
   colorToRgbaTuple,
+  getFolioAccentPillColors,
   getFolioTokens,
 } from '@theme/folioDesignSystem';
 import { ThemeColors } from '../../theme/types';
@@ -30,8 +32,8 @@ interface EmptyViewProps {
   }[];
 }
 
-const HALO_WIDTH = 264;
-const HALO_HEIGHT = 176;
+const HALO_WIDTH = 224;
+const HALO_HEIGHT = 152;
 
 const EmptyView: React.FC<EmptyViewProps> = ({
   icon,
@@ -49,6 +51,10 @@ const EmptyView: React.FC<EmptyViewProps> = ({
 
   const tokens = useMemo(
     () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+  const actionPillColors = useMemo(
+    () => getFolioAccentPillColors(theme, ePaperOptimizations),
     [theme, ePaperOptimizations],
   );
   const atmosphereEffect = useMemo(
@@ -124,7 +130,7 @@ const EmptyView: React.FC<EmptyViewProps> = ({
             <Circle
               cx={HALO_WIDTH / 2}
               cy={HALO_HEIGHT / 2}
-              r={78}
+              r={64}
               style="stroke"
               strokeWidth={0.85}
               color={tokens.inkHairline}
@@ -132,7 +138,7 @@ const EmptyView: React.FC<EmptyViewProps> = ({
             <Circle
               cx={HALO_WIDTH / 2}
               cy={HALO_HEIGHT / 2}
-              r={60}
+              r={48}
               style="stroke"
               strokeWidth={0.65}
               color={tokens.activePillRim}
@@ -145,7 +151,13 @@ const EmptyView: React.FC<EmptyViewProps> = ({
           >
             {icon}
           </Text>
-        ) : null}
+        ) : (
+          <MaterialCommunityIcons
+            name="compass-outline"
+            size={38}
+            color={theme.primary}
+          />
+        )}
       </View>
 
       <Text style={[styles.text, { color: textColor }]}>{description}</Text>
@@ -158,12 +170,12 @@ const EmptyView: React.FC<EmptyViewProps> = ({
                 rippleColor={theme.rippleColor}
                 onPress={action.onPress}
                 icon={action.iconName}
-                textColor={theme.onSurface || theme.outline}
+                textColor={theme.primary}
                 style={[
                   styles.actionButton,
                   {
-                    backgroundColor: tokens.chromeElevated,
-                    borderColor: tokens.inkHairline,
+                    backgroundColor: actionPillColors.backgroundColor,
+                    borderColor: actionPillColors.borderColor,
                   },
                 ]}
                 mode="outlined"
@@ -210,9 +222,9 @@ const styles = StyleSheet.create({
     width: HALO_WIDTH,
   },
   icon: {
-    fontSize: 33,
-    fontWeight: '700',
-    letterSpacing: -0.5,
+    fontSize: 30,
+    fontWeight: '600',
+    letterSpacing: -0.4,
   },
   text: {
     fontSize: 14.5,

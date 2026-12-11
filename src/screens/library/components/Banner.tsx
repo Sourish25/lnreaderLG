@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Color from 'color';
 
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import { ThemeColors } from '../../../theme/types';
-import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { MaterialDesignIconName } from '@type/icon';
 
 interface Props {
@@ -21,16 +22,37 @@ export const Banner: React.FC<Props> = ({
   backgroundColor: backgroundColorProp,
   textColor: textColorProp,
 }) => {
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
-  const backgroundColor = backgroundColorProp ?? theme.primary;
-  const textColor = textColorProp ?? theme.onPrimary;
+  const accent = backgroundColorProp ?? theme.primary ?? '#2563EB';
+  const { backgroundColor, borderColor, textColor } = useMemo(() => {
+    const surfaceBase = Color(theme.background ?? theme.surface ?? '#FFFFFF');
+    const accentColor = Color(accent);
+    const tintedFill = surfaceBase.mix(accentColor, theme.isDark ? 0.22 : 0.12);
+    const hasAccessibleContrast = tintedFill.contrast(accentColor) >= 3.2;
+
+    if (hasAccessibleContrast) {
+      return {
+        backgroundColor: tintedFill.hex(),
+        borderColor: accentColor.alpha(0.32).string(),
+        textColor: accentColor.hex(),
+      };
+    }
+
+    return {
+      backgroundColor: accent,
+      borderColor: accentColor.alpha(0.25).string(),
+      textColor: textColorProp ?? theme.onPrimary ?? '#FFFFFF',
+    };
+  }, [
+    accent,
+    textColorProp,
+    theme.background,
+    theme.isDark,
+    theme.onPrimary,
+    theme.surface,
+  ]);
+
   return (
-    <View
-      style={[
-        { backgroundColor, borderColor: tokens.rimTop },
-        styles.container,
-      ]}
-    >
+    <View style={[{ backgroundColor, borderColor }, styles.container]}>
       {icon ? (
         <MaterialCommunityIcons
           name={icon}
@@ -46,7 +68,7 @@ export const Banner: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   bannerText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '600',
     letterSpacing: 0.15,
   },
@@ -60,7 +82,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginTop: 6,
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingVertical: 7,
   },
   icon: {
     marginRight: 8,

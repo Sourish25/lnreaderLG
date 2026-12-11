@@ -27,9 +27,12 @@ import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 import { getFolioAtmosphereEffect } from '@components/FolioSurface/folioShaders';
 import { useEPaperOptimizations } from '@hooks/persisted/useEPaperOptimizations';
 import { useAppSettings } from '@hooks/persisted/useSettings';
-import { colorToRgbaTuple, getFolioTokens } from '@theme/folioDesignSystem';
+import { colorToRgbaTuple } from '@theme/folioDesignSystem';
 import type { ThemeColors } from '@theme/types';
-import { createFolioWebGpuScene } from './folioWebGpuField';
+import {
+  createFolioWebGpuScene,
+  getFolioWebGpuFallbackReason,
+} from './folioWebGpuField';
 
 export interface FolioGlyphStageProps {
   theme: ThemeColors;
@@ -42,6 +45,7 @@ export interface FolioGlyphStageProps {
   onPipelineReady?: (info: {
     mode: 'webgpu' | 'sksl';
     glyphCount: number;
+    reason?: string | null;
   }) => void;
 }
 
@@ -66,10 +70,6 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
   const [focusX, focusY] = focusBias;
   const [size, setSize] = useState({ width: 0, height: 0 });
 
-  const tokens = useMemo(
-    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
-    [ePaperOptimizations, theme],
-  );
   const atmosphereEffect = useMemo(
     () => (ePaperOptimizations ? null : getFolioAtmosphereEffect()),
     [ePaperOptimizations],
@@ -138,11 +138,14 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
       onPipelineReadyRef.current?.({
         mode: 'webgpu',
         glyphCount: webGpuScene.glyphCount,
+        reason: null,
       });
     } else {
+      const fallbackReason = getFolioWebGpuFallbackReason();
       onPipelineReadyRef.current?.({
         mode: 'sksl',
         glyphCount: 0,
+        reason: fallbackReason === 'no-shared-device' ? null : fallbackReason,
       });
     }
 
@@ -239,7 +242,6 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
       style={[
         styles.container,
         borderRadius > 0 && { borderRadius, overflow: 'hidden' },
-        { backgroundColor: tokens.chromeTintBottom },
         style,
       ]}
     >

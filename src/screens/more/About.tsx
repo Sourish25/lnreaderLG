@@ -10,7 +10,10 @@ import { useTheme } from '@hooks/persisted';
 import { FolioGlyphStage, FolioSurface, List, SafeAreaView } from '@components';
 import { MoreHeader } from './components/MoreHeader';
 import { AboutScreenProps } from '@navigators/types';
-import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
+import {
+  FOLIO_RADII,
+  getFolioAccentPillColors,
+} from '@theme/folioDesignSystem';
 import { formatGraphicsEngineSummary } from '@theme/graphicsCapabilities';
 import Config from '@env';
 
@@ -22,12 +25,16 @@ const STAGE_FOCUS = [0.76, 0.42] as const;
 
 const AboutScreen = ({ navigation }: AboutScreenProps) => {
   const theme = useTheme();
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const pillColors = useMemo(
+    () => getFolioAccentPillColors(theme ?? {}),
+    [theme],
+  );
   const [pulseCount, setPulseCount] = useState(0);
   const [pipelineInfo, setPipelineInfo] = useState<{
     mode: 'webgpu' | 'sksl';
     glyphCount: number;
-  }>({ mode: 'sksl', glyphCount: 0 });
+    reason?: string | null;
+  }>({ mode: 'sksl', glyphCount: 0, reason: null });
 
   function getBuildName() {
     if (!GIT_HASH || !RELEASE_DATE || !BUILD_TYPE) {
@@ -122,7 +129,7 @@ const AboutScreen = ({ navigation }: AboutScreenProps) => {
             variant="card"
             theme={theme}
             borderRadius={FOLIO_RADII.card}
-            style={styles.showcaseCard}
+            contentStyle={styles.showcaseCardContent}
           >
             <FolioGlyphStage
               theme={theme}
@@ -148,15 +155,17 @@ const AboutScreen = ({ navigation }: AboutScreenProps) => {
                 style={[
                   styles.pipelinePill,
                   {
-                    backgroundColor: tokens.activePillTop,
-                    borderColor: tokens.activePillRim,
+                    backgroundColor: pillColors.backgroundColor,
+                    borderColor: pillColors.borderColor,
                   },
                 ]}
               >
                 <Text style={[styles.pipelineText, { color: theme.primary }]}>
                   {pipelineInfo.mode === 'webgpu'
                     ? `WGSL · ${pipelineInfo.glyphCount} glyphs`
-                    : 'SkSL Graphite'}
+                    : pipelineInfo.reason
+                      ? `SkSL · ${pipelineInfo.reason}`
+                      : 'SkSL Graphite'}
                 </Text>
               </View>
             </View>
@@ -185,11 +194,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.2,
   },
-  showcaseCard: {
+  showcaseCardContent: {
     minHeight: 118,
-    overflow: 'hidden',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
   },
   showcaseContent: {
     justifyContent: 'center',

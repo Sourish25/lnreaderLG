@@ -842,7 +842,8 @@
     "showNovels": "Group by novel",
     "showCategories": "Group by category",
     "plugins": "Plugins",
-    "pluginDistribution": "Plugin distribution"
+    "pluginDistribution": "Plugin distribution",
+    "noPlugins": "No plugins with novels in your library yet."
   },
   "tracking": "Tracking",
   "trackingScreen": {

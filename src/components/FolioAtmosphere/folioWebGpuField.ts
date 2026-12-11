@@ -195,12 +195,28 @@ export interface FolioWebGpuScene {
   dispose: () => void;
 }
 
+let lastWebGpuError: string | null = null;
+
+export function getFolioWebGpuFallbackReason(): string | null {
+  return lastWebGpuError;
+}
+
+function disposeIfPossible(resource: unknown) {
+  if (
+    resource &&
+    typeof (resource as { dispose?: unknown }).dispose === 'function'
+  ) {
+    (resource as { dispose: () => void }).dispose();
+  }
+}
+
 function buildParagraphGlyphAtlas(): GPUTexture | null {
   if (
     !Skia.Surface?.MakeOffscreen ||
     !Skia.ParagraphBuilder?.Make ||
     !Skia.Image?.MakeGPUTextureFromImage
   ) {
+    lastWebGpuError = 'missing-skia-offscreen-or-paragraph-api';
     return null;
   }
 
@@ -210,6 +226,7 @@ function buildParagraphGlyphAtlas(): GPUTexture | null {
   try {
     surface = Skia.Surface.MakeOffscreen(ATLAS_SIZE, ATLAS_SIZE);
     if (!surface) {
+      lastWebGpuError = 'MakeOffscreen-null';
       return null;
     }
 
@@ -222,7 +239,7 @@ function buildParagraphGlyphAtlas(): GPUTexture | null {
       const builder = Skia.ParagraphBuilder.Make({
         textAlign: TextAlign.Center,
         textStyle: {
-          color: Skia.Color('#FFFFFFFF'),
+          color: Skia.Color('#FFFFFF'),
           fontSize: 34,
         },
       });
@@ -231,19 +248,21 @@ function buildParagraphGlyphAtlas(): GPUTexture | null {
       paragraph.layout(CELL_SIZE);
       const yOffset = Math.max(0, (CELL_SIZE - paragraph.getHeight()) * 0.5);
       paragraph.paint(canvas, col * CELL_SIZE, row * CELL_SIZE + yOffset);
-      paragraph.dispose();
-      builder.dispose();
+      disposeIfPossible(paragraph);
+      disposeIfPossible(builder);
     }
 
-    surface.flush(true);
+    surface.flush?.(true);
     snapshot = surface.makeImageSnapshot();
     const pointer = Skia.Image.MakeGPUTextureFromImage(snapshot);
     return adoptTexture(pointer);
-  } catch {
+  } catch (err) {
+    lastWebGpuError =
+      'atlas: ' + (err instanceof Error ? err.message : String(err));
     return null;
   } finally {
-    snapshot?.dispose();
-    surface?.dispose();
+    disposeIfPossible(snapshot);
+    disposeIfPossible(surface);
   }
 }
 
@@ -255,17 +274,22 @@ export function createFolioWebGpuScene(
   isDark: boolean,
 ): FolioWebGpuScene | null {
   const device = getSharedWebGPUDevice();
+  if (!device) {
+    lastWebGpuError = 'no-shared-device';
+    return null;
+  }
   if (
-    !device ||
     width <= 0 ||
     height <= 0 ||
     typeof GPUBufferUsage === 'undefined' ||
     typeof GPUTextureUsage === 'undefined' ||
     typeof GPUShaderStage === 'undefined'
   ) {
+    lastWebGpuError = 'missing-webgpu-constants-or-size';
     return null;
   }
 
+  lastWebGpuError = null;
   let targetTexture: GPUTexture | null = null;
   let atlasTexture: GPUTexture | null = null;
   let uniformBuffer: GPUBuffer | null = null;
@@ -444,7 +468,7 @@ export function createFolioWebGpuScene(
         return;
       }
       disposed = true;
-      outputImage?.dispose();
+      disposeIfPossible(outputImage);
       targetTexture?.destroy();
       atlasTexture?.destroy();
       uniformBuffer?.destroy();
@@ -457,8 +481,10 @@ export function createFolioWebGpuScene(
       renderFrame,
       dispose,
     };
-  } catch {
-    outputImage?.dispose();
+  } catch (err) {
+    lastWebGpuError =
+      'pipeline: ' + (err instanceof Error ? err.message : String(err));
+    disposeIfPossible(outputImage);
     targetTexture?.destroy();
     atlasTexture?.destroy();
     uniformBuffer?.destroy();

@@ -11,7 +11,11 @@ import { getUserAgent } from '@hooks/persisted/useUserAgent';
 import { formatTimeSpent } from './utils';
 
 import type { ThemeColors } from '@theme/types';
-import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
+import {
+  FOLIO_RADII,
+  getFolioAccentPillColors,
+  getFolioTokens,
+} from '@theme/folioDesignSystem';
 import type { LibraryStats } from '@database/types';
 
 type TimeSpentItem =
@@ -33,6 +37,10 @@ interface TimeTabProps {
 export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
   const [showingNovels, setShowingNovels] = useState(true);
   const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const pillColors = useMemo(
+    () => getFolioAccentPillColors(theme ?? {}),
+    [theme],
+  );
 
   const timeSpentData = useMemo<TimeSpentItem[]>(() => {
     if (showingNovels) {
@@ -153,8 +161,8 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
             style={[
               styles.toggleButton,
               {
-                backgroundColor: tokens.activePillTop,
-                borderColor: tokens.activePillRim,
+                backgroundColor: pillColors.backgroundColor,
+                borderColor: pillColors.borderColor,
               },
             ]}
           >
@@ -171,8 +179,8 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
       stats.totalTimeSpent,
       theme,
       showingNovels,
-      tokens.activePillRim,
-      tokens.activePillTop,
+      pillColors.backgroundColor,
+      pillColors.borderColor,
       tokens.chromeSurface,
       tokens.inkHairline,
     ],

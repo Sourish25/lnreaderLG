@@ -726,6 +726,7 @@ export interface StringMap {
   'statsScreen.showCategories': 'string';
   'statsScreen.plugins': 'string';
   'statsScreen.pluginDistribution': 'string';
+  'statsScreen.noPlugins': 'string';
   'tracking': 'string';
   'trackingScreen.info': 'string';
   'trackingScreen.logOutMessage': 'string';

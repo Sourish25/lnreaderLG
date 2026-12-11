@@ -14,6 +14,7 @@ import FolioGlyphStage, {
   FOLIO_GLYPH_INSTANCE_COUNT,
 } from '@components/FolioAtmosphere';
 import AboutScreen from '@screens/more/About';
+import { PluginsTab } from '@screens/StatsScreen/PluginsTab';
 import { TimeTab } from '@screens/StatsScreen/TimeTab';
 import { getSharedWebGPUDevice } from '@theme/graphicsCapabilities';
 import type { ThemeColors } from '@theme/types';
@@ -129,6 +130,7 @@ describe('FolioGlyphStage and WebGPU glyph pipeline', () => {
     expect(onPipelineReady).toHaveBeenCalledWith({
       mode: 'sksl',
       glyphCount: 0,
+      reason: null,
     });
   });
 
@@ -166,7 +168,6 @@ describe('FolioGlyphStage and WebGPU glyph pipeline', () => {
     const disposeSurface = jest.fn();
     const disposeSnapshot = jest.fn();
     const disposeParagraph = jest.fn();
-    const disposeBuilder = jest.fn();
 
     const paragraph = {
       layout: jest.fn(),
@@ -174,10 +175,10 @@ describe('FolioGlyphStage and WebGPU glyph pipeline', () => {
       paint: jest.fn(),
       dispose: disposeParagraph,
     };
+    // Mirrors react-native-skia's JsiSkParagraphBuilder (no dispose method).
     const builder = {
       addText: jest.fn().mockReturnThis(),
       build: jest.fn(() => paragraph),
-      dispose: disposeBuilder,
     };
     const offscreenSurface = {
       getCanvas: () => ({ clear: jest.fn() }),
@@ -369,5 +370,14 @@ describe('AboutScreen Showcase and TimeTab Folio controls', () => {
     expect(
       screen.getByRole('button', { name: 'statsScreen.showNovels' }),
     ).toBeTruthy();
+  });
+
+  it('renders an empty state in PluginsTab when library has no novels', () => {
+    render(
+      <PluginsTab allNovels={[]} theme={mockTheme} onNovelPress={jest.fn()} />,
+      { wrapper: Fragment },
+    );
+
+    expect(screen.getByText('statsScreen.noPlugins')).toBeTruthy();
   });
 });

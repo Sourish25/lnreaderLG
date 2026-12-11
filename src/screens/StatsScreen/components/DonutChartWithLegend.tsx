@@ -46,6 +46,10 @@ const DonutChartWithLegend: React.FC<DonutChartWithLegendProps> = ({
     }))
     .sort((a, b) => b.value - a.value);
 
+  if (legendEntries.length === 0) {
+    return null;
+  }
+
   return (
     <View
       style={[

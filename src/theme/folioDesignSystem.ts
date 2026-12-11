@@ -196,3 +196,33 @@ export function getFolioTokens(
   }
   return computeFolioTokens(theme, { ePaper });
 }
+
+/** Soft translucent accent pill fill + hairline rim paired with `theme.primary` text. */
+export function getFolioAccentPillColors(
+  theme: Partial<ThemeColors>,
+  ePaper = false,
+): {
+  backgroundColor: string;
+  borderColor: string;
+} {
+  const isDark = Boolean(theme.isDark);
+  const surfaceBase = safeColor(theme.surface, isDark ? '#141519' : '#FAF9FC');
+  const primary = safeColor(theme.primary, isDark ? '#B1C5FF' : '#0057CE');
+  if (ePaper) {
+    return {
+      backgroundColor: surfaceBase.hex(),
+      borderColor: primary.alpha(0.45).rgb().string(),
+    };
+  }
+  return {
+    backgroundColor: surfaceBase
+      .mix(primary, isDark ? 0.18 : 0.11)
+      .alpha(isDark ? 0.92 : 0.94)
+      .rgb()
+      .string(),
+    borderColor: primary
+      .alpha(isDark ? 0.36 : 0.24)
+      .rgb()
+      .string(),
+  };
+}

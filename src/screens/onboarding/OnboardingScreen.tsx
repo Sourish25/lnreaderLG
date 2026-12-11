@@ -64,6 +64,7 @@ export default function OnboardingScreen() {
         theme={theme}
         borderRadius={FOLIO_RADII.sheet}
         style={styles.stepContainer}
+        contentStyle={styles.stepContent}
       >
         {renderStep()}
       </FolioSurface>
@@ -109,9 +110,10 @@ const styles = StyleSheet.create({
     flexBasis: '20%',
     flexGrow: 1,
     marginBottom: 16,
-    overflow: 'hidden',
-    paddingTop: 16,
     position: 'relative',
+  },
+  stepContent: {
+    paddingTop: 16,
   },
   completeButton: {
     borderRadius: FOLIO_RADII.pill,

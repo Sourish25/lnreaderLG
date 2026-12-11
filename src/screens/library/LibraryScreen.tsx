@@ -222,14 +222,13 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
           indicatorStyle={styles.tabBarIndicator}
           style={[
             {
-              backgroundColor: theme.surface,
-              borderBottomColor: theme.outlineVariant,
+              backgroundColor: theme.background,
             },
             styles.tabBar,
           ]}
           tabStyle={styles.tabStyle}
           gap={8}
-          inactiveColor={theme.secondary}
+          inactiveColor={theme.onSurfaceVariant}
           activeColor={theme.primary}
           android_ripple={{ color: theme.rippleColor }}
         />
@@ -240,11 +239,10 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       styles.tabBar,
       styles.tabBarIndicator,
       styles.tabStyle,
-      theme.outlineVariant,
+      theme.background,
+      theme.onSurfaceVariant,
       theme.primary,
       theme.rippleColor,
-      theme.secondary,
-      theme.surface,
     ],
   );
   const renderScene = useCallback(
@@ -643,7 +641,6 @@ function createStyles(theme: ThemeColors) {
       margin: 16,
     },
     tabBar: {
-      borderBottomWidth: 1,
       elevation: 0,
     },
     tabBarIndicator: {

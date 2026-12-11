@@ -145,23 +145,21 @@ const StatsScreen = () => {
         style={[
           styles.tabBar,
           {
-            backgroundColor: theme.surface,
-            borderBottomColor: theme.outlineVariant,
+            backgroundColor: theme.background,
           },
         ]}
         tabStyle={styles.tabStyle}
         gap={0}
-        inactiveColor={theme.secondary}
+        inactiveColor={theme.onSurfaceVariant}
         activeColor={theme.primary}
         android_ripple={{ color: theme.rippleColor }}
       />
     ),
     [
-      theme.outlineVariant,
+      theme.background,
+      theme.onSurfaceVariant,
       theme.primary,
       theme.rippleColor,
-      theme.secondary,
-      theme.surface,
     ],
   );
 
@@ -238,11 +236,10 @@ export default StatsScreen;
 
 const styles = StyleSheet.create({
   tabBar: {
-    borderBottomWidth: 1,
     elevation: 0,
   },
   tabBarIndicator: {
-    height: 3,
+    height: 3.5,
   },
   tabStyle: {
     flex: 1,

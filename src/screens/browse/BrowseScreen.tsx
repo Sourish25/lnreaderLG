@@ -79,12 +79,9 @@ const BrowseScreen = ({ navigation }: BrowseScreenProps) => {
   );
   const tabBarStyle = useMemo(
     () => ({
-      backgroundColor: theme.surface,
-      elevation: 0,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.outlineVariant,
+      backgroundColor: theme.background,
     }),
-    [theme.outlineVariant, theme.surface],
+    [theme.background],
   );
   const androidRipple = useMemo(
     () => ({ color: theme.rippleColor }),

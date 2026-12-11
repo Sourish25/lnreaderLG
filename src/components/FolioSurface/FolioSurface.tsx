@@ -190,43 +190,43 @@ const FolioSurface: React.FC<FolioSurfaceProps> = ({
         style,
       ]}
     >
-      <View style={[styles.inner, { borderRadius: radius }, contentStyle]}>
-        {canRenderCanvas ? (
-          <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Group clip={clipRRect}>
-              {surfaceEffect ? (
-                <Fill>
-                  <Shader source={surfaceEffect} uniforms={shaderUniforms} />
-                </Fill>
-              ) : (
-                <Fill>
-                  <LinearGradient
-                    start={vec(0, 0)}
-                    end={vec(0, size.height)}
-                    colors={[tokens.chromeTintTop, tokens.chromeTintBottom]}
-                  />
-                </Fill>
-              )}
-              {renderSkiaOverlay?.(size)}
-              <RoundedRect
-                x={0.5}
-                y={0.5}
-                width={Math.max(size.width - 1, 0)}
-                height={Math.max(size.height - 1, 0)}
-                r={Math.max(radius - 0.5, 0)}
-                style="stroke"
-                strokeWidth={1}
-              >
+      {canRenderCanvas ? (
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Group clip={clipRRect}>
+            {surfaceEffect ? (
+              <Fill>
+                <Shader source={surfaceEffect} uniforms={shaderUniforms} />
+              </Fill>
+            ) : (
+              <Fill>
                 <LinearGradient
                   start={vec(0, 0)}
                   end={vec(0, size.height)}
-                  colors={[tokens.rimTop, tokens.rimMid, tokens.rimBottom]}
-                  positions={[0, 0.45, 1]}
+                  colors={[tokens.chromeTintTop, tokens.chromeTintBottom]}
                 />
-              </RoundedRect>
-            </Group>
-          </Canvas>
-        ) : null}
+              </Fill>
+            )}
+            {renderSkiaOverlay?.(size)}
+            <RoundedRect
+              x={0.5}
+              y={0.5}
+              width={Math.max(size.width - 1, 0)}
+              height={Math.max(size.height - 1, 0)}
+              r={Math.max(radius - 0.5, 0)}
+              style="stroke"
+              strokeWidth={1}
+            >
+              <LinearGradient
+                start={vec(0, 0)}
+                end={vec(0, size.height)}
+                colors={[tokens.rimTop, tokens.rimMid, tokens.rimBottom]}
+                positions={[0, 0.45, 1]}
+              />
+            </RoundedRect>
+          </Group>
+        </Canvas>
+      ) : null}
+      <View style={[styles.inner, { borderRadius: radius }, contentStyle]}>
         {children}
       </View>
     </Animated.View>
@@ -239,8 +239,10 @@ const styles = StyleSheet.create({
   inner: {
     flexGrow: 1,
     overflow: 'hidden',
+    width: '100%',
   },
   outer: {
+    overflow: 'hidden',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.22,
     shadowRadius: 14,

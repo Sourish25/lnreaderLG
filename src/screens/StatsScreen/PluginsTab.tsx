@@ -4,6 +4,7 @@ import { LegendList } from '@legendapp/list/react-native';
 
 import { getString } from '@i18n/translations';
 
+import { EmptyView } from '@components';
 import { getPlugin } from '@plugins/pluginManager';
 
 import {
@@ -99,6 +100,15 @@ export const PluginsTab: React.FC<PluginsTabProps> = ({
       keyExtractor={item => item.pluginId}
       getItemType={() => 'plugin'}
       ListHeaderComponent={pluginListHeader}
+      ListEmptyComponent={
+        <View style={styles.emptyState}>
+          <EmptyView
+            icon="(˘･_･˘)"
+            description={getString('statsScreen.noPlugins')}
+            theme={theme}
+          />
+        </View>
+      }
       renderItem={renderPluginItem}
       recycleItems
       showsVerticalScrollIndicator={false}
@@ -108,6 +118,9 @@ export const PluginsTab: React.FC<PluginsTabProps> = ({
 };
 
 const styles = StyleSheet.create({
+  emptyState: {
+    paddingVertical: 24,
+  },
   listContent: {
     paddingTop: 16,
     paddingBottom: 40,

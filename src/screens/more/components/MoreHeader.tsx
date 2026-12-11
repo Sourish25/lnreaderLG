@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Appbar, FolioGlyphStage, FolioSurface, List } from '@components';
 import { AboutScreenProps, MoreStackScreenProps } from '@navigators/types';
-import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 
 interface MoreHeaderProps {
@@ -15,7 +15,7 @@ interface MoreHeaderProps {
   goBack?: boolean;
 }
 
-const CREST_FOCUS = [0.5, 0.45] as const;
+const CREST_FOCUS = [0.5, 0.48] as const;
 
 export const MoreHeader = ({
   title,
@@ -23,27 +23,28 @@ export const MoreHeader = ({
   theme,
   goBack,
 }: MoreHeaderProps) => {
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const insets = useSafeAreaInsets();
+  const showAppbar = Boolean(title || goBack);
 
   return (
     <>
-      <Appbar
-        title={title}
-        handleGoBack={goBack ? navigation.goBack : undefined}
-        mode="small"
-        theme={theme}
-      />
+      {showAppbar ? (
+        <Appbar
+          title={title}
+          handleGoBack={goBack ? navigation.goBack : undefined}
+          mode="small"
+          theme={theme}
+        />
+      ) : (
+        <View style={{ height: insets.top + 8 }} />
+      )}
       <View style={styles.overflow}>
         <FolioSurface
           variant="card"
           theme={theme}
           borderRadius={FOLIO_RADII.sheet}
-          style={[
-            styles.logoContainer,
-            {
-              borderColor: tokens.inkHairline,
-            },
-          ]}
+          style={styles.logoCard}
+          contentStyle={styles.logoCardContent}
         >
           <FolioGlyphStage
             theme={theme}
@@ -66,14 +67,15 @@ const styles = StyleSheet.create({
     height: 84,
     width: 84,
   },
-  logoContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoCard: {
     marginBottom: 8,
     marginHorizontal: 16,
     marginTop: 4,
+  },
+  logoCardContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
     minHeight: 132,
-    overflow: 'hidden',
     paddingVertical: 20,
   },
   overflow: {
