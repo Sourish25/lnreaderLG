@@ -1,22 +1,23 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
 import { useTheme } from '@hooks/persisted';
-import { overlay } from 'react-native-paper';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
-    borderRadius: 12,
-    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.25)',
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
     justifyContent: 'center',
     margin: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 12,
   },
   value: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700',
   },
 });
 
@@ -25,6 +26,7 @@ export const StatsCard: React.FC<{
   value?: string | number;
 }> = ({ label, value = 0 }) => {
   const theme = useTheme();
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
 
   if (!label) {
     return null;
@@ -35,9 +37,8 @@ export const StatsCard: React.FC<{
       style={[
         styles.card,
         {
-          backgroundColor: theme.isDark
-            ? overlay(2, theme.surface)
-            : theme.secondaryContainer,
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
         },
       ]}
     >

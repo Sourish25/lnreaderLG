@@ -20,6 +20,7 @@ import {
 import { getString } from '@i18n/translations';
 import { LegendList } from '@legendapp/list/react-native';
 import Switch from '@components/Switch/Switch';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -30,6 +31,7 @@ interface AmoledToggleProps {
 const AmoledToggle: React.FC<AmoledToggleProps> = ({ theme }) => {
   const [isAmoledBlack = false, setAmoledBlack] =
     useMMKVBoolean('AMOLED_BLACK');
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
 
   const toggle = () => setAmoledBlack(!isAmoledBlack);
 
@@ -39,7 +41,10 @@ const AmoledToggle: React.FC<AmoledToggleProps> = ({ theme }) => {
     <Pressable
       style={[
         styles.amoledContainer,
-        { backgroundColor: theme.surfaceVariant },
+        {
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
+        },
       ]}
       onPress={toggle}
     >
@@ -60,6 +65,7 @@ export default function ThemeSelectionStep() {
     applyEPaperOptimizations,
     disableEPaperOptimizations,
   } = useEPaperOptimizations();
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
 
   const currentMode = themeMode as ThemeMode;
 
@@ -161,7 +167,13 @@ export default function ThemeSelectionStep() {
       />
       {theme.id === E_PAPER_THEME_ID && (
         <Pressable
-          style={styles.amoledContainer}
+          style={[
+            styles.amoledContainer,
+            {
+              backgroundColor: tokens.chromeSurface,
+              borderColor: tokens.inkHairline,
+            },
+          ]}
           onPress={
             ePaperOptimizations
               ? disableEPaperOptimizations
@@ -204,13 +216,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 16,
-    paddingHorizontal: 4,
-    marginTop: 'auto',
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
+    marginBottom: 12,
+    marginTop: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   amoledLabel: {
-    fontSize: 16,
-    fontWeight: '400',
+    fontSize: 15,
+    fontWeight: '500',
   },
   ePaperText: {
     flex: 1,

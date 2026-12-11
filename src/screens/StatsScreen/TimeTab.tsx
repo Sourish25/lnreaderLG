@@ -11,6 +11,7 @@ import { getUserAgent } from '@hooks/persisted/useUserAgent';
 import { formatTimeSpent } from './utils';
 
 import type { ThemeColors } from '@theme/types';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import type { LibraryStats } from '@database/types';
 
 type TimeSpentItem =
@@ -31,6 +32,7 @@ interface TimeTabProps {
 
 export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
   const [showingNovels, setShowingNovels] = useState(true);
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
 
   const timeSpentData = useMemo<TimeSpentItem[]>(() => {
     if (showingNovels) {
@@ -70,7 +72,10 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
               requestInit={requestInit}
               theme={theme}
               iconSize={22}
-              style={styles.timeSpentNovelCover}
+              style={[
+                styles.timeSpentNovelCover,
+                { borderColor: tokens.inkHairline },
+              ]}
               contentFit="cover"
             />
             <View style={styles.timeSpentText}>
@@ -107,13 +112,21 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
         </View>
       );
     },
-    [theme],
+    [theme, tokens.inkHairline],
   );
 
   const timeListHeader = useCallback(
     () => (
       <>
-        <View style={styles.totalTimeContainer}>
+        <View
+          style={[
+            styles.totalTimeContainer,
+            {
+              backgroundColor: tokens.chromeSurface,
+              borderColor: tokens.inkHairline,
+            },
+          ]}
+        >
           <Text style={[styles.totalTimeNumber, { color: theme.onSurface }]}>
             {formatTimeSpent(stats.totalTimeSpent)}
           </Text>
@@ -137,7 +150,13 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
                 ? getString('statsScreen.showCategories')
                 : getString('statsScreen.showNovels')
             }
-            style={[styles.toggleButton, { borderColor: theme.outlineVariant }]}
+            style={[
+              styles.toggleButton,
+              {
+                backgroundColor: tokens.activePillTop,
+                borderColor: tokens.activePillRim,
+              },
+            ]}
           >
             <Text style={[styles.toggleText, { color: theme.primary }]}>
               {showingNovels
@@ -148,7 +167,15 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
         </View>
       </>
     ),
-    [stats.totalTimeSpent, theme, showingNovels],
+    [
+      stats.totalTimeSpent,
+      theme,
+      showingNovels,
+      tokens.activePillRim,
+      tokens.activePillTop,
+      tokens.chromeSurface,
+      tokens.inkHairline,
+    ],
   );
 
   return (
@@ -192,8 +219,10 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   totalTimeContainer: {
-    paddingTop: 4,
-    paddingBottom: 24,
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
+    marginBottom: 20,
+    padding: 16,
   },
   totalTimeLabel: {
     fontSize: 13,
@@ -201,6 +230,7 @@ const styles = StyleSheet.create({
   },
   totalTimeNumber: {
     fontSize: 28,
+    fontVariant: ['tabular-nums'],
     fontWeight: '700',
   },
   timeSpentHeader: {
@@ -219,14 +249,15 @@ const styles = StyleSheet.create({
     width: 40,
     aspectRatio: 2 / 3,
     marginRight: 12,
-    borderRadius: 6,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   timeSpentText: {
     flex: 1,
   },
   timeSpentLabel: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   timeSpentDetail: {
     fontSize: 12,
@@ -234,13 +265,13 @@ const styles = StyleSheet.create({
   },
   header: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   toggleButton: {
     minHeight: 36,
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
+    borderRadius: FOLIO_RADII.pill,
+    paddingHorizontal: 14,
     justifyContent: 'center',
   },
   toggleText: {

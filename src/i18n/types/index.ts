@@ -11,6 +11,8 @@ export interface StringMap {
   'aboutScreen.version': 'string';
   'aboutScreen.whatsNew': 'string';
   'aboutScreen.graphicsEngine': 'string';
+  'aboutScreen.graphicsPreviewTitle': 'string';
+  'aboutScreen.graphicsPreviewHint': 'string';
   'advancedSettings': 'string';
   'advancedSettingsScreen.cachedNovelsDeletedToast': 'string';
   'advancedSettingsScreen.chapterInsertFailed': 'string';

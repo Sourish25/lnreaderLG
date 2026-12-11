@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
 import { useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 interface ChapterBarProps {
   read: number;
@@ -16,11 +17,20 @@ export const ChapterBar: React.FC<ChapterBarProps> = ({
   downloaded,
 }) => {
   const theme = useTheme();
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
   const readPercent = total > 0 ? Math.min(read / total, 1) : 0;
   const downloadedPercent = total > 0 ? Math.min(downloaded / total, 1) : 0;
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
+        },
+      ]}
+    >
       <View style={styles.totalRow}>
         <Text style={[styles.totalCount, { color: theme.onSurface }]}>
           {total.toLocaleString()}
@@ -29,7 +39,24 @@ export const ChapterBar: React.FC<ChapterBarProps> = ({
           {getString('statsScreen.chaptersInLibrary')}
         </Text>
       </View>
-      <View style={[styles.track, { backgroundColor: theme.surfaceVariant }]}>
+      <View
+        style={[
+          styles.track,
+          {
+            backgroundColor: theme.surfaceVariant,
+            borderColor: tokens.inkHairline,
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.downloadedFill,
+            {
+              width: `${downloadedPercent * 100}%`,
+              backgroundColor: theme.secondary,
+            },
+          ]}
+        />
         <View
           style={[
             styles.fill,
@@ -72,36 +99,50 @@ export const ChapterBar: React.FC<ChapterBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
     marginBottom: 20,
+    padding: 16,
+  },
+  downloadedFill: {
+    borderRadius: FOLIO_RADII.pill,
+    bottom: 0,
+    left: 0,
+    opacity: 0.35,
+    position: 'absolute',
+    top: 0,
   },
   totalRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   totalCount: {
     fontSize: 28,
+    fontVariant: ['tabular-nums'],
     fontWeight: '700',
   },
   totalLabel: {
     fontSize: 13,
   },
   track: {
-    height: 7,
-    borderRadius: 4,
+    height: 9,
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
+    position: 'relative',
   },
   fill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.pill,
   },
   labelsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     columnGap: 16,
     rowGap: 6,
-    marginTop: 10,
+    marginTop: 12,
   },
   labelGroup: {
     flexDirection: 'row',
@@ -111,16 +152,18 @@ const styles = StyleSheet.create({
   dot: {
     width: 8,
     height: 8,
-    borderRadius: 2,
+    borderRadius: 3,
   },
   label: {
     fontSize: 12,
   },
   labelValue: {
     fontSize: 12,
+    fontVariant: ['tabular-nums'],
     fontWeight: '600',
   },
   percent: {
     fontSize: 11,
+    fontVariant: ['tabular-nums'],
   },
 });

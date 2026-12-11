@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   View,
   Text,
@@ -6,8 +7,8 @@ import {
   GestureResponderEvent,
 } from 'react-native';
 import { overlay } from 'react-native-paper';
-import color from 'color';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 
 interface ThemePickerProps {
@@ -24,16 +25,17 @@ export const ThemePicker = ({
   onPress,
   horizontal = false,
 }: ThemePickerProps) => {
+  const isSelected = currentTheme.id === theme.id;
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+
   return (
     <View style={[styles.container, horizontal && styles.horizontalContainer]}>
       <View
         style={[
           styles.card,
+          isSelected ? styles.selectedCard : styles.unselectedCard,
           {
-            borderColor:
-              currentTheme.id === theme.id
-                ? theme.primary
-                : currentTheme.background,
+            borderColor: isSelected ? theme.primary : tokens.inkHairline,
             backgroundColor: theme.background,
           },
         ]}
@@ -100,7 +102,8 @@ export const ThemePicker = ({
             style={[
               styles.bottomBar,
               {
-                backgroundColor: color(theme.primary).alpha(0.08).string(),
+                backgroundColor: tokens.chromeElevated,
+                borderColor: tokens.rimTop,
               },
             ]}
           >
@@ -124,7 +127,13 @@ export const ThemePicker = ({
           </View>
         </Pressable>
       </View>
-      <Text style={[styles.themeName, { color: currentTheme.onSurface }]}>
+      <Text
+        style={[
+          styles.themeName,
+          isSelected && styles.selectedThemeName,
+          { color: isSelected ? currentTheme.primary : currentTheme.onSurface },
+        ]}
+      >
         {theme.name}
       </Text>
     </View>
@@ -142,10 +151,9 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
   },
   card: {
-    borderWidth: 3.6,
     width: 95,
     height: 140,
-    borderRadius: 16,
+    borderRadius: FOLIO_RADII.card,
     overflow: 'hidden',
     // Shadow for iOS
     shadowColor: '#000',
@@ -154,6 +162,12 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     // Elevation for Android
     //elevation: 2,
+  },
+  selectedCard: {
+    borderWidth: 2.5,
+  },
+  unselectedCard: {
+    borderWidth: 1,
   },
   flex1: {
     flex: 1,
@@ -206,10 +220,12 @@ const styles = StyleSheet.create({
   },
   bottomBar: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 24,
+    bottom: 6,
+    left: 8,
+    right: 8,
+    height: 20,
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: StyleSheet.hairlineWidth,
     justifyContent: 'center',
   },
   bottomBarContent: {
@@ -217,11 +233,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     flexDirection: 'row',
-    paddingHorizontal: 16,
+    paddingHorizontal: 10,
   },
   dot: {
-    height: 12,
-    width: 12,
+    height: 10,
+    width: 10,
     borderRadius: 50,
   },
   opacityDot: {
@@ -230,6 +246,9 @@ const styles = StyleSheet.create({
   themeName: {
     fontSize: 12,
     paddingVertical: 4,
+  },
+  selectedThemeName: {
+    fontWeight: '700',
   },
   marginLeft: { marginStart: 4 },
 });

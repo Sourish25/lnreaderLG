@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import * as Linking from 'expo-linking';
 import { version } from '../../../package.json';
@@ -6,9 +7,10 @@ import { version } from '../../../package.json';
 import { getString } from '@i18n/translations';
 import { setStringAsync } from 'expo-clipboard';
 import { useTheme } from '@hooks/persisted';
-import { List, SafeAreaView } from '@components';
+import { FolioGlyphStage, FolioSurface, List, SafeAreaView } from '@components';
 import { MoreHeader } from './components/MoreHeader';
 import { AboutScreenProps } from '@navigators/types';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { formatGraphicsEngineSummary } from '@theme/graphicsCapabilities';
 import Config from '@env';
 
@@ -16,8 +18,16 @@ const GIT_HASH = Config.GIT_HASH;
 const RELEASE_DATE = Config.RELEASE_DATE;
 const BUILD_TYPE = Config.BUILD_TYPE;
 
+const STAGE_FOCUS = [0.76, 0.42] as const;
+
 const AboutScreen = ({ navigation }: AboutScreenProps) => {
   const theme = useTheme();
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const [pulseCount, setPulseCount] = useState(0);
+  const [pipelineInfo, setPipelineInfo] = useState<{
+    mode: 'webgpu' | 'sksl';
+    glyphCount: number;
+  }>({ mode: 'sksl', glyphCount: 0 });
 
   function getBuildName() {
     if (!GIT_HASH || !RELEASE_DATE || !BUILD_TYPE) {
@@ -102,6 +112,56 @@ const AboutScreen = ({ navigation }: AboutScreenProps) => {
             theme={theme}
           />
         </List.Section>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={getString('aboutScreen.graphicsPreviewTitle')}
+          onPress={() => setPulseCount(count => count + 1)}
+          style={styles.showcasePressable}
+        >
+          <FolioSurface
+            variant="card"
+            theme={theme}
+            borderRadius={FOLIO_RADII.card}
+            style={styles.showcaseCard}
+          >
+            <FolioGlyphStage
+              theme={theme}
+              focusBias={STAGE_FOCUS}
+              pulseTrigger={pulseCount}
+              borderRadius={FOLIO_RADII.card}
+              onPipelineReady={setPipelineInfo}
+              testID="about-graphics-stage"
+            />
+            <View style={styles.showcaseContent}>
+              <Text style={[styles.showcaseTitle, { color: theme.onSurface }]}>
+                {getString('aboutScreen.graphicsPreviewTitle')}
+              </Text>
+              <Text
+                style={[
+                  styles.showcaseSubtitle,
+                  { color: theme.onSurfaceVariant },
+                ]}
+              >
+                {getString('aboutScreen.graphicsPreviewHint')}
+              </Text>
+              <View
+                style={[
+                  styles.pipelinePill,
+                  {
+                    backgroundColor: tokens.activePillTop,
+                    borderColor: tokens.activePillRim,
+                  },
+                ]}
+              >
+                <Text style={[styles.pipelineText, { color: theme.primary }]}>
+                  {pipelineInfo.mode === 'webgpu'
+                    ? `WGSL · ${pipelineInfo.glyphCount} glyphs`
+                    : 'SkSL Graphite'}
+                </Text>
+              </View>
+            </View>
+          </FolioSurface>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -111,4 +171,41 @@ export default AboutScreen;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  pipelinePill: {
+    alignSelf: 'flex-start',
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: 1,
+    marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  pipelineText: {
+    fontSize: 11,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700',
+    letterSpacing: 0.2,
+  },
+  showcaseCard: {
+    minHeight: 118,
+    overflow: 'hidden',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  showcaseContent: {
+    justifyContent: 'center',
+  },
+  showcasePressable: {
+    marginBottom: 24,
+    marginHorizontal: 16,
+    marginTop: 4,
+  },
+  showcaseSubtitle: {
+    fontSize: 12,
+    marginTop: 3,
+  },
+  showcaseTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
 });

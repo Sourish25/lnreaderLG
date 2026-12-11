@@ -1,5 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { DonutChart } from './DonutChart';
 import ChartLegend, { type ChartLegendEntry } from './ChartLegend';
 import type { ThemeColors } from '@theme/types';
@@ -25,6 +26,7 @@ const DonutChartWithLegend: React.FC<DonutChartWithLegendProps> = ({
   centerLabel,
   getLabel,
 }) => {
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
   const [highlightedKey, setHighlightedKey] = useState<string | undefined>(
     undefined,
   );
@@ -45,7 +47,15 @@ const DonutChartWithLegend: React.FC<DonutChartWithLegendProps> = ({
     .sort((a, b) => b.value - a.value);
 
   return (
-    <View>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
+        },
+      ]}
+    >
       <Text style={[styles.header, { color: theme.onSurface }]}>{title}</Text>
       <View style={styles.chartRow}>
         <View style={styles.donutContainer}>
@@ -71,16 +81,21 @@ const DonutChartWithLegend: React.FC<DonutChartWithLegendProps> = ({
 };
 
 const styles = StyleSheet.create({
+  card: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
+    marginBottom: 20,
+    padding: 16,
+  },
   header: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     marginBottom: 12,
   },
   chartRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
-    marginBottom: 24,
   },
   donutContainer: {
     alignItems: 'center',

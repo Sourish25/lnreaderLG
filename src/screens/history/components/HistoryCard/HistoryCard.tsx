@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { IconButtonV2, NovelCoverImage } from '@components';
 import { getString } from '@i18n/translations';
 import { useTheme } from '@hooks/persisted';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 
 import { History } from '@database/types';
 import { HistoryScreenProps } from '@navigators/types';
@@ -18,10 +19,11 @@ interface HistoryCardProps {
 
 const HistoryCard: React.FC<HistoryCardProps> = ({ history, onRemove }) => {
   const theme = useTheme();
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
   const { navigate } = useNavigation<HistoryScreenProps['navigation']>();
 
   return (
-    <View>
+    <View style={[styles.wrapper, { borderBottomColor: tokens.inkHairline }]}>
       <Pressable
         style={styles.row}
         android_ripple={{ color: theme.rippleColor }}
@@ -61,7 +63,7 @@ const HistoryCard: React.FC<HistoryCardProps> = ({ history, onRemove }) => {
             uri={history.novelCover}
             theme={theme}
             iconSize={24}
-            style={styles.cover}
+            style={[styles.cover, { borderColor: tokens.inkHairline }]}
           />
         </Pressable>
         <View style={styles.detailsContainer}>
@@ -117,8 +119,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   cover: {
-    borderRadius: 4,
-    height: 80,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 82,
     width: 56,
   },
   detailsContainer: {
@@ -128,6 +131,10 @@ const styles = StyleSheet.create({
     minHeight: 80,
   },
   novelName: {
+    fontWeight: '600',
     marginBottom: 4,
+  },
+  wrapper: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
 });

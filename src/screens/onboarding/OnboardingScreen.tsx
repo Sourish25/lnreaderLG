@@ -2,15 +2,18 @@ import { useTheme } from '@hooks/persisted';
 import { Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image, StyleSheet, View } from 'react-native';
-import { Button } from '@components';
+import { Button, FolioGlyphStage, FolioSurface } from '@components';
 import ThemeSelectionStep from './ThemeSelectionStep';
 import { useState } from 'react';
 import { MMKVStorage } from '@utils/mmkv/mmkv';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 
 enum OnboardingStep {
   PICK_THEME,
 }
+
+const ONBOARDING_FOCUS = [0.8, 0.18] as const;
 
 export default function OnboardingScreen() {
   const theme = useTheme();
@@ -35,32 +38,40 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={[{ backgroundColor: theme.background }, styles.root]}>
-      <Image
-        source={require('../../../assets/logo.png')}
-        tintColor={theme.primary}
-        style={styles.logo}
+      <FolioGlyphStage
+        theme={theme}
+        focusBias={ONBOARDING_FOCUS}
+        testID="onboarding-glyph-stage"
       />
-      <Text
-        variant="headlineLarge"
-        style={[{ color: theme.onBackground }, styles.headline]}
-      >
-        {getString('onboardingScreen.welcome')}
-      </Text>
-      <Text style={[{ color: theme.onBackground }, styles.helpText]}>
-        {renderHelptext()}
-      </Text>
-      <View
-        style={[
-          { backgroundColor: theme.surfaceVariant },
-          styles.stepContainer,
-        ]}
+      <View style={styles.heroHeader}>
+        <Image
+          source={require('../../../assets/logo.png')}
+          tintColor={theme.primary}
+          style={styles.logo}
+        />
+        <Text
+          variant="headlineLarge"
+          style={[{ color: theme.onBackground }, styles.headline]}
+        >
+          {getString('onboardingScreen.welcome')}
+        </Text>
+        <Text style={[{ color: theme.onSurfaceVariant }, styles.helpText]}>
+          {renderHelptext()}
+        </Text>
+      </View>
+      <FolioSurface
+        variant="card"
+        theme={theme}
+        borderRadius={FOLIO_RADII.sheet}
+        style={styles.stepContainer}
       >
         {renderStep()}
-      </View>
+      </FolioSurface>
 
       <Button
         title={getString('onboardingScreen.complete')}
         mode="contained"
+        style={styles.completeButton}
         onPress={() => {
           MMKVStorage.set('IS_ONBOARDED', true);
         }}
@@ -74,26 +85,35 @@ const styles = StyleSheet.create({
     height: '100%',
     paddingBottom: 16,
     paddingHorizontal: 16,
-    paddingTop: 40,
+    paddingTop: 28,
+  },
+  heroHeader: {
+    marginBottom: 4,
   },
   logo: {
-    width: 90,
-    height: 90,
+    width: 76,
+    height: 76,
+    marginBottom: 4,
   },
   headline: {
-    fontWeight: 500,
-    paddingBottom: 8,
+    fontWeight: '700',
+    letterSpacing: -0.4,
+    paddingBottom: 4,
   },
   helpText: {
-    fontWeight: 500,
-    paddingBottom: 8,
+    fontSize: 15,
+    fontWeight: '500',
+    paddingBottom: 12,
   },
   stepContainer: {
-    borderRadius: 8,
     flexBasis: '20%',
     flexGrow: 1,
     marginBottom: 16,
+    overflow: 'hidden',
     paddingTop: 16,
     position: 'relative',
+  },
+  completeButton: {
+    borderRadius: FOLIO_RADII.pill,
   },
 });

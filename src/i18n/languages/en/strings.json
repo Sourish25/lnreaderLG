@@ -7,7 +7,9 @@
     "plugins": "Plugins",
     "version": "Version",
     "whatsNew": "What's new",
-    "graphicsEngine": "Graphics engine"
+    "graphicsEngine": "Graphics engine",
+    "graphicsPreviewTitle": "Folio Ink & Light Stage",
+    "graphicsPreviewHint": "Tap to ripple · Skia Paragraph + WebGPU"
   },
   "advancedSettings": "Advanced",
   "advancedSettingsScreen": {

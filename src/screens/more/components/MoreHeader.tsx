@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
-import { Appbar, List } from '@components';
+import { Appbar, FolioGlyphStage, FolioSurface, List } from '@components';
 import { AboutScreenProps, MoreStackScreenProps } from '@navigators/types';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 
 interface MoreHeaderProps {
@@ -13,40 +15,66 @@ interface MoreHeaderProps {
   goBack?: boolean;
 }
 
+const CREST_FOCUS = [0.5, 0.45] as const;
+
 export const MoreHeader = ({
   title,
   navigation,
   theme,
   goBack,
-}: MoreHeaderProps) => (
-  <>
-    <Appbar
-      title={title}
-      handleGoBack={goBack ? navigation.goBack : undefined}
-      mode="small"
-      theme={theme}
-    />
-    <View style={styles.overflow}>
-      <View style={[styles.logoContainer, { backgroundColor: theme.surface }]}>
-        <Image
-          source={require('../../../../assets/logo.png')}
-          style={[styles.logo, { tintColor: theme.onSurface }]}
-        />
+}: MoreHeaderProps) => {
+  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+
+  return (
+    <>
+      <Appbar
+        title={title}
+        handleGoBack={goBack ? navigation.goBack : undefined}
+        mode="small"
+        theme={theme}
+      />
+      <View style={styles.overflow}>
+        <FolioSurface
+          variant="card"
+          theme={theme}
+          borderRadius={FOLIO_RADII.sheet}
+          style={[
+            styles.logoContainer,
+            {
+              borderColor: tokens.inkHairline,
+            },
+          ]}
+        >
+          <FolioGlyphStage
+            theme={theme}
+            focusBias={CREST_FOCUS}
+            borderRadius={FOLIO_RADII.sheet}
+          />
+          <Image
+            source={require('../../../../assets/logo.png')}
+            style={[styles.logo, { tintColor: theme.onSurface }]}
+          />
+        </FolioSurface>
       </View>
-    </View>
-    <List.Divider theme={theme} />
-  </>
-);
+      <List.Divider theme={theme} />
+    </>
+  );
+};
 
 const styles = StyleSheet.create({
   logo: {
-    height: 90,
-    width: 90,
+    height: 84,
+    width: 84,
   },
   logoContainer: {
     alignItems: 'center',
-    paddingBottom: 24,
-    paddingTop: 4,
+    justifyContent: 'center',
+    marginBottom: 8,
+    marginHorizontal: 16,
+    marginTop: 4,
+    minHeight: 132,
+    overflow: 'hidden',
+    paddingVertical: 20,
   },
   overflow: {
     overflow: 'hidden',

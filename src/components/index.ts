@@ -42,3 +42,5 @@ export type {
   FolioSurfaceProps,
   FolioSurfaceVariant,
 } from './FolioSurface/FolioSurface';
+export { default as FolioGlyphStage } from './FolioAtmosphere';
+export type { FolioGlyphStageProps } from './FolioAtmosphere';
