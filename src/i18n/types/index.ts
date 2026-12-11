@@ -10,6 +10,7 @@ export interface StringMap {
   'aboutScreen.plugins': 'string';
   'aboutScreen.version': 'string';
   'aboutScreen.whatsNew': 'string';
+  'aboutScreen.graphicsEngine': 'string';
   'advancedSettings': 'string';
   'advancedSettingsScreen.cachedNovelsDeletedToast': 'string';
   'advancedSettingsScreen.chapterInsertFailed': 'string';

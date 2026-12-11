@@ -6,7 +6,8 @@
     "helpTranslate": "Help translate",
     "plugins": "Plugins",
     "version": "Version",
-    "whatsNew": "What's new"
+    "whatsNew": "What's new",
+    "graphicsEngine": "Graphics engine"
   },
   "advancedSettings": "Advanced",
   "advancedSettingsScreen": {

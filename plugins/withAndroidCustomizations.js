@@ -6,7 +6,85 @@ const {
   withAppBuildGradle,
   withDangerousMod,
   withMainActivity,
+  withProjectBuildGradle,
 } = require('@expo/config-plugins');
+
+const PROJECT_BUILD_GRADLE_MARKER = '// @lnreader-skia-webgpu-android-setup';
+
+const withProjectBuildGradleCustomizations = config => {
+  return withProjectBuildGradle(config, config => {
+    if (config.modResults.language !== 'groovy') {
+      return config;
+    }
+
+    let contents = config.modResults.contents;
+    if (contents.includes(PROJECT_BUILD_GRADLE_MARKER)) {
+      return config;
+    }
+
+    const injection = `${PROJECT_BUILD_GRADLE_MARKER}
+def isWindowsHost = org.gradle.internal.os.OperatingSystem.current().isWindows()
+
+subprojects { subproject ->
+  subproject.afterEvaluate {
+    def androidExt = subproject.extensions.findByName("android")
+    if (androidExt != null && androidExt.hasProperty("defaultConfig")) {
+      if (subproject.name == "react-native-webgpu") {
+        def dawnBinariesDir = subproject.file("\${subproject.buildDir}/binaries")
+        def dawnJniLibsDir = subproject.file("\${subproject.buildDir}/dawn-jniLibs")
+        def syncDawnJniLibs = subproject.tasks.register("syncDawnJniLibs", org.gradle.api.tasks.Sync) {
+          dependsOn("prepareDawnBinaries")
+          from(dawnBinariesDir) {
+            include("*/libwebgpu_dawn.so")
+          }
+          into(dawnJniLibsDir)
+        }
+        androidExt.sourceSets.main.jniLibs.srcDir(dawnJniLibsDir)
+        subproject.tasks.named("preBuild").configure {
+          dependsOn(syncDawnJniLibs)
+        }
+        subproject.tasks.matching {
+          it.name.endsWith("JniLibFolders")
+        }.configureEach {
+          dependsOn(syncDawnJniLibs)
+        }
+      }
+
+      if (isWindowsHost) {
+        try {
+          if (subproject.name == "app" || androidExt.externalNativeBuild?.cmake?.path != null) {
+            def isReanimated = subproject.name == "react-native-reanimated"
+            def isApp = subproject.name == "app"
+            if (isApp) {
+              def cmake412 = new File(androidExt.sdkDirectory, "cmake/4.1.2")
+              if (cmake412.exists()) {
+                androidExt.externalNativeBuild.cmake.version = "4.1.2"
+              }
+              androidExt.externalNativeBuild.cmake.buildStagingDirectory = new File(rootProject.projectDir, "x/a")
+            } else {
+              def shortName = isReanimated ? "r" : Integer.toHexString(subproject.name.hashCode())
+              def stagingRoot = isReanimated ? "x" : ".cxx"
+              def maxObjPath = isReanimated ? 165 : 140
+              androidExt.externalNativeBuild.cmake.buildStagingDirectory = new File(rootProject.projectDir, "\${stagingRoot}/\${shortName}")
+              androidExt.defaultConfig.externalNativeBuild.cmake.arguments("-DCMAKE_OBJECT_PATH_MAX=\${maxObjPath}")
+            }
+          }
+        } catch (Exception ignored) {}
+      }
+    }
+  }
+}
+
+`;
+
+    contents = contents.replace(
+      'apply plugin: "expo-root-project"',
+      `${injection}apply plugin: "expo-root-project"`,
+    );
+    config.modResults.contents = contents;
+    return config;
+  });
+};
 const fs = require('fs');
 const path = require('path');
 
@@ -301,6 +379,7 @@ const withFontWeightAdjustmentDisabled = config =>
   });
 
 module.exports = config => {
+  config = withProjectBuildGradleCustomizations(config);
   config = withBuildGradleCustomizations(config);
   config = withFontWeightAdjustmentDisabled(config);
   config = withWindowBackgroundColors(config);

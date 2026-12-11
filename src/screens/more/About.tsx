@@ -9,6 +9,7 @@ import { useTheme } from '@hooks/persisted';
 import { List, SafeAreaView } from '@components';
 import { MoreHeader } from './components/MoreHeader';
 import { AboutScreenProps } from '@navigators/types';
+import { formatGraphicsEngineSummary } from '@theme/graphicsCapabilities';
 import Config from '@env';
 
 const GIT_HASH = Config.GIT_HASH;
@@ -93,6 +94,11 @@ const AboutScreen = ({ navigation }: AboutScreenProps) => {
             onPress={() =>
               Linking.openURL('https://crowdin.com/project/lnreader')
             }
+            theme={theme}
+          />
+          <List.Item
+            title={getString('aboutScreen.graphicsEngine')}
+            description={formatGraphicsEngineSummary()}
             theme={theme}
           />
         </List.Section>

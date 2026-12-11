@@ -15,6 +15,13 @@ const readerAssetContentTypes = {
 
 config.resolver.sourceExts.push('sql');
 
+const nativeBuildBlockList = [/[\\/]android[\\/](?:\.cxx|x|build)(?:[\\/]|$)/];
+config.resolver.blockList = Array.isArray(config.resolver.blockList)
+  ? [...config.resolver.blockList, ...nativeBuildBlockList]
+  : config.resolver.blockList
+    ? [config.resolver.blockList, ...nativeBuildBlockList]
+    : nativeBuildBlockList;
+
 config.server.enhanceMiddleware = metroMiddleware => {
   return (request, response, next) => {
     let pathname;
@@ -47,7 +54,7 @@ config.server.enhanceMiddleware = metroMiddleware => {
     response.setHeader(
       'Content-Type',
       readerAssetContentTypes[path.extname(assetPath)] ||
-      'application/octet-stream',
+        'application/octet-stream',
     );
 
     if (request.method === 'HEAD') {
