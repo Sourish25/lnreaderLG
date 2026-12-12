@@ -53,20 +53,21 @@ subprojects { subproject ->
       if (isWindowsHost) {
         try {
           if (subproject.name == "app" || androidExt.externalNativeBuild?.cmake?.path != null) {
+            def cmake412 = new File(androidExt.sdkDirectory, "cmake/4.1.2")
+            def useCmake412 = cmake412.exists()
+            if (useCmake412) {
+              androidExt.externalNativeBuild.cmake.version = "4.1.2"
+            }
             def isReanimated = subproject.name == "react-native-reanimated"
             def isApp = subproject.name == "app"
-            if (isApp) {
-              def cmake412 = new File(androidExt.sdkDirectory, "cmake/4.1.2")
-              if (cmake412.exists()) {
-                androidExt.externalNativeBuild.cmake.version = "4.1.2"
-              }
-              androidExt.externalNativeBuild.cmake.buildStagingDirectory = new File(rootProject.projectDir, "x/a")
-            } else {
-              def shortName = isReanimated ? "r" : Integer.toHexString(subproject.name.hashCode())
-              def stagingRoot = isReanimated ? "x" : ".cxx"
-              def maxObjPath = isReanimated ? 165 : 140
-              androidExt.externalNativeBuild.cmake.buildStagingDirectory = new File(rootProject.projectDir, "\${stagingRoot}/\${shortName}")
-              androidExt.defaultConfig.externalNativeBuild.cmake.arguments("-DCMAKE_OBJECT_PATH_MAX=\${maxObjPath}")
+            def shortName = isApp ? "a" : (isReanimated ? "r" : Integer.toHexString(subproject.name.hashCode()))
+            def cxxRoot = new File(System.getProperty("user.home"), ".c")
+            androidExt.externalNativeBuild.cmake.buildStagingDirectory = new File(cxxRoot, shortName)
+            if (useCmake412) {
+              androidExt.defaultConfig.externalNativeBuild.cmake.arguments("-DCMAKE_POLICY_VERSION_MINIMUM=3.5")
+            }
+            if (!isApp) {
+              androidExt.defaultConfig.externalNativeBuild.cmake.arguments("-DCMAKE_OBJECT_PATH_MAX=165")
             }
           }
         } catch (Exception ignored) {}
