@@ -7,6 +7,7 @@ import {
   Pressable,
   ImageSourcePropType,
 } from 'react-native';
+import { useAppSettings } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 import {
   FOLIO_RADII,
@@ -29,10 +30,14 @@ const DiscoverCard: React.FC<Props> = ({
   trackerName,
   onPress,
 }) => {
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const pillColors = useMemo(
-    () => getFolioAccentPillColors(theme ?? {}),
-    [theme],
+    () => getFolioAccentPillColors(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
   );
 
   return (
@@ -50,7 +55,11 @@ const DiscoverCard: React.FC<Props> = ({
       android_ripple={{ color: theme.rippleColor }}
     >
       <View style={[styles.flexRow, styles.mainAction]}>
-        <Image source={icon} style={styles.icon} fadeDuration={0} />
+        <Image
+          source={icon}
+          style={[styles.icon, { borderColor: tokens.inkHairline }]}
+          fadeDuration={0}
+        />
         <View style={styles.details}>
           <Text style={[styles.name, { color: theme.onSurface }]}>
             {trackerName}
@@ -66,7 +75,7 @@ const DiscoverCard: React.FC<Props> = ({
           },
         ]}
       >
-        <Text style={[styles.browseText, { color: theme.primary }]}>
+        <Text style={[styles.browseText, { color: pillColors.textColor }]}>
           {getString('browse')}
         </Text>
       </View>
@@ -95,6 +104,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginHorizontal: 14,
     marginVertical: 4,
+    minHeight: 60,
     overflow: 'hidden',
     paddingHorizontal: 14,
     paddingVertical: 11,
@@ -107,7 +117,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   icon: {
-    borderRadius: 10,
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
     height: 40,
     width: 40,
   },

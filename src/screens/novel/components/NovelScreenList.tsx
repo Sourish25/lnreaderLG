@@ -194,8 +194,6 @@ const NovelScreenList = ({
     [headerOpacity, lastRead, screenHeight, useFabForContinueReading],
   );
 
-  // --- Native list data ---
-
   const hasNovel = novel.id !== 'NO_ID';
   const listChapters = hasNovel ? chapters : NO_CHAPTERS;
   const totalChapters = hasNovel
@@ -239,8 +237,6 @@ const NovelScreenList = ({
     (_start: number, end: number) => requestUpTo(end),
     [requestUpTo],
   );
-
-  // --- Stable callbacks ---
 
   const navigateToChapter = useCallback(
     (chapter: ChapterInfo) => {
@@ -367,8 +363,6 @@ const NovelScreenList = ({
     () => pageNavigationSheetRef.current?.present(),
     [],
   );
-
-  // --- Memoized list components ---
 
   const paginationControl = useMemo(() => {
     if (!hasMultiplePages) {

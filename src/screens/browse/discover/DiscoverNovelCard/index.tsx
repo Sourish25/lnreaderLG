@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NovelCoverImage } from '@components';
+import { useAppSettings } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 
 interface Props {
@@ -16,8 +18,22 @@ interface Props {
 }
 
 const DiscoverNovelCard: React.FC<Props> = ({ novel, onPress, theme }) => {
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+
   return (
-    <View style={[styles.container, { backgroundColor: theme.overlay3 }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
+        },
+      ]}
+    >
       <Pressable
         style={styles.pressable}
         onPress={onPress}
@@ -27,7 +43,7 @@ const DiscoverNovelCard: React.FC<Props> = ({ novel, onPress, theme }) => {
           uri={novel.novelCover}
           theme={theme}
           iconSize={32}
-          style={styles.cover}
+          style={[styles.cover, { borderColor: tokens.inkHairline }]}
         />
         <View style={styles.infoContainer}>
           <Text
@@ -66,30 +82,39 @@ export default DiscoverNovelCard;
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 8,
-    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
     flex: 1,
-    margin: 8,
+    margin: 6,
+    overflow: 'hidden',
   },
   cover: {
-    borderBottomLeftRadius: 8,
-    borderTopLeftRadius: 8,
-    width: 100,
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 140,
+    width: 96,
   },
   infoContainer: {
     flex: 1,
-    padding: 16,
+    justifyContent: 'center',
+    paddingLeft: 14,
+    paddingRight: 4,
   },
   pressable: {
+    alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
+    minHeight: 160,
+    padding: 10,
   },
   small: {
-    fontSize: 12,
-    marginVertical: 4,
+    fontSize: 12.5,
+    marginVertical: 3,
   },
   title: {
-    fontSize: 16,
+    fontSize: 15.5,
+    fontWeight: '600',
+    lineHeight: 21,
     marginBottom: 4,
   },
 });

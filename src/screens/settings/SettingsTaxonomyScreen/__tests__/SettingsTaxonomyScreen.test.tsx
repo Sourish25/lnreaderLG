@@ -22,6 +22,7 @@ const mockSetTaxonomy = jest.fn(
 );
 
 jest.mock('@hooks/persisted', () => ({
+  useAppSettings: () => ({ ePaperOptimizations: false }),
   useTheme: () => ({
     background: '#111',
     rippleColor: '#222',

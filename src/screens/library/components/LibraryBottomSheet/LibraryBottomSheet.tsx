@@ -20,6 +20,7 @@ import { TabDescriptor } from 'react-native-tab-view';
 import SheetTabView from '@components/BottomSheet/SheetTabView';
 
 import { useAppSettings, useLibrarySettings, useTheme } from '@hooks/persisted';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import { getString } from '@i18n/translations';
 import { Checkbox, SortItem } from '@components/Checkbox/Checkbox';
 import {
@@ -326,9 +327,16 @@ const LibraryBottomSheet: React.FC<LibraryBottomSheetProps> = ({
   style,
 }) => {
   const theme = useTheme();
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   const layout = useWindowDimensions();
+  const isTablet = layout.width >= 600;
+  const tabViewWidth = isTablet ? Math.min(layout.width, 640) : layout.width;
 
   const renderTabBar = useCallback(
     (props: any) => (
@@ -338,7 +346,7 @@ const LibraryBottomSheet: React.FC<LibraryBottomSheetProps> = ({
         style={[
           {
             backgroundColor: theme.surfaceContainerLow ?? theme.surface,
-            borderBottomColor: theme.outlineVariant,
+            borderBottomColor: tokens.inkHairline,
           },
           styles.tabBar,
           style,
@@ -354,7 +362,7 @@ const LibraryBottomSheet: React.FC<LibraryBottomSheetProps> = ({
       theme.surfaceContainerLow,
       theme.onSurfaceVariant,
       theme.rippleColor,
-      theme.outlineVariant,
+      tokens.inkHairline,
       style,
     ],
   );
@@ -409,7 +417,7 @@ const LibraryBottomSheet: React.FC<LibraryBottomSheetProps> = ({
       snapPoints={SNAP_POINTS}
       scrollableRef={scrollableRef}
     >
-      <View style={styles.bottomSheetCtn}>
+      <View style={[styles.bottomSheetCtn, isTablet && styles.tabletSheet]}>
         <SheetTabView
           animationEnabled={!reduceAppAnimations}
           commonOptions={commonOptions}
@@ -417,7 +425,7 @@ const LibraryBottomSheet: React.FC<LibraryBottomSheetProps> = ({
           renderTabBar={renderTabBar}
           renderScene={renderScene}
           onIndexChange={setIndex}
-          initialLayout={{ width: layout.width }}
+          initialLayout={{ width: tabViewWidth }}
         />
       </View>
     </BottomSheet>
@@ -435,8 +443,13 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   tabBar: {
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     elevation: 0,
+  },
+  tabletSheet: {
+    alignSelf: 'center',
+    maxWidth: 640,
+    width: '100%',
   },
   flex: { flex: 1 },
 });

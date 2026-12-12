@@ -2,6 +2,7 @@ import {
   PropsWithChildren,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -22,6 +23,7 @@ import {
 } from '@hooks/persisted/useSettings';
 import { useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import {
   authenticateDevice,
   DeviceAuthResult,
@@ -40,6 +42,7 @@ export const shouldRelock = (
 
 const AppLockGate = ({ children }: PropsWithChildren) => {
   const theme = useTheme();
+  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
   const {
     appLockEnabled = false,
     appLockDelayMs = 0,
@@ -144,19 +147,37 @@ const AppLockGate = ({ children }: PropsWithChildren) => {
           testID="app-lock-screen"
           style={[styles.lockScreen, { backgroundColor: theme.background }]}
         >
-          <Image
-            source={require('../../../assets/logo.png')}
-            style={[styles.logo, { tintColor: theme.onBackground }]}
-          />
-          <Text style={[styles.title, { color: theme.onBackground }]}>
-            {getString('appLock.locked')}
-          </Text>
-          <Button
-            mode="contained"
-            icon="lock-open-outline"
-            onPress={unlock}
-            title={getString('appLock.unlock')}
-          />
+          <View
+            style={[
+              styles.lockCard,
+              {
+                backgroundColor: tokens.chromeSurface,
+                borderColor: tokens.inkHairline,
+              },
+            ]}
+          >
+            <Image
+              source={require('../../../assets/logo.png')}
+              style={[
+                styles.logo,
+                { tintColor: theme.onSurface ?? theme.onBackground },
+              ]}
+            />
+            <Text
+              style={[
+                styles.title,
+                { color: theme.onSurface ?? theme.onBackground },
+              ]}
+            >
+              {getString('appLock.locked')}
+            </Text>
+            <Button
+              mode="contained"
+              icon="lock-open-outline"
+              onPress={unlock}
+              title={getString('appLock.unlock')}
+            />
+          </View>
         </View>
       </Modal>
     </>
@@ -168,11 +189,20 @@ export default AppLockGate;
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   cover: StyleSheet.absoluteFill,
+  lockCard: {
+    alignItems: 'center',
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    maxWidth: 560,
+    paddingHorizontal: 28,
+    paddingVertical: 32,
+    width: '100%',
+  },
   lockScreen: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
+    padding: 24,
   },
   logo: {
     height: 96,

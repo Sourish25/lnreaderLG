@@ -55,6 +55,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { backgroundTasks } from '@services/backgroundTasks';
 import useImport from '@hooks/persisted/useImport';
 import { ThemeColors } from '@theme/types';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { useLibraryContext } from '@components/Context/LibraryContext';
 import xor from 'lodash-es/xor';
 import { SelectionContext } from './SelectionContext';
@@ -276,7 +277,13 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
               title={`${getString(
                 'common.searchFor',
               )} "${searchText}" ${getString('common.globally')}`}
-              style={styles.globalSearchBtn}
+              style={[
+                styles.globalSearchBtn,
+                layout.width >= 600 && [
+                  styles.globalSearchTablet,
+                  { width: Math.min(layout.width - 32, 760) },
+                ],
+              ]}
               onPress={() =>
                 navigation.navigate('GlobalSearchScreen', {
                   searchText,
@@ -305,6 +312,8 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       searchText,
       searchLower,
       styles.globalSearchBtn,
+      styles.globalSearchTablet,
+      layout.width,
     ],
   );
 
@@ -462,17 +471,33 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       await removeNovelsFromLibrary(selectedNovelIds);
       setSelectedNovelIds([]);
       refetchLibrary();
-    } catch (error) {
-      showToast(getErrorMessage(error));
+    } catch (err) {
+      showToast(getErrorMessage(err));
     }
   }, [selectedNovelIds, refetchLibrary]);
 
   const actionbarActions = useMemo(
     () => [
-      { icon: 'label-outline' as const, onPress: showSetCategoryModal },
-      { icon: 'check' as const, onPress: markAllRead },
-      { icon: 'check-outline' as const, onPress: markAllUnread },
-      { icon: 'delete-outline' as const, onPress: showRemovalConfirmation },
+      {
+        icon: 'label-outline' as const,
+        accessibilityLabel: getString('categories.setCategories'),
+        onPress: showSetCategoryModal,
+      },
+      {
+        icon: 'check' as const,
+        accessibilityLabel: getString('novelScreen.bottomSheet.filters.unread'),
+        onPress: markAllRead,
+      },
+      {
+        icon: 'check-outline' as const,
+        accessibilityLabel: getString('common.reset'),
+        onPress: markAllUnread,
+      },
+      {
+        icon: 'delete-outline' as const,
+        accessibilityLabel: getString('common.remove'),
+        onPress: showRemovalConfirmation,
+      },
     ],
     [showSetCategoryModal, markAllRead, markAllUnread, showRemovalConfirmation],
   );
@@ -619,7 +644,7 @@ export default React.memo(LibraryScreen);
 function createStyles(theme: ThemeColors) {
   return StyleSheet.create({
     badgeCtn: {
-      borderRadius: 50,
+      borderRadius: FOLIO_RADII.pill,
       marginStart: 4,
       paddingHorizontal: 6,
       paddingVertical: 2,
@@ -629,6 +654,7 @@ function createStyles(theme: ThemeColors) {
       fontSize: 12,
     },
     fab: {
+      borderRadius: FOLIO_RADII.card,
       bottom: 0,
       margin: 16,
       position: 'absolute',
@@ -639,6 +665,11 @@ function createStyles(theme: ThemeColors) {
     },
     globalSearchBtn: {
       margin: 16,
+    },
+    globalSearchTablet: {
+      alignSelf: 'center',
+      marginHorizontal: 0,
+      maxWidth: 760,
     },
     tabBar: {
       elevation: 0,

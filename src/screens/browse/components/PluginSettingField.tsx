@@ -58,7 +58,6 @@ export const PluginSettingField = memo(
           <Menu
             fullWidth
             visible={expanded}
-            contentStyle={{ backgroundColor: theme.surfaceVariant }}
             anchor={
               <Pressable
                 accessibilityLabel={getString(

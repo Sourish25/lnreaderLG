@@ -193,7 +193,7 @@ const ReaderAppbar = ({
             }
             name={searchVisible ? 'close' : 'magnify'}
             size={22}
-            padding={10}
+            padding={11}
             onPress={() => setSearchVisible(current => !current)}
             color={searchVisible ? theme.primary : theme.onSurface}
             theme={theme}
@@ -202,7 +202,7 @@ const ReaderAppbar = ({
             accessibilityLabel={getString('readerScreen.bookmarkChapterLabel')}
             name={bookmarked ? 'bookmark' : 'bookmark-outline'}
             size={22}
-            padding={10}
+            padding={11}
             onPress={() => {
               bookmarkChapter(chapter.id).then(() =>
                 setBookmarked(!bookmarked),
@@ -221,7 +221,7 @@ const ReaderAppbar = ({
                   accessibilityLabel={getString('common.moreOptions')}
                   name="dots-vertical"
                   size={22}
-                  padding={10}
+                  padding={11}
                   onPress={() => setMenuVisible(true)}
                   color={theme.onSurface}
                   theme={theme}
@@ -288,6 +288,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   capsule: {
+    alignSelf: 'center',
+    maxWidth: 680,
     width: '100%',
   },
   capsuleContent: {

@@ -1,11 +1,12 @@
 import { IconButtonV2 } from '@components';
 import Switch from '@components/Switch/Switch';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 import { CodeSnippet } from '@utils/customCode';
 import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 function Snippet({
   delete: deleteSnippet,
@@ -23,11 +24,24 @@ function Snippet({
   snippet: CodeSnippet;
 }) {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const colorTheme = useMemo(() => ({ colors: theme }), [theme]);
   const isJS = snippet.lang === 'js';
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.secondaryContainer }]}>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
+        },
+      ]}
+    >
       <Pressable
         accessibilityHint={getString('customCodeSettings.renameHint')}
         accessibilityLabel={snippet.name}
@@ -124,7 +138,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   badge: {
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
@@ -135,11 +149,11 @@ const styles = StyleSheet.create({
   },
   card: {
     borderCurve: 'continuous',
-    borderRadius: 12,
-    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
     marginBottom: 8,
     marginHorizontal: 16,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   content: {

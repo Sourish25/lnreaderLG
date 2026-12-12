@@ -6,6 +6,7 @@ import {
   FlatList,
   NativeScrollEvent,
   FlatListProps,
+  useWindowDimensions,
 } from 'react-native';
 
 import * as WebBrowser from 'expo-web-browser';
@@ -22,6 +23,8 @@ import { BrowseMalScreenProps } from '@navigators/types';
 
 const BrowseMalScreen = ({ navigation }: BrowseMalScreenProps) => {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const numColumns = width >= 720 ? 2 : 1;
 
   const [loading, setLoading] = useState(true);
   const [novels, setNovels] = useState<any[]>([]);
@@ -160,6 +163,8 @@ const BrowseMalScreen = ({ navigation }: BrowseMalScreenProps) => {
         <MalLoading theme={theme} />
       ) : (
         <FlatList
+          key={`mal-grid-${numColumns}`}
+          numColumns={numColumns}
           contentContainerStyle={styles.novelsContainer}
           data={novels}
           keyExtractor={(item, index) => item.novelName + index}
@@ -182,13 +187,13 @@ const BrowseMalScreen = ({ navigation }: BrowseMalScreenProps) => {
 export default BrowseMalScreen;
 
 const styles = StyleSheet.create({
-  contentContainer: {
-    flex: 1,
-  },
   novelsContainer: {
+    alignSelf: 'center',
     flexGrow: 1,
-    paddingBottom: 8,
-    paddingHorizontal: 4,
+    maxWidth: 960,
+    paddingBottom: 16,
+    paddingHorizontal: 8,
+    width: '100%',
   },
   paddingVertical: { paddingVertical: 16 },
 });

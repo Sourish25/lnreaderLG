@@ -64,7 +64,7 @@ describe('ToggleButton', () => {
     expect(screen.getByTestId('icon')).toBeTruthy();
   });
 
-  it('selected state: icon color is theme.primary', () => {
+  it('selected state: icon color is theme.onSecondaryContainer', () => {
     render(
       <ToggleButton
         icon="cog"
@@ -74,7 +74,7 @@ describe('ToggleButton', () => {
       />,
     );
     const icon = screen.getByTestId('icon');
-    expect(icon.props.color).toBe(mockTheme.primary);
+    expect(icon.props.color).toBe(mockTheme.onSecondaryContainer);
   });
 
   it('unselected state: icon color is theme.onSurface', () => {

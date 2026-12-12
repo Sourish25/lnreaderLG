@@ -1,5 +1,5 @@
 import { FlatList, StyleSheet } from 'react-native';
-import { Appbar, List, SwitchItem } from '@components';
+import { Appbar, List, SafeAreaView, SwitchItem } from '@components';
 
 import {
   useBrowseSettings,
@@ -29,7 +29,7 @@ const BrowseSettings = ({ navigation }: BrowseSettingsScreenProp) => {
   const globalSearchConcurrencyModal = useBoolean();
 
   return (
-    <>
+    <SafeAreaView excludeTop>
       <Appbar
         mode="small"
         title={getString('browseSettings')}
@@ -90,7 +90,7 @@ const BrowseSettings = ({ navigation }: BrowseSettingsScreenProp) => {
           />
         )}
       />
-    </>
+    </SafeAreaView>
   );
 };
 
@@ -98,6 +98,9 @@ export default BrowseSettings;
 
 const styles = StyleSheet.create({
   container: {
+    alignSelf: 'center',
+    maxWidth: 760,
     paddingBottom: 40,
+    width: '100%',
   },
 });

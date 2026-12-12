@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ThemeColors } from '@theme/types';
 import Animated from 'react-native-reanimated';
 import { useAppSettings } from '@hooks/persisted/useSettings';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 
 export interface ChartLegendEntry {
   key: string;
@@ -81,11 +82,11 @@ const styles = StyleSheet.create({
   legendRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 32,
+    minHeight: 44,
     gap: 5,
   },
   legendDot: {
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.pill,
   },
   legendLabel: {
     flex: 1,

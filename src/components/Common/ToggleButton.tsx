@@ -1,19 +1,19 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
+import { useAppSettings } from '@hooks/persisted/useSettings';
 import { ThemeColors } from '../../theme/types';
 import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { MaterialDesignIconName } from '@type/icon';
 import { Pressable } from 'react-native-gesture-handler';
 
-// --- Dynamic style helpers ---
-
 const getToggleButtonPressableStyle = (
   selected: boolean,
   theme: ThemeColors,
   disabled?: boolean,
+  ePaperOptimizations = false,
 ) => {
-  const tokens = getFolioTokens(theme);
+  const tokens = getFolioTokens(theme, ePaperOptimizations);
   return {
     opacity: disabled ? 0.55 : 1,
     backgroundColor: selected ? tokens.activePillTop : tokens.chromeSurface,
@@ -21,8 +21,6 @@ const getToggleButtonPressableStyle = (
     borderWidth: StyleSheet.hairlineWidth,
   };
 };
-
-// --- Components ---
 
 interface ToggleButtonProps {
   icon: MaterialDesignIconName;
@@ -40,26 +38,40 @@ export const ToggleButton: React.FC<ToggleButtonProps> = ({
   color,
   onPress,
   disabled,
-}) => (
-  <View style={styles.toggleButtonContainer}>
-    <Pressable
-      android_ripple={{ color: theme.rippleColor }}
-      style={[
-        styles.toggleButtonPressable,
-        getToggleButtonPressableStyle(selected, theme, disabled),
-      ]}
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityState={{ disabled }}
-    >
-      <MaterialCommunityIcons
-        name={icon}
-        color={selected ? theme.primary : color ? color : theme.onSurface}
-        size={24}
-      />
-    </Pressable>
-  </View>
-);
+}) => {
+  const { ePaperOptimizations = false } = useAppSettings();
+  return (
+    <View style={styles.toggleButtonContainer}>
+      <Pressable
+        android_ripple={{ color: theme.rippleColor }}
+        style={[
+          styles.toggleButtonPressable,
+          getToggleButtonPressableStyle(
+            selected,
+            theme,
+            disabled,
+            ePaperOptimizations,
+          ),
+        ]}
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityState={{ disabled }}
+      >
+        <MaterialCommunityIcons
+          name={icon}
+          color={
+            selected
+              ? theme.onSecondaryContainer
+              : color
+                ? color
+                : theme.onSurface
+          }
+          size={24}
+        />
+      </Pressable>
+    </View>
+  );
+};
 
 interface ToggleColorButtonProps {
   selected: boolean;
@@ -76,7 +88,8 @@ export const ToggleColorButton: React.FC<ToggleColorButtonProps> = ({
   theme,
   onPress,
 }) => {
-  const tokens = getFolioTokens(theme);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = getFolioTokens(theme, ePaperOptimizations);
   return (
     <Pressable
       accessibilityRole="radio"
@@ -117,11 +130,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
   },
   toggleButtonPressable: {
+    alignItems: 'center',
     borderRadius: FOLIO_RADII.chip,
+    justifyContent: 'center',
+    minHeight: 44,
+    minWidth: 44,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   toggleColorButtonContainer: {
     alignItems: 'center',
@@ -135,7 +150,7 @@ const styles = StyleSheet.create({
   },
   toggleColorButtonSwatch: {
     alignItems: 'center',
-    borderRadius: 50,
+    borderRadius: 18,
     height: 36,
     justifyContent: 'center',
     width: 36,

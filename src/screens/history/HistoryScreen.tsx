@@ -179,10 +179,18 @@ export default HistoryScreen;
 
 const styles = StyleSheet.create({
   dateHeader: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    letterSpacing: 0.2,
+    paddingBottom: 6,
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingTop: 14,
   },
   listContainer: {
+    alignSelf: 'center',
     flexGrow: 1,
+    maxWidth: 840,
+    paddingBottom: 16,
+    width: '100%',
   },
 });

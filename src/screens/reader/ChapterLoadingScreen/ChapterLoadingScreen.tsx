@@ -34,12 +34,14 @@ const ChapterLoadingScreen = () => {
 
   return (
     <View style={[styles.container, { backgroundColor, padding }]}>
-      <SkeletonLines
-        color={skeletonColor}
-        highlightColor={highlightColor}
-        textSize={textSize}
-        lineHeight={lineHeight}
-      />
+      <View style={styles.content}>
+        <SkeletonLines
+          color={skeletonColor}
+          highlightColor={highlightColor}
+          textSize={textSize}
+          lineHeight={lineHeight}
+        />
+      </View>
     </View>
   );
 };
@@ -47,6 +49,12 @@ const ChapterLoadingScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  content: {
+    alignSelf: 'center',
+    flex: 1,
+    maxWidth: 760,
+    width: '100%',
   },
 });
 

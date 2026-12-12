@@ -1,4 +1,5 @@
 import { useTheme } from '@hooks/persisted';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { useState } from 'react';
 import { StyleSheet, TextInputProps as RNTextInputProps } from 'react-native';
 import { TextInput as RNTextInput } from 'react-native-gesture-handler';
@@ -35,7 +36,7 @@ const TextInput = ({
   const margin = isFocused || error ? 0 : 1;
   return (
     <RNTextInput
-      placeholderTextColor={'grey'}
+      placeholderTextColor={theme.onSurfaceVariant}
       onFocus={_onFocus}
       onBlur={_onBlur}
       style={[
@@ -62,9 +63,10 @@ export default TextInput;
 
 const styles = StyleSheet.create({
   textInput: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     borderStyle: 'solid',
     fontSize: 16,
+    minHeight: 48,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },

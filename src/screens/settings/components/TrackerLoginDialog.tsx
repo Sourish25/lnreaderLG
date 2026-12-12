@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput } from 'react-native';
 import { Dialog } from '@components';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 interface TrackerLoginDialogProps {
   visible: boolean;
@@ -19,6 +20,11 @@ const TrackerLoginDialog: React.FC<TrackerLoginDialogProps> = ({
   usernameLabel = 'Username',
 }) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -63,7 +69,7 @@ const TrackerLoginDialog: React.FC<TrackerLoginDialogProps> = ({
             {
               backgroundColor: theme.surface,
               color: theme.onSurface,
-              borderColor: theme.outline,
+              borderColor: tokens.inkHairline,
             },
           ]}
           placeholder={usernameLabel}
@@ -81,7 +87,7 @@ const TrackerLoginDialog: React.FC<TrackerLoginDialogProps> = ({
             {
               backgroundColor: theme.surface,
               color: theme.onSurface,
-              borderColor: theme.outline,
+              borderColor: tokens.inkHairline,
             },
           ]}
           placeholder="Password"
@@ -123,7 +129,7 @@ const styles = StyleSheet.create({
   input: {
     height: 48,
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     paddingHorizontal: 16,
     marginBottom: 16,
     fontSize: 16,

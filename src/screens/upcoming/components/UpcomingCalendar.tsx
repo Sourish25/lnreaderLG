@@ -3,7 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import dayjs from 'dayjs';
 import { IconButton } from 'react-native-paper';
 
+import { useAppSettings } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import type { ThemeColors } from '@theme/types';
 import { type Day, startOfLocalDay } from '@services/updates/releaseSchedule';
 import { monthWeeks } from '../upcomingUtils';
@@ -44,8 +46,14 @@ const UpcomingCalendar = ({
     [start],
   );
 
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { borderBottomColor: tokens.inkHairline }]}>
       <View style={styles.header}>
         <Text style={[styles.monthTitle, { color: theme.onSurface }]}>
           {dayjs(startOfLocalDay(month)).format('MMMM YYYY')}
@@ -137,8 +145,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
+    alignSelf: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    maxWidth: 520,
     paddingBottom: 8,
     paddingHorizontal: 8,
+    width: '100%',
   },
   dayNumber: {
     alignItems: 'center',

@@ -14,6 +14,7 @@ import MaterialCommunityIcons from '@react-native-vector-icons/material-design-i
 import { Button, EmptyView, IconButtonV2 } from '@components';
 import { FastScrollbar, useFastScrollMetrics } from '@components/FastScrollbar';
 import {
+  useAppSettings,
   useFailedRepositoryCount,
   useFilteredAvailablePlugins,
   useInstalledPlugins,
@@ -22,6 +23,7 @@ import {
 import { BrowseScreenProps } from '@navigators/types';
 import { PluginItem } from '@plugins/types';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { getLocaleLanguageName } from '@utils/constants/languages';
 import { showToast } from '@utils/showToast';
@@ -40,6 +42,7 @@ interface PluginsTabProps {
 
 interface PluginRowProps {
   disabled: boolean;
+  ePaper: boolean;
   onInstall: (plugin: PluginItem) => void;
   onOpenDetails: (plugin: PluginItem) => void;
   onOpenWebsite: (plugin: PluginItem) => void;
@@ -52,6 +55,7 @@ interface PluginRowProps {
 const PluginRow = memo(
   ({
     disabled,
+    ePaper,
     onInstall,
     onOpenDetails,
     onOpenWebsite,
@@ -61,9 +65,15 @@ const PluginRow = memo(
     theme,
   }: PluginRowProps) => {
     const isInstalled = status !== 'available';
+    const tokens = useMemo(
+      () => getFolioTokens(theme ?? {}, ePaper),
+      [theme, ePaper],
+    );
 
     return (
-      <View style={styles.pluginRow}>
+      <View
+        style={[styles.pluginRow, { borderBottomColor: tokens.inkHairline }]}
+      >
         <Pressable
           accessibilityLabel={
             isInstalled
@@ -85,7 +95,10 @@ const PluginRow = memo(
             source={{ uri: plugin.iconUrl }}
             style={[
               styles.icon,
-              { backgroundColor: theme.surfaceContainerHigh ?? theme.surface },
+              {
+                backgroundColor: theme.surfaceContainerHigh ?? theme.surface,
+                borderColor: tokens.inkHairline,
+              },
             ]}
           />
           <View style={styles.details}>
@@ -110,6 +123,7 @@ const PluginRow = memo(
             })}
             name="earth"
             color={theme.onSurfaceVariant}
+            padding={10}
             onPress={() => onOpenWebsite(plugin)}
             theme={theme}
           />
@@ -120,6 +134,7 @@ const PluginRow = memo(
             })}
             name="cog-outline"
             color={theme.onSurfaceVariant}
+            padding={10}
             onPress={() => onOpenDetails(plugin)}
             theme={theme}
           />
@@ -136,8 +151,9 @@ const PluginRow = memo(
                   })
             }
             name="download-outline"
-            color={theme.onSurface}
+            color={theme.primary}
             disabled={disabled}
+            padding={10}
             onPress={
               status === 'available'
                 ? () => onInstall(plugin)
@@ -157,6 +173,11 @@ const PluginsTabContent = memo(
     const availablePlugins = useFilteredAvailablePlugins();
     const { installPlugin, refreshPlugins, updatePlugin } = usePluginActions();
     const failedRepositoryCount = useFailedRepositoryCount();
+    const { ePaperOptimizations = false } = useAppSettings();
+    const tokens = useMemo(
+      () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+      [theme, ePaperOptimizations],
+    );
     const [refreshing, setRefreshing] = useState(false);
     const [pendingPluginIds, setPendingPluginIds] = useState<Set<string>>(
       () => new Set(),
@@ -293,6 +314,7 @@ const PluginsTabContent = memo(
         return (
           <PluginRow
             disabled={pendingPluginIds.has(item.plugin.id)}
+            ePaper={ePaperOptimizations}
             onInstall={install}
             onOpenDetails={openDetails}
             onOpenWebsite={openWebsite}
@@ -304,6 +326,7 @@ const PluginsTabContent = memo(
         );
       },
       [
+        ePaperOptimizations,
         install,
         openDetails,
         openWebsite,
@@ -333,29 +356,35 @@ const PluginsTabContent = memo(
     return (
       <View style={styles.listContainer}>
         {failedRepositoryCount > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            disabled={refreshing}
-            onPress={refresh}
-            style={[
-              styles.repositoryNotice,
-              { backgroundColor: theme.surfaceVariant },
-            ]}
-          >
-            <MaterialCommunityIcons
-              name="cloud-off-outline"
-              size={18}
-              color={theme.onSurfaceVariant}
-            />
-            <Text
+          <View style={styles.noticeWrapper}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={refreshing}
+              onPress={refresh}
+              android_ripple={{ color: theme.rippleColor }}
               style={[
-                styles.repositoryNoticeText,
-                { color: theme.onSurfaceVariant },
+                styles.repositoryNotice,
+                {
+                  backgroundColor: tokens.chromeSurface,
+                  borderColor: tokens.inkHairline,
+                },
               ]}
             >
-              {getString('browseScreen.repositoriesUnreachableCached')}
-            </Text>
-          </Pressable>
+              <MaterialCommunityIcons
+                name="cloud-off-outline"
+                size={18}
+                color={theme.primary}
+              />
+              <Text
+                style={[
+                  styles.repositoryNoticeText,
+                  { color: theme.onSurfaceVariant },
+                ]}
+              >
+                {getString('browseScreen.repositoriesUnreachableCached')}
+              </Text>
+            </Pressable>
+          </View>
         ) : null}
         <AnimatedLegendList
           data={entries}
@@ -388,7 +417,10 @@ const PluginsTabContent = memo(
               theme={theme}
             />
           }
-          contentContainerStyle={!entries.length ? styles.emptyList : undefined}
+          contentContainerStyle={[
+            styles.listContent,
+            !entries.length && styles.emptyList,
+          ]}
           recycleItems
           refreshControl={
             <RefreshControl
@@ -431,27 +463,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
-  emptyList: {
-    flexGrow: 1,
-  },
-  listContainer: {
-    flex: 1,
-  },
-  repositoryNotice: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  repositoryNoticeText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 18,
-  },
   details: {
     flex: 1,
     marginStart: 16,
+  },
+  emptyList: {
+    flexGrow: 1,
   },
   headerRow: {
     alignItems: 'center',
@@ -462,27 +479,46 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   icon: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
     height: 44,
     width: 44,
   },
+  listContainer: {
+    flex: 1,
+  },
+  listContent: {
+    alignSelf: 'center',
+    maxWidth: 840,
+    paddingBottom: 16,
+    width: '100%',
+  },
   name: {
-    fontSize: 14,
+    fontSize: 14.5,
+    fontWeight: '600',
     lineHeight: 20,
+  },
+  noticeWrapper: {
+    alignSelf: 'center',
+    maxWidth: 840,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    width: '100%',
+  },
+  pluginMainContent: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
   },
   pluginRow: {
     alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     minHeight: 64,
     overflow: 'hidden',
     paddingHorizontal: 16,
     paddingVertical: 10,
     position: 'relative',
-  },
-  pluginMainContent: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
   },
   pluginRowAction: {
     bottom: 0,
@@ -491,18 +527,35 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
+  repositoryNotice: {
+    alignItems: 'center',
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    minHeight: 44,
+    overflow: 'hidden',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  repositoryNoticeText: {
+    flex: 1,
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
   sectionHeader: {
     flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 13.5,
+    fontWeight: '700',
+    letterSpacing: 0.2,
     paddingVertical: 10,
   },
   updateAllButton: {
-    borderRadius: 24,
+    borderRadius: FOLIO_RADII.button,
   },
   updateAllButtonContent: {
-    minHeight: 40,
-    paddingHorizontal: 8,
+    minHeight: 44,
+    paddingHorizontal: 10,
   },
   updateHeaderRow: {
     minHeight: 64,

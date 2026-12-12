@@ -296,11 +296,6 @@ export default function SelfHostModal({
 }
 
 const styles = StyleSheet.create({
-  avatar: {
-    borderRadius: 40,
-    height: 40,
-    width: 40,
-  },
   backupList: {
     flexGrow: 1,
     paddingBottom: 8,
@@ -317,9 +312,5 @@ const styles = StyleSheet.create({
   footerContainer: {
     flexDirection: 'row-reverse',
     marginTop: 24,
-  },
-  loadingContent: {
-    borderRadius: 16,
-    width: '100%',
   },
 });

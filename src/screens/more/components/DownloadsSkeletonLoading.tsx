@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import type { ThemeColors } from '@theme/types';
 import { getLoadingColors } from '@utils/useLoadingColors';
 
@@ -36,8 +37,8 @@ const styles = StyleSheet.create({
     height: 64,
     paddingHorizontal: 16,
   },
-  cover: { borderRadius: 4, height: 40, width: 40 },
+  cover: { borderRadius: FOLIO_RADII.chip, height: 40, width: 40 },
   text: { flex: 1, gap: 4 },
-  title: { borderRadius: 4, height: 16, width: '65%' },
-  subtitle: { borderRadius: 4, height: 12, width: '28%' },
+  title: { borderRadius: 8, height: 16, width: '65%' },
+  subtitle: { borderRadius: 8, height: 12, width: '28%' },
 });

@@ -200,7 +200,7 @@ const GeneralTab = React.memo(({ scrollRef }: TabProps) => {
   // Two small fixed groups: virtualising them costs more to mount and measure
   // than simply drawing them, and this runs while the sheet is opening.
   return (
-    <ScrollView ref={scrollRef}>
+    <ScrollView ref={scrollRef} contentContainerStyle={styles.sheetTabContent}>
       <List.SubHeader theme={theme}>
         {getString('readerScreen.bottomSheet.display')}
       </List.SubHeader>
@@ -328,7 +328,7 @@ const ReaderBottomSheetV2: React.FC<ReaderBottomSheetV2Props> = ({
         renderTabBar={renderTabBar}
         renderScene={renderScene}
         onIndexChange={setIndex}
-        initialLayout={{ width: layout.width }}
+        initialLayout={{ width: Math.min(layout.width, 640) }}
         // Without this every tab is mounted at once – the TTS tab alone
         // enumerates the device's engines and voices over the bridge.
         lazy
@@ -342,9 +342,18 @@ export default React.memo(ReaderBottomSheetV2);
 
 const styles = StyleSheet.create({
   readerTab: {
+    alignSelf: 'center',
     gap: 4,
+    maxWidth: 640,
     paddingBottom: 20,
     paddingTop: 8,
+    width: '100%',
+  },
+  sheetTabContent: {
+    alignSelf: 'center',
+    maxWidth: 640,
+    paddingBottom: 20,
+    width: '100%',
   },
   tabBar: {
     borderBottomWidth: StyleSheet.hairlineWidth,

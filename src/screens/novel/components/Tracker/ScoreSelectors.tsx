@@ -131,7 +131,7 @@ export const MangaUpdatesScoreSelector: React.FC<ScoreSelectorProps> = ({
         theme={{
           colors: {
             primary: theme.primary,
-            placeholder: theme.outline,
+            placeholder: theme.onSurfaceVariant,
             text: theme.onSurface,
             background: 'transparent',
           },
@@ -189,15 +189,6 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: 12,
     marginTop: 4,
-  },
-  guideText: {
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  guideTitle: {
-    fontSize: 14,
-    fontWeight: 500,
-    marginBottom: 8,
   },
   list: {
     marginHorizontal: -24,

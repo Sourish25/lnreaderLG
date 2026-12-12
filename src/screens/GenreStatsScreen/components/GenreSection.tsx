@@ -6,9 +6,11 @@ import {
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import { getString } from '@i18n/translations';
+import { useAppSettings } from '@hooks/persisted';
 import GenreRow from './GenreRow';
 import NovelCarousel from './NovelCarousel';
 import AnimatedHeight from '@screens/StatsScreen/components/AnimatedHeight';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import type { ThemeColors } from '@theme/types';
 import type { GenreTreeNode } from '../utils';
 import type { NovelWithGenres } from '@database/queries/StatsQueries';
@@ -36,6 +38,11 @@ const GenreSection: React.FC<GenreSectionProps> = ({
 }) => {
   const [expanded, setExpanded] = useRecyclingState(false);
   const adaptiveRender = useAdaptiveRender();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = React.useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const hasChildren = node.children && node.children.length > 0;
 
   const categoryNovels = React.useMemo(
@@ -61,7 +68,7 @@ const GenreSection: React.FC<GenreSectionProps> = ({
         android_ripple={{ color: theme.rippleColor }}
         style={({ pressed }) => [
           styles.headerRow,
-          { borderBottomColor: theme.outlineVariant },
+          { borderBottomColor: tokens.inkHairline },
           pressed && { opacity: 0.7 },
         ]}
       >
@@ -131,7 +138,10 @@ const GenreSection: React.FC<GenreSectionProps> = ({
 
 const styles = StyleSheet.create({
   container: {
+    alignSelf: 'center',
     marginBottom: 0,
+    maxWidth: 880,
+    width: '100%',
   },
   headerRow: {
     flexDirection: 'row',
@@ -139,7 +149,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 64,
     paddingHorizontal: 16,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   childRows: {
     paddingTop: 16,

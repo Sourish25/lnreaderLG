@@ -17,22 +17,35 @@ interface ThemePickerProps {
   onPress: (event: GestureResponderEvent) => void;
   horizontal?: boolean;
   isDark?: boolean;
+  cardWidth?: number;
 }
+
+const DEFAULT_CARD_WIDTH = 95;
+const CARD_ASPECT_RATIO = 140 / 95;
 
 export const ThemePicker = ({
   theme,
   currentTheme,
   onPress,
   horizontal = false,
+  cardWidth = DEFAULT_CARD_WIDTH,
 }: ThemePickerProps) => {
   const isSelected = currentTheme.id === theme.id;
   const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const cardDimensions = useMemo(
+    () => ({
+      width: cardWidth,
+      height: Math.round(cardWidth * CARD_ASPECT_RATIO),
+    }),
+    [cardWidth],
+  );
 
   return (
     <View style={[styles.container, horizontal && styles.horizontalContainer]}>
       <View
         style={[
           styles.card,
+          cardDimensions,
           isSelected ? styles.selectedCard : styles.unselectedCard,
           {
             borderColor: isSelected ? theme.primary : tokens.inkHairline,
@@ -40,7 +53,13 @@ export const ThemePicker = ({
           },
         ]}
       >
-        <Pressable style={styles.flex1} onPress={onPress}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={theme.name}
+          accessibilityState={{ selected: isSelected }}
+          style={styles.flex1}
+          onPress={onPress}
+        >
           {currentTheme.id !== theme.id ? null : (
             <MaterialCommunityIcons
               name="check"
@@ -151,17 +170,12 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
   },
   card: {
-    width: 95,
-    height: 140,
     borderRadius: FOLIO_RADII.card,
     overflow: 'hidden',
-    // Shadow for iOS
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
-    // Elevation for Android
-    //elevation: 2,
   },
   selectedCard: {
     borderWidth: 2.5,
@@ -176,7 +190,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 5,
     end: 5,
-    borderRadius: 50,
+    borderRadius: FOLIO_RADII.pill,
     padding: 1.6,
     zIndex: 1,
   },
@@ -186,37 +200,42 @@ const styles = StyleSheet.create({
     boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
   },
   topBarAccent: {
-    width: 44,
+    width: '55%',
+    maxWidth: 44,
     height: 10,
     marginStart: 8,
-    borderRadius: 50,
+    borderRadius: FOLIO_RADII.pill,
   },
   content: {
     padding: 8,
   },
   titleBar: {
     height: 18,
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
   },
   row: {
+    alignItems: 'center',
     paddingVertical: 4,
     flexDirection: 'row',
   },
   rowAccent: {
+    flex: 1,
     height: 10,
-    width: 44,
-    borderRadius: 50,
+    maxWidth: 44,
+    borderRadius: FOLIO_RADII.pill,
   },
   rowAccentSmall: {
+    flexShrink: 0,
     height: 10,
     width: 16,
     marginStart: 4,
-    borderRadius: 50,
+    borderRadius: FOLIO_RADII.pill,
   },
   rowAccentShort: {
+    flex: 1,
     height: 10,
-    width: 24,
-    borderRadius: 50,
+    maxWidth: 24,
+    borderRadius: FOLIO_RADII.pill,
   },
   bottomBar: {
     position: 'absolute',
@@ -238,7 +257,7 @@ const styles = StyleSheet.create({
   dot: {
     height: 10,
     width: 10,
-    borderRadius: 50,
+    borderRadius: FOLIO_RADII.pill,
   },
   opacityDot: {
     opacity: 0.54,

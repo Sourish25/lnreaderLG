@@ -79,7 +79,7 @@ export const PluginsTab: React.FC<PluginsTabProps> = ({
   const { donutEntries, colors: pluginColors } = pluginData;
   const pluginListHeader = useCallback(
     () => (
-      <View style={styles.chartHeader}>
+      <View style={[styles.chartHeader, styles.tabletColumn]}>
         <DonutChartWithLegend
           title={getString('statsScreen.pluginDistribution')}
           entries={donutEntries}
@@ -101,7 +101,7 @@ export const PluginsTab: React.FC<PluginsTabProps> = ({
       getItemType={() => 'plugin'}
       ListHeaderComponent={pluginListHeader}
       ListEmptyComponent={
-        <View style={styles.emptyState}>
+        <View style={[styles.emptyState, styles.tabletColumn]}>
           <EmptyView
             icon="(˘･_･˘)"
             description={getString('statsScreen.noPlugins')}
@@ -127,5 +127,10 @@ const styles = StyleSheet.create({
   },
   chartHeader: {
     paddingHorizontal: 16,
+  },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 880,
+    width: '100%',
   },
 });

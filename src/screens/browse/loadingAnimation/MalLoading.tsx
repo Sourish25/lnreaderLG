@@ -1,8 +1,10 @@
-import React, { memo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { ThemeColors } from '@theme/types';
 
 import ShimmerPlaceholder from '@components/Skeleton/ShimmerPlaceholder';
+import { useAppSettings } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import useLoadingColors from '@utils/useLoadingColors';
 
 interface Props {
@@ -19,7 +21,13 @@ const SKELETON_ITEMS = [
 
 const MalLoading: React.FC<Props> = ({ theme }) => {
   const { width } = useWindowDimensions();
-  const textWidth = Math.max(80, width - 140);
+  const effectiveWidth = Math.min(960, width);
+  const textWidth = Math.max(80, effectiveWidth - 156);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const [highlightColor, backgroundColor, disableLoadingAnimations] =
     useLoadingColors(theme);
 
@@ -28,12 +36,19 @@ const MalLoading: React.FC<Props> = ({ theme }) => {
       {SKELETON_ITEMS.map((item, index) => (
         <View
           key={`mal-skeleton-${index}`}
-          style={[styles.loadingContainer, { backgroundColor: theme.overlay3 }]}
+          style={[
+            styles.loadingContainer,
+            {
+              backgroundColor: tokens.chromeSurface,
+              borderColor: tokens.inkHairline,
+            },
+          ]}
         >
           <ShimmerPlaceholder
+            style={styles.cover}
             shimmerColors={[backgroundColor, highlightColor, backgroundColor]}
             height={item.height}
-            width={100}
+            width={96}
             stopAutoRun={disableLoadingAnimations}
           />
           <View style={styles.loadingText}>
@@ -67,27 +82,34 @@ const MalLoading: React.FC<Props> = ({ theme }) => {
 
 const styles = StyleSheet.create({
   container: {
+    alignSelf: 'center',
     backgroundColor: 'transparent',
     flexGrow: 1,
     marginBottom: 8,
-    marginTop: -3,
+    maxWidth: 960,
     overflow: 'hidden',
+    paddingHorizontal: 8,
     position: 'relative',
+    width: '100%',
+  },
+  cover: {
+    borderRadius: FOLIO_RADII.chip,
   },
   loadingContainer: {
-    borderRadius: 8,
-    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
     flexDirection: 'row',
-    margin: 10,
+    margin: 6,
     overflow: 'hidden',
+    padding: 10,
   },
   loadingText: {
     flex: 1,
-    margin: 10,
+    marginLeft: 14,
     overflow: 'hidden',
   },
   text: {
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     marginVertical: 5,
   },
 });

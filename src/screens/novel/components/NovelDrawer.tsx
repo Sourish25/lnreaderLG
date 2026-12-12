@@ -2,8 +2,9 @@ import {
   LegendList,
   LegendListRenderItemProps,
 } from '@legendapp/list/react-native';
+import { useAppSettings } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
-import color from 'color';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,40 +24,59 @@ export default function NovelDrawer({
   closeDrawer,
 }: NovelDrawerProps) {
   const insets = useSafeAreaInsets();
-  const renderItem = ({ item, index }: LegendListRenderItemProps<string>) => (
-    <View
-      style={[
-        styles.drawerElementContainer,
-        index === pageIndex && {
-          backgroundColor: color(theme.primary).alpha(0.12).string(),
-        },
-      ]}
-    >
-      <Pressable
-        android_ripple={{ color: theme.rippleColor }}
-        style={styles.pageCtn}
-        onPress={() => {
-          openPage(index);
-          closeDrawer();
-        }}
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = getFolioTokens(theme, ePaperOptimizations);
+
+  const renderItem = ({ item, index }: LegendListRenderItemProps<string>) => {
+    const isActive = index === pageIndex;
+    return (
+      <View
+        style={[
+          styles.drawerElementContainer,
+          isActive && {
+            backgroundColor: tokens.activePillTop,
+            borderColor: tokens.activePillRim,
+            borderWidth: StyleSheet.hairlineWidth,
+          },
+        ]}
       >
-        <View>
-          <Text style={{ color: theme.onSurfaceVariant }}>{item}</Text>
-        </View>
-      </Pressable>
-    </View>
-  );
+        <Pressable
+          android_ripple={{ color: theme.rippleColor }}
+          style={styles.pageCtn}
+          onPress={() => {
+            openPage(index);
+            closeDrawer();
+          }}
+        >
+          <View>
+            <Text
+              style={[
+                { color: isActive ? theme.onSurface : theme.onSurfaceVariant },
+                isActive && styles.activeLabel,
+              ]}
+            >
+              {item}
+            </Text>
+          </View>
+        </Pressable>
+      </View>
+    );
+  };
   return (
     <View
       style={[
         styles.drawer,
-        { backgroundColor: theme.surface, paddingBottom: insets.bottom },
+        {
+          backgroundColor: theme.surface,
+          paddingBottom: insets.bottom,
+          paddingTop: insets.top,
+        },
       ]}
     >
       <Text
         style={[
           styles.headerCtn,
-          { color: theme.onSurface, borderBottomColor: theme.outline },
+          { color: theme.onSurface, borderBottomColor: tokens.inkHairline },
         ]}
       >
         Novel pages
@@ -74,13 +94,14 @@ export default function NovelDrawer({
 }
 
 const styles = StyleSheet.create({
+  activeLabel: {
+    fontWeight: '600',
+  },
   drawer: {
     flex: 1,
-    height: 100,
-    paddingTop: 60,
   },
   drawerElementContainer: {
-    borderRadius: 50,
+    borderRadius: FOLIO_RADII.button,
     margin: 4,
     marginLeft: 16,
     marginRight: 16,
@@ -88,9 +109,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   headerCtn: {
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     fontSize: 16,
-    fontWeight: 500,
+    fontWeight: '500',
     marginBottom: 4,
     padding: 16,
   },

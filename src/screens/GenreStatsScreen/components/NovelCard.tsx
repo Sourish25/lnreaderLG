@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import NovelCoverImage from '@components/NovelCoverImage';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import type { ThemeColors } from '@theme/types';
 
 interface NovelCardProps {
@@ -45,7 +46,7 @@ const styles = StyleSheet.create({
   cover: {
     width: 80,
     aspectRatio: 2 / 3,
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
   },
   title: {
     fontSize: 12,

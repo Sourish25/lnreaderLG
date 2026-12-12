@@ -119,6 +119,7 @@ function NovelCover<
         accessibilityLabel={getString('novelScreen.continueReading')}
         accessibilityRole="button"
         android_ripple={{ color: theme.rippleColor }}
+        hitSlop={6}
         onPress={event => {
           event.stopPropagation();
           onContinueReading();
@@ -444,11 +445,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  extensionIcon: {
-    borderRadius: 6,
-    height: 42,
-    width: 42,
-  },
   inLibraryBadge: {
     fontSize: 11,
     fontWeight: '700',
@@ -460,15 +456,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: FOLIO_RADII.chip,
     paddingTop: 12,
   },
-  listView: {
-    alignItems: 'center',
-    borderRadius: 6,
-    flex: 1,
-    flexDirection: 'row',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-
   opac: {
     borderRadius: FOLIO_RADII.chip,
     flex: 1,

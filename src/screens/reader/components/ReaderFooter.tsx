@@ -240,7 +240,9 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   dockOuter: {
+    alignSelf: 'center',
     height: 58,
+    maxWidth: 680,
     width: '100%',
   },
   footer: {

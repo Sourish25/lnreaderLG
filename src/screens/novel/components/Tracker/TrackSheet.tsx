@@ -178,7 +178,11 @@ const TrackSheet: React.FC<TrackSheetProps> = ({ bottomSheetRef, novel }) => {
         snapPoints={snapPoints}
         scrollableRef={scrollRef}
       >
-        <ScrollView ref={scrollRef} style={styles.contentContainer}>
+        <ScrollView
+          ref={scrollRef}
+          style={styles.scroll}
+          contentContainerStyle={styles.contentContainer}
+        >
           {authenticatedTrackers.map(tracker => {
             const trackerIcon = getTrackerIcon(tracker.name);
             const trackedNovel = getTrackedNovel(tracker.name);
@@ -262,6 +266,11 @@ export default TrackSheet;
 
 const styles = StyleSheet.create({
   contentContainer: {
+    alignSelf: 'center',
+    maxWidth: 640,
+    width: '100%',
+  },
+  scroll: {
     flex: 1,
   },
   trackerCardContainer: {

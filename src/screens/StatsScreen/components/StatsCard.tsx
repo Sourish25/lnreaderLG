@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 const styles = StyleSheet.create({
@@ -26,7 +26,11 @@ export const StatsCard: React.FC<{
   value?: string | number;
 }> = ({ label, value = 0 }) => {
   const theme = useTheme();
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   if (!label) {
     return null;
@@ -42,7 +46,7 @@ export const StatsCard: React.FC<{
         },
       ]}
     >
-      <Text style={[styles.value, { color: theme.primary }]}>{value}</Text>
+      <Text style={[styles.value, { color: theme.onSurface }]}>{value}</Text>
       <Text style={{ color: theme.onSurface }}> {label}</Text>
     </View>
   );

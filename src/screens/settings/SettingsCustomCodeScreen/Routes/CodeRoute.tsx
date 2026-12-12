@@ -1,7 +1,11 @@
 import { Button, TextInput } from '@components';
 import { Row } from '@components/Common';
 import { ToggleButton } from '@components/Common/ToggleButton';
-import { Dimensions, StyleSheet, type ScrollViewInstance } from 'react-native';
+import {
+  StyleSheet,
+  useWindowDimensions,
+  type ScrollViewInstance,
+} from 'react-native';
 import { getString } from '@i18n/translations';
 import React from 'react';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -25,50 +29,39 @@ type CodeRouteProps = {
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
-const CodeRoute = ({
-  language: dLang,
-  snippetIndex,
+type CodeRouteFormProps = {
+  isEditing: boolean;
+  editIndex?: number;
+  editIsJS: boolean;
+  jumpTo: (key: string) => void;
+  onSnippetSaved?: () => void;
+};
+
+const CodeRouteForm = ({
+  isEditing,
+  editIndex,
+  editIsJS,
   jumpTo,
-  editingSnippet,
   onSnippetSaved,
-}: CodeRouteProps) => {
+}: CodeRouteFormProps) => {
   const theme = useTheme();
+  const { height: windowHeight } = useWindowDimensions();
   const {
     codeSnippetsJS,
     codeSnippetsCSS,
     setChapterReaderSettings: setSettings,
   } = useChapterReaderSettings();
   const [error, setError] = React.useState({ title: false, code: false });
-
-  // Use editingSnippet if provided, otherwise fall back to old props
-  const isEditing = editingSnippet !== null && editingSnippet !== undefined;
-  const editIndex = isEditing ? editingSnippet.index : snippetIndex;
-  const editIsJS = isEditing ? editingSnippet.isJS : dLang === 'js';
-
-  const [language, setLanguage] = React.useState<'js' | 'css'>('js');
-
-  // Update language when editing state changes
-  React.useEffect(() => {
-    if (isEditing) {
-      setLanguage(editIsJS ? 'js' : 'css');
-    } else {
-      setLanguage('js'); // Default to JS for new snippets
-    }
-  }, [isEditing, editIsJS]);
+  const [language, setLanguage] = React.useState<'js' | 'css'>(
+    isEditing ? (editIsJS ? 'js' : 'css') : 'js',
+  );
 
   const snippets = language === 'js' ? codeSnippetsJS : codeSnippetsCSS;
   const snippet =
     editIndex === undefined || editIndex === -1 ? null : snippets[editIndex];
 
-  const [title, setTitle] = React.useState<string>('');
-  const [code, setCode] = React.useState<string>('');
-
-  // Update title, code, and reset errors when snippet changes
-  React.useEffect(() => {
-    setTitle(snippet?.name ?? '');
-    setCode(snippet?.code ?? '');
-    setError({ title: false, code: false });
-  }, [snippet]);
+  const [title, setTitle] = React.useState<string>(() => snippet?.name ?? '');
+  const [code, setCode] = React.useState<string>(() => snippet?.code ?? '');
 
   const keyboardHeight = useKeyboardHeight();
 
@@ -77,9 +70,9 @@ const CodeRoute = ({
 
   const maxHeightScrollView = useAnimatedStyle(() => {
     return {
-      maxHeight: Dimensions.get('window').height - keyboardHeight - 26,
+      maxHeight: windowHeight - keyboardHeight - 26,
     };
-  });
+  }, [windowHeight, keyboardHeight]);
 
   const colors = React.useMemo(
     () => ({
@@ -95,30 +88,30 @@ const CodeRoute = ({
       return;
     }
 
-    // Editing existing snippet
+    const settingKey = language === 'js' ? 'codeSnippetsJS' : 'codeSnippetsCSS';
+
     if (isEditing && editIndex !== undefined && editIndex !== -1) {
-      snippets[editIndex].name = title;
-      snippets[editIndex].code = code;
-      setSettings({
-        [language === 'js' ? 'codeSnippetsJS' : 'codeSnippetsCSS']: snippets,
-      });
+      const nextSnippets = snippets.map((item, idx) =>
+        idx === editIndex ? { ...item, name: title, code } : item,
+      );
+      setSettings({ [settingKey]: nextSnippets });
       showToast('Snippet updated successfully');
       onSnippetSaved?.();
       return;
     }
 
-    // Creating new snippet
-    snippets.push({
-      name: title,
-      code,
-      active: true,
-      lang: language,
-    });
-    setSettings({
-      [language === 'js' ? 'codeSnippetsJS' : 'codeSnippetsCSS']: snippets,
-    });
+    const nextSnippets = [
+      ...snippets,
+      {
+        name: title,
+        code,
+        active: true,
+        lang: language,
+      },
+    ];
+    setSettings({ [settingKey]: nextSnippets });
     showToast('Snippet saved successfully');
-    jumpTo('first'); // Go back to settings tab
+    jumpTo('first');
   }, [
     language,
     snippets,
@@ -135,6 +128,7 @@ const CodeRoute = ({
     <AnimatedScrollView
       ref={scrollViewRef}
       style={[styles.container, maxHeightScrollView]}
+      contentContainerStyle={styles.tabletColumn}
       scrollEventThrottle={16}
       onScroll={e => {
         editorScrollSink.current?.(e.nativeEvent.contentOffset.y);
@@ -179,11 +173,6 @@ const CodeRoute = ({
       <Row verticalSpacing={8}>
         <Button
           style={styles.button}
-          title={getString('readerSettings.openJSFile')}
-          mode="outlined"
-        />
-        <Button
-          style={styles.button}
           title={getString('common.save')}
           mode="contained"
           onPress={save}
@@ -193,12 +182,40 @@ const CodeRoute = ({
   );
 };
 
+const CodeRoute = ({
+  language: dLang,
+  snippetIndex,
+  jumpTo,
+  editingSnippet,
+  onSnippetSaved,
+}: CodeRouteProps) => {
+  const isEditing = editingSnippet !== null && editingSnippet !== undefined;
+  const editIndex = isEditing ? editingSnippet.index : snippetIndex;
+  const editIsJS = isEditing ? editingSnippet.isJS : dLang === 'js';
+
+  return (
+    <CodeRouteForm
+      key={`${isEditing ? 'edit' : 'new'}-${editIndex ?? -1}-${editIsJS ? 'js' : 'css'}`}
+      isEditing={isEditing}
+      editIndex={editIndex}
+      editIsJS={editIsJS}
+      jumpTo={jumpTo}
+      onSnippetSaved={onSnippetSaved}
+    />
+  );
+};
+
 export default React.memo(CodeRoute);
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
+  },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
   },
   text: {
     flex: 1,

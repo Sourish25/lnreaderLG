@@ -20,6 +20,7 @@ import SourceScreenSkeletonLoading from '@screens/browse/loadingAnimation/Source
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrowseSourceScreenProps } from '@navigators/types';
 import { useLibraryContext } from '@components/Context/LibraryContext';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 
 const BrowseSourceScreen = ({ route, navigation }: BrowseSourceScreenProps) => {
   const theme = useTheme();
@@ -260,9 +261,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   filterFab: {
+    borderRadius: FOLIO_RADII.card,
     bottom: 0,
+    end: 0,
     margin: 16,
     position: 'absolute',
-    end: 0,
   },
 });

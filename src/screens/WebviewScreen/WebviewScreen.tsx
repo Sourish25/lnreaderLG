@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import WebView, { WebViewNavigation } from 'react-native-webview';
 import type { WebViewProgressEvent } from 'react-native-webview/lib/WebViewTypes';
 import { ProgressBar } from 'react-native-paper';
+import { SafeAreaView } from '@components';
 
 import { getPlugin } from '@plugins/pluginManager';
 import { useBackHandler } from '@hooks';
@@ -96,7 +97,7 @@ const WebviewScreen = ({ route, navigation }: WebviewScreenProps) => {
   const source = useMemo(() => ({ uri }), [uri]);
 
   return (
-    <>
+    <SafeAreaView excludeTop>
       <Appbar
         title={title}
         currentUrl={currentUrl}
@@ -137,7 +138,7 @@ const WebviewScreen = ({ route, navigation }: WebviewScreenProps) => {
           setMenuVisible={setMenuVisible}
         />
       ) : null}
-    </>
+    </SafeAreaView>
   );
 };
 

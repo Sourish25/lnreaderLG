@@ -1,4 +1,4 @@
-import React, { PropsWithChildren } from 'react';
+import React, { PropsWithChildren, useMemo } from 'react';
 import {
   KeyboardAvoidingView,
   Modal as NativeModal,
@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   TextProps,
+  useWindowDimensions,
   View,
   ViewProps,
   ViewStyle,
@@ -17,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Color from 'color';
 
 import { useAppSettings, useTheme } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 import Button from '../Button/Button';
 
@@ -49,10 +51,17 @@ const DialogRoot = ({
   testID = 'dialog',
 }: DialogRootProps) => {
   const theme = useTheme();
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { height } = useWindowDimensions();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const backdropColor = Color(theme.scrim ?? '#000000')
     .alpha(0.32)
     .string();
+  const isCompactHeight = height < 500;
 
   return (
     <NativeModal
@@ -83,7 +92,10 @@ const DialogRoot = ({
           >
             <View
               pointerEvents="box-none"
-              style={styles.viewport}
+              style={[
+                styles.viewport,
+                isCompactHeight && styles.compactViewport,
+              ]}
               testID={`${testID}-viewport`}
             >
               <View
@@ -92,7 +104,11 @@ const DialogRoot = ({
                   styles.surface,
                   {
                     backgroundColor:
-                      theme.surfaceContainerHigh ?? theme.surface,
+                      theme.surfaceContainerHigh ?? tokens.chromeElevated,
+                    borderColor: tokens.inkHairline,
+                    maxHeight: isCompactHeight
+                      ? Math.max(220, height - 32)
+                      : '90%',
                   },
                   surfaceStyle,
                 ]}
@@ -230,6 +246,9 @@ const styles = StyleSheet.create({
   keyboardAvoidingView: {
     flex: 1,
   },
+  compactViewport: {
+    padding: 12,
+  },
   viewport: {
     alignItems: 'center',
     flex: 1,
@@ -238,7 +257,8 @@ const styles = StyleSheet.create({
   },
   surface: {
     borderCurve: 'continuous',
-    borderRadius: 28,
+    borderRadius: FOLIO_RADII.sheet,
+    borderWidth: StyleSheet.hairlineWidth,
     gap: 16,
     maxHeight: '90%',
     maxWidth: 560,

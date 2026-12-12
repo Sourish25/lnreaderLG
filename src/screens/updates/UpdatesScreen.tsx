@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import {
   EmptyView,
@@ -143,33 +143,37 @@ const UpdatesScreen = ({ navigation }: UpdateScreenProps) => {
           },
         ]}
       />
-      {error ? (
-        <ErrorScreenV2 error={error} />
-      ) : (
-        <GroupedChapterList
-          theme={theme}
-          sections={sections}
-          expanded={expanded}
-          onToggleGroup={key =>
-            setExpanded(previous => toggleChapterGroup(previous, key))
-          }
-          countLabel={getString('updatesScreen.updatesLower')}
-          onDeleteChapter={onDeleteChapter}
-          onRefresh={() => backgroundTasks.enqueue({ name: 'UPDATE_LIBRARY' })}
-          header={
-            showLastUpdateTime && lastUpdateTime ? (
-              <LastUpdateTime lastUpdateTime={lastUpdateTime} theme={theme} />
-            ) : null
-          }
-          empty={
-            <EmptyView
-              icon="(˘･_･˘)"
-              description={getString('updatesScreen.emptyView')}
-              theme={theme}
-            />
-          }
-        />
-      )}
+      <View style={styles.tabletContainer}>
+        {error ? (
+          <ErrorScreenV2 error={error} />
+        ) : (
+          <GroupedChapterList
+            theme={theme}
+            sections={sections}
+            expanded={expanded}
+            onToggleGroup={key =>
+              setExpanded(previous => toggleChapterGroup(previous, key))
+            }
+            countLabel={getString('updatesScreen.updatesLower')}
+            onDeleteChapter={onDeleteChapter}
+            onRefresh={() =>
+              backgroundTasks.enqueue({ name: 'UPDATE_LIBRARY' })
+            }
+            header={
+              showLastUpdateTime && lastUpdateTime ? (
+                <LastUpdateTime lastUpdateTime={lastUpdateTime} theme={theme} />
+              ) : null
+            }
+            empty={
+              <EmptyView
+                icon="(˘･_･˘)"
+                description={getString('updatesScreen.emptyView')}
+                theme={theme}
+              />
+            }
+          />
+        )}
+      </View>
     </SafeAreaView>
   );
 };
@@ -180,7 +184,7 @@ const LastUpdateTime: React.FC<{
   lastUpdateTime: Date | number | string;
   theme: ThemeColors;
 }> = ({ lastUpdateTime, theme }) => (
-  <Text style={[styles.lastUpdateTime, { color: theme.onSurface }]}>
+  <Text style={[styles.lastUpdateTime, { color: theme.onSurfaceVariant }]}>
     {`${getString('updatesScreen.lastUpdatedAt')} ${dayjs(
       lastUpdateTime,
     ).fromNow()}`}
@@ -193,5 +197,11 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     paddingHorizontal: 16,
     paddingVertical: 8,
+  },
+  tabletContainer: {
+    alignSelf: 'center',
+    flex: 1,
+    maxWidth: 880,
+    width: '100%',
   },
 });

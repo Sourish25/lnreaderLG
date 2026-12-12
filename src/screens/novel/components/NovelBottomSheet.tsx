@@ -6,7 +6,6 @@ import {
   useWindowDimensions,
   Pressable,
   ScrollView,
-  Modal as RNModal,
   type ScrollViewInstance,
 } from 'react-native';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
@@ -20,7 +19,8 @@ import BottomSheet, {
 import { getString } from '@i18n/translations';
 
 import { Checkbox, SortItem } from '@components/Checkbox/Checkbox';
-import { Button, TopTabBar } from '@components';
+import { Dialog, TopTabBar } from '@components';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 
 import { ThemeColors } from '@theme/types';
 import { useNovelSettings } from '@hooks/persisted/useNovelSettings';
@@ -43,7 +43,12 @@ const ChaptersSettingsSheet = ({
   bottomSheetRef,
   theme,
 }: ChaptersSettingsSheetProps) => {
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const {
     setChapterSort,
     getChapterFilterState,
@@ -123,7 +128,12 @@ const ChaptersSettingsSheet = ({
           }}
         />
         {scanlators.length > 0 && (
-          <View style={styles.scanlatorsContainer}>
+          <View
+            style={[
+              styles.scanlatorsContainer,
+              { borderTopColor: tokens.inkHairline },
+            ]}
+          >
             <Pressable
               style={styles.scanlatorHeader}
               onPress={() => {
@@ -159,6 +169,7 @@ const ChaptersSettingsSheet = ({
       unreadStatus,
       scanlators,
       excludedScanlators,
+      tokens.inkHairline,
     ],
   );
 
@@ -251,8 +262,8 @@ const ChaptersSettingsSheet = ({
       indicatorStyle={{ backgroundColor: theme.primary }}
       style={[
         {
-          backgroundColor: theme.surfaceContainerLow ?? theme.surface,
-          borderBottomColor: theme.outlineVariant,
+          backgroundColor: theme.surfaceContainerLow ?? tokens.chromeElevated,
+          borderBottomColor: tokens.inkHairline,
         },
         styles.tabBar,
       ]}
@@ -285,59 +296,50 @@ const ChaptersSettingsSheet = ({
             renderTabBar={renderTabBar}
             renderScene={renderScene}
             onIndexChange={setIndex}
-            initialLayout={{ width: layout.width }}
+            initialLayout={{ width: Math.min(layout.width, 640) }}
             style={styles.tabView}
           />
         </View>
       </BottomSheet>
       {scanlators.length > 0 && (
-        <RNModal
+        <Dialog.Root
           visible={scanlatorsModalVisible}
-          transparent={true}
-          animationType={reduceAppAnimations ? 'none' : 'fade'}
-          onRequestClose={() => setScanlatorsModalVisible(false)}
+          onDismiss={() => setScanlatorsModalVisible(false)}
         >
-          <View style={styles.modalBackdrop}>
-            <View
-              style={[
-                styles.scanlatorModalContent,
-                { backgroundColor: theme.surface },
-              ]}
-            >
-              <Text style={[styles.modalTitle, { color: theme.onSurface }]}>
-                {getString('novelScreen.bottomSheet.filters.scanlators')}
-              </Text>
-              <ScrollView style={styles.scanlatorModalScroll}>
-                {scanlators.map(scanlator => (
-                  <Checkbox
-                    key={scanlator}
-                    theme={theme}
-                    label={scanlator}
-                    status={tempExcludedScanlators.includes(scanlator)}
-                    onPress={() => toggleTempScanlator(scanlator)}
-                  />
-                ))}
-              </ScrollView>
-              <View style={styles.modalFooterCtn}>
-                <Button
-                  title={getString('common.submit')}
-                  onPress={() => {
-                    setExcludedScanlators(tempExcludedScanlators);
-                    setScanlatorsModalVisible(false);
-                  }}
+          <Dialog.Title>
+            {getString('novelScreen.bottomSheet.filters.scanlators')}
+          </Dialog.Title>
+          <Dialog.ScrollArea>
+            <ScrollView style={styles.scanlatorModalScroll}>
+              {scanlators.map(scanlator => (
+                <Checkbox
+                  key={scanlator}
+                  theme={theme}
+                  label={scanlator}
+                  status={tempExcludedScanlators.includes(scanlator)}
+                  onPress={() => toggleTempScanlator(scanlator)}
                 />
-                <Button
-                  title={getString('common.cancel')}
-                  onPress={() => setScanlatorsModalVisible(false)}
-                />
-                <Button
-                  title={getString('common.reset')}
-                  onPress={() => setTempExcludedScanlators([])}
-                />
-              </View>
-            </View>
-          </View>
-        </RNModal>
+              ))}
+            </ScrollView>
+          </Dialog.ScrollArea>
+          <Dialog.Actions>
+            <Dialog.Action
+              title={getString('common.reset')}
+              onPress={() => setTempExcludedScanlators([])}
+            />
+            <Dialog.Action
+              title={getString('common.cancel')}
+              onPress={() => setScanlatorsModalVisible(false)}
+            />
+            <Dialog.Action
+              title={getString('common.submit')}
+              onPress={() => {
+                setExcludedScanlators(tempExcludedScanlators);
+                setScanlatorsModalVisible(false);
+              }}
+            />
+          </Dialog.Actions>
+        </Dialog.Root>
       )}
     </>
   );
@@ -347,7 +349,10 @@ export default ChaptersSettingsSheet;
 
 const styles = StyleSheet.create({
   contentContainer: {
+    alignSelf: 'center',
     flex: 1,
+    maxWidth: 640,
+    width: '100%',
   },
   tabView: {
     height: 290,
@@ -356,7 +361,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabBar: {
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     elevation: 0,
   },
   sectionHeader: {
@@ -367,43 +372,21 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   scanlatorsContainer: {
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(128,128,128,0.2)',
+    borderTopWidth: StyleSheet.hairlineWidth,
     marginTop: 8,
     paddingBottom: 16,
   },
   scanlatorHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 48,
     paddingRight: 16,
   },
   chevron: {
     marginTop: 8,
   },
-  scanlatorModalContent: {
-    padding: 20,
-    margin: 20,
-    borderRadius: 8,
-    maxHeight: '80%',
-    width: '90%',
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   scanlatorModalScroll: {
-    marginTop: 10,
-    marginBottom: 10,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  modalFooterCtn: {
-    flexDirection: 'row-reverse',
-    paddingTop: 8,
+    maxHeight: 360,
+    paddingVertical: 4,
   },
 });

@@ -1,10 +1,10 @@
-import { StyleSheet, View, FlatList, Text, FlatListProps } from 'react-native';
+import { StyleSheet, FlatList, Text, FlatListProps } from 'react-native';
 
 import MigrationSourceItem from './MigrationSourceItem';
 
 import { useFilteredInstalledPlugins, useTheme } from '@hooks/persisted';
 import { useLibraryNovels } from '@screens/library/hooks/useLibrary';
-import { Appbar } from '@components';
+import { Appbar, EmptyView, SafeAreaView } from '@components';
 import { MigrationScreenProps } from '@navigators/types';
 import { PluginItem } from '@plugins/types';
 import { getString } from '@i18n/translations';
@@ -31,14 +31,14 @@ const Migration = ({ navigation }: MigrationScreenProps) => {
     />
   );
 
-  const ListHeaderComponent = (
+  const ListHeaderComponent = plugins.length ? (
     <Text style={[{ color: theme.onSurfaceVariant }, styles.listHeader]}>
       {getString('browseScreen.migration.selectSourceDesc')}
     </Text>
-  );
+  ) : undefined;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView excludeTop>
       <Appbar
         title={getString('browseScreen.migration.selectSource')}
         handleGoBack={navigation.goBack}
@@ -46,26 +46,41 @@ const Migration = ({ navigation }: MigrationScreenProps) => {
       />
       <FlatList
         data={plugins}
-        contentContainerStyle={styles.paddingBottom}
+        contentContainerStyle={[
+          styles.listContent,
+          !plugins.length && styles.emptyList,
+        ]}
         keyExtractor={item => item.id}
         renderItem={renderItem}
         ListHeaderComponent={ListHeaderComponent}
+        ListEmptyComponent={
+          <EmptyView
+            description={getString('browseScreen.noSources')}
+            theme={theme}
+          />
+        }
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
 export default Migration;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  emptyList: {
+    flexGrow: 1,
   },
-  paddingBottom: { paddingBottom: 48 },
-
+  listContent: {
+    alignSelf: 'center',
+    maxWidth: 840,
+    paddingBottom: 48,
+    width: '100%',
+  },
   listHeader: {
-    padding: 20,
-    paddingBottom: 10,
-    textTransform: 'uppercase',
+    fontSize: 13.5,
+    fontWeight: '600',
+    paddingBottom: 8,
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
 });

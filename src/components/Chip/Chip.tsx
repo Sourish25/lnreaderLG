@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Color from 'color';
 
+import { useAppSettings } from '@hooks/persisted/useSettings';
 import { ThemeColors } from '../../theme/types';
 import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
@@ -11,13 +11,10 @@ interface ChipProps {
 }
 
 const Chip: React.FC<ChipProps> = ({ label, theme }) => {
-  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
-  const backgroundColor = useMemo(
-    () =>
-      Color(theme.secondaryContainer ?? tokens.chromeSurface)
-        .alpha(0.75)
-        .string(),
-    [theme.secondaryContainer, tokens.chromeSurface],
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
   );
 
   return (
@@ -25,7 +22,7 @@ const Chip: React.FC<ChipProps> = ({ label, theme }) => {
       style={[
         styles.chipContainer,
         {
-          backgroundColor,
+          backgroundColor: tokens.activePillTop,
           borderColor: tokens.inkHairline,
         },
       ]}

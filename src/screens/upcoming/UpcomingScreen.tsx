@@ -12,8 +12,18 @@ import { Appbar as PaperAppbar } from 'react-native-paper';
 
 import { Appbar, EmptyView, NovelCoverImage, SafeAreaView } from '@components';
 import useBoolean from '@hooks/common/useBoolean';
-import { useCategories, useLibrarySettings, useTheme } from '@hooks/persisted';
+import {
+  useAppSettings,
+  useCategories,
+  useLibrarySettings,
+  useTheme,
+} from '@hooks/persisted';
 import { getString } from '@i18n/translations';
+import {
+  FOLIO_RADII,
+  getFolioAccentPillColors,
+  getFolioTokens,
+} from '@theme/folioDesignSystem';
 import type { UpcomingScreenProps } from '@navigators/types';
 import { useLiveQuery } from '@database/manager/liveQuery';
 import { getUpcomingNovelsQuery } from '@database/queries/LibraryQueries';
@@ -42,6 +52,15 @@ const relativeDay = (day: Day, today: Day) =>
 
 const UpcomingScreen = ({ navigation }: UpcomingScreenProps) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+  const pillColors = useMemo(
+    () => getFolioAccentPillColors(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const {
     upcomingIncludeCategoryIds = [],
     upcomingExcludeCategoryIds = [],
@@ -132,17 +151,22 @@ const UpcomingScreen = ({ navigation }: UpcomingScreenProps) => {
     ({ item }: ListRenderItemInfo<UpcomingRow>) => {
       if (item.type === 'header') {
         return (
-          <View style={styles.header}>
+          <View
+            style={[styles.header, { borderBottomColor: tokens.inkHairline }]}
+          >
             <Text style={[styles.headerTitle, { color: theme.onSurface }]}>
               {relativeDay(item.day, today)}
             </Text>
             <View
               style={[
                 styles.badge,
-                { backgroundColor: theme.secondaryContainer },
+                {
+                  backgroundColor: pillColors.backgroundColor,
+                  borderColor: pillColors.borderColor,
+                },
               ]}
             >
-              <Text style={{ color: theme.onSecondaryContainer }}>
+              <Text style={[styles.badgeText, { color: pillColors.textColor }]}>
                 {item.count}
               </Text>
             </View>
@@ -153,7 +177,7 @@ const UpcomingScreen = ({ navigation }: UpcomingScreenProps) => {
       return (
         <Pressable
           android_ripple={{ color: theme.rippleColor }}
-          style={styles.row}
+          style={[styles.row, { borderBottomColor: tokens.inkHairline }]}
           onPress={() =>
             navigation.navigate('ReaderStack', {
               screen: 'Novel',
@@ -170,7 +194,7 @@ const UpcomingScreen = ({ navigation }: UpcomingScreenProps) => {
           <NovelCoverImage
             uri={novel.cover}
             theme={theme}
-            style={styles.cover}
+            style={[styles.cover, { borderColor: tokens.inkHairline }]}
             recyclingKey={item.key}
           />
           <Text
@@ -182,7 +206,15 @@ const UpcomingScreen = ({ navigation }: UpcomingScreenProps) => {
         </Pressable>
       );
     },
-    [navigation, theme, today],
+    [
+      navigation,
+      pillColors.backgroundColor,
+      pillColors.borderColor,
+      pillColors.textColor,
+      theme,
+      today,
+      tokens.inkHairline,
+    ],
   );
 
   return (
@@ -202,6 +234,7 @@ const UpcomingScreen = ({ navigation }: UpcomingScreenProps) => {
       </Appbar>
       <FlatList
         ref={listRef}
+        contentContainerStyle={styles.listContent}
         data={rows}
         keyExtractor={row => row.key}
         renderItem={renderItem}
@@ -253,29 +286,46 @@ export default UpcomingScreen;
 const styles = StyleSheet.create({
   badge: {
     alignItems: 'center',
-    borderRadius: 12,
-    minWidth: 24,
-    paddingHorizontal: 8,
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: 1,
+    minWidth: 26,
+    paddingHorizontal: 9,
     paddingVertical: 2,
   },
+  badgeText: {
+    fontSize: 12,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700',
+  },
   cover: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
     height: 56,
     width: 40,
   },
   header: {
     alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     height: HEADER_HEIGHT,
     justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
   headerTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 13.5,
+    fontWeight: '700',
+    letterSpacing: 0.2,
+  },
+  listContent: {
+    alignSelf: 'center',
+    flexGrow: 1,
+    maxWidth: 840,
+    paddingBottom: 16,
+    width: '100%',
   },
   row: {
     alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: 16,
     height: ROW_HEIGHT,
@@ -284,5 +334,6 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontSize: 15,
+    fontWeight: '500',
   },
 });

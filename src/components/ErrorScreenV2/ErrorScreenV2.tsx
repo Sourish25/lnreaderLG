@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import { useTheme } from '@hooks/persisted';
+import { useAppSettings } from '@hooks/persisted/useSettings';
+import {
+  FOLIO_RADII,
+  getFolioAccentPillColors,
+} from '@theme/folioDesignSystem';
 import { getErrorMessage } from '@utils/error';
 import { MaterialDesignIconName } from '@type/icon';
 
@@ -16,28 +21,48 @@ interface ErrorScreenProps {
 
 const ErrorScreen: React.FC<ErrorScreenProps> = ({ error, actions }) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const pillColors = useMemo(
+    () => getFolioAccentPillColors(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.icon, { color: theme.outline }]}>ಥ_ಥ</Text>
-      <Text style={[styles.error, { color: theme.outline }]}>
+      <Text style={[styles.icon, { color: theme.onSurfaceVariant }]}>ಥ_ಥ</Text>
+      <Text style={[styles.error, { color: theme.onSurface }]}>
         {getErrorMessage(error)}
       </Text>
       {actions?.length ? (
         <View style={styles.actionsCtn}>
           {actions.map(action => (
-            <View key={action.title} style={styles.buttonWrapper}>
+            <View
+              key={action.title}
+              style={[
+                styles.buttonWrapper,
+                {
+                  backgroundColor: pillColors.backgroundColor,
+                  borderColor: pillColors.borderColor,
+                },
+              ]}
+            >
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={action.title}
                 android_ripple={{ color: theme.rippleColor }}
                 onPress={action.onPress}
                 style={styles.buttonCtn}
               >
                 <MaterialCommunityIcons
                   name={action.iconName}
-                  size={24}
-                  color={theme.outline}
+                  size={20}
+                  color={pillColors.textColor}
                 />
-                <Text style={{ color: theme.outline }}>{action.title}</Text>
+                <Text
+                  style={[styles.buttonText, { color: pillColors.textColor }]}
+                >
+                  {action.title}
+                </Text>
               </Pressable>
             </View>
           ))}
@@ -52,29 +77,42 @@ export default ErrorScreen;
 const styles = StyleSheet.create({
   actionsCtn: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    justifyContent: 'center',
     marginTop: 20,
   },
   buttonCtn: {
     alignItems: 'center',
-    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
     justifyContent: 'center',
-    paddingVertical: 8,
+    minHeight: 44,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+  },
+  buttonText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   buttonWrapper: {
-    borderRadius: 50,
-    flexDirection: 'row',
-    flex: 1 / 3,
-    marginHorizontal: 4,
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   container: {
     alignItems: 'center',
+    alignSelf: 'center',
     flex: 1,
     justifyContent: 'center',
+    maxWidth: 480,
+    paddingHorizontal: 24,
+    width: '100%',
   },
   error: {
-    marginTop: 16,
-    paddingHorizontal: 16,
+    fontSize: 15,
+    lineHeight: 22,
+    marginTop: 14,
     textAlign: 'center',
   },
   icon: {

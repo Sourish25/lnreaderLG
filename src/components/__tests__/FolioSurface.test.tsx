@@ -2,6 +2,7 @@ import './mocks';
 import { Fragment } from 'react';
 import { fireEvent, render, screen } from '@test-utils';
 import { Text } from 'react-native';
+import { useAppSettings } from '@hooks/persisted/useSettings';
 import { computeFolioTokens, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import FolioSurface from '../FolioSurface/FolioSurface';
@@ -46,6 +47,42 @@ describe('FolioSurface and Folio tokens', () => {
     );
 
     expect(screen.queryByTestId('skia-canvas')).toBeNull();
+  });
+
+  it('defaults ePaper from app settings when omitted', () => {
+    const mockUseAppSettings = useAppSettings as jest.Mock;
+    const baseSettings = mockUseAppSettings();
+    mockUseAppSettings.mockReturnValue({
+      ...baseSettings,
+      ePaperOptimizations: true,
+    });
+
+    try {
+      const tokensTheme = {
+        isDark: false,
+        surface: '#FFFFFF',
+        onSurface: '#111111',
+        primary: '#0057CE',
+        primaryContainer: '#DAE2FF',
+        secondaryContainer: '#DCE2F9',
+        outlineVariant: '#C5C6D0',
+      } as ThemeColors;
+
+      render(
+        <FolioSurface testID="folio-surface" theme={tokensTheme} variant="card">
+          <Text>ePaper Card</Text>
+        </FolioSurface>,
+        { wrapper: Fragment },
+      );
+
+      fireEvent(screen.getByTestId('folio-surface'), 'layout', {
+        nativeEvent: { layout: { width: 320, height: 64 } },
+      });
+
+      expect(screen.queryByTestId('skia-canvas')).toBeNull();
+    } finally {
+      mockUseAppSettings.mockReturnValue(baseSettings);
+    }
   });
 
   it('derives valid Folio tokens even for partial test theme objects', () => {

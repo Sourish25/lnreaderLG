@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import * as Clipboard from 'expo-clipboard';
@@ -9,10 +9,11 @@ import Switch from '@components/Switch/Switch';
 
 import { Repository } from '@database/types';
 import { useBoolean } from '@hooks/index';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { showToast } from '@utils/showToast';
 import { getString } from '@i18n/translations';
 import { Portal } from 'react-native-paper';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import AddRepositoryModal from './AddRepositoryModal';
 import DeleteRepositoryModal from './DeleteRepositoryModal';
 
@@ -30,6 +31,11 @@ const RepositoryCard: FC<RepositoryCardProps> = ({
   upsertRepository,
 }) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const repositoryName = `${repository.url.split('/')?.[3]}/${
     repository.url.split('/')?.[4]
   }`;
@@ -65,7 +71,8 @@ const RepositoryCard: FC<RepositoryCardProps> = ({
       style={[
         styles.cardCtn,
         {
-          backgroundColor: theme.secondaryContainer,
+          backgroundColor: tokens.chromeSurface,
+          borderColor: tokens.inkHairline,
         },
       ]}
     >
@@ -166,11 +173,11 @@ const styles = StyleSheet.create({
   },
   cardCtn: {
     borderCurve: 'continuous',
-    borderRadius: 12,
-    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
     marginBottom: 8,
     marginHorizontal: 16,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   headerCtn: {

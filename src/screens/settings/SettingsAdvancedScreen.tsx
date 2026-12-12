@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { TextInput } from 'react-native-paper';
-import { Platform, ScrollView, StyleSheet } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { deleteCachedNovels, useTheme, useUserAgent } from '@hooks/persisted';
 import { showToast } from '@utils/showToast';
@@ -15,6 +15,7 @@ import {
 } from '@database/queries/ChapterQueries';
 
 import { Appbar, Dialog, List, SafeAreaView } from '@components';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { AdvancedSettingsScreenProps } from '@navigators/types';
 import { getUserAgentSync } from 'react-native-device-info';
 import CookieManager from '@preeternal/react-native-cookie-manager';
@@ -60,7 +61,7 @@ const AdvancedSettings = ({ navigation }: AdvancedSettingsScreenProps) => {
     setIsSharingCrashLogs(true);
     try {
       await shareCrashLogs();
-    } catch (error) {
+    } catch {
       showToast(getString('advancedSettingsScreen.shareCrashLogsFailed'));
     } finally {
       setIsSharingCrashLogs(false);
@@ -97,71 +98,73 @@ const AdvancedSettings = ({ navigation }: AdvancedSettingsScreenProps) => {
         handleGoBack={() => navigation.goBack()}
         theme={theme}
       />
-      <ScrollView>
-        <List.Section>
-          <List.SubHeader theme={theme}>
-            {getString('advancedSettingsScreen.diagnostics')}
-          </List.SubHeader>
-          <List.Item
-            title={getString('advancedSettingsScreen.shareCrashLogs')}
-            description={getString(
-              'advancedSettingsScreen.shareCrashLogsDescription',
-            )}
-            disabled={isSharingCrashLogs}
-            onPress={handleShareCrashLogs}
-            theme={theme}
-          />
-        </List.Section>
-        <List.Section>
-          <List.SubHeader theme={theme}>
-            {getString('advancedSettingsScreen.dataManagement')}
-          </List.SubHeader>
-          <List.Item
-            title={getString('advancedSettingsScreen.clearCachedNovels')}
-            description={getString(
-              'advancedSettingsScreen.clearCachedNovelsDesc',
-            )}
-            onPress={showClearDatabaseDialog}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('advancedSettingsScreen.clearUpdatesTab')}
-            description={getString(
-              'advancedSettingsScreen.clearupdatesTabDesc',
-            )}
-            onPress={showClearUpdatesDialog}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('advancedSettingsScreen.deleteReadChapters')}
-            onPress={showDeleteReadChaptersDialog}
-            theme={theme}
-          />
-        </List.Section>
-        <List.Section>
-          <List.SubHeader theme={theme}>
-            {getString('advancedSettingsScreen.networking')}
-          </List.SubHeader>
-          <List.Item
-            title={getString('webview.clearCookies')}
-            onPress={clearCookies}
-            theme={theme}
-          />
-          {Platform.OS === 'android' && NativeDoh ? (
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.tabletColumn}>
+          <List.Section>
+            <List.SubHeader theme={theme}>
+              {getString('advancedSettingsScreen.diagnostics')}
+            </List.SubHeader>
             <List.Item
-              title={getString('advancedSettingsScreen.dnsOverHttps')}
-              description={dohProviderLabel}
-              onPress={showDohProviderDialog}
+              title={getString('advancedSettingsScreen.shareCrashLogs')}
+              description={getString(
+                'advancedSettingsScreen.shareCrashLogsDescription',
+              )}
+              disabled={isSharingCrashLogs}
+              onPress={handleShareCrashLogs}
               theme={theme}
             />
-          ) : null}
-          <List.Item
-            title={getString('advancedSettingsScreen.userAgent')}
-            description={userAgent}
-            onPress={showUserAgentModal}
-            theme={theme}
-          />
-        </List.Section>
+          </List.Section>
+          <List.Section>
+            <List.SubHeader theme={theme}>
+              {getString('advancedSettingsScreen.dataManagement')}
+            </List.SubHeader>
+            <List.Item
+              title={getString('advancedSettingsScreen.clearCachedNovels')}
+              description={getString(
+                'advancedSettingsScreen.clearCachedNovelsDesc',
+              )}
+              onPress={showClearDatabaseDialog}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('advancedSettingsScreen.clearUpdatesTab')}
+              description={getString(
+                'advancedSettingsScreen.clearupdatesTabDesc',
+              )}
+              onPress={showClearUpdatesDialog}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('advancedSettingsScreen.deleteReadChapters')}
+              onPress={showDeleteReadChaptersDialog}
+              theme={theme}
+            />
+          </List.Section>
+          <List.Section>
+            <List.SubHeader theme={theme}>
+              {getString('advancedSettingsScreen.networking')}
+            </List.SubHeader>
+            <List.Item
+              title={getString('webview.clearCookies')}
+              onPress={clearCookies}
+              theme={theme}
+            />
+            {Platform.OS === 'android' && NativeDoh ? (
+              <List.Item
+                title={getString('advancedSettingsScreen.dnsOverHttps')}
+                description={dohProviderLabel}
+                onPress={showDohProviderDialog}
+                theme={theme}
+              />
+            ) : null}
+            <List.Item
+              title={getString('advancedSettingsScreen.userAgent')}
+              description={userAgent}
+              onPress={showUserAgentModal}
+              theme={theme}
+            />
+          </List.Section>
+        </View>
       </ScrollView>
       <ConfirmationDialog
         title={getString('advancedSettingsScreen.deleteReadChapters')}
@@ -241,8 +244,16 @@ const AdvancedSettings = ({ navigation }: AdvancedSettingsScreenProps) => {
 export default AdvancedSettings;
 
 const styles = StyleSheet.create({
+  scrollContent: {
+    paddingBottom: 24,
+  },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
+  },
   textInput: {
-    borderRadius: 14,
+    borderRadius: FOLIO_RADII.button,
     fontSize: 12,
     height: 120,
   },

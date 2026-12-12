@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Appbar, List, SafeAreaView } from '@components';
 import { useBoolean } from '@hooks';
@@ -266,148 +266,156 @@ const SettingsLibraryScreen = ({ navigation }: LibrarySettingsScreenProps) => {
         theme={theme}
       />
       <ScrollView contentContainerStyle={styles.paddingBottom}>
-        <List.Section>
-          <List.SubHeader theme={theme}>
-            {getString('common.display')}
-          </List.SubHeader>
-          <List.Item
-            title={getString('generalSettingsScreen.displayMode')}
-            description={displayModesList[displayMode].label}
-            onPress={displayModal.setTrue}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('generalSettingsScreen.itemsPerRowLibrary')}
-            description={`${novelsPerRow} ${getString(
-              'generalSettingsScreen.itemsPerRow',
-            )}`}
-            onPress={gridSizeModal.setTrue}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('generalSettingsScreen.novelBadges')}
-            description={badgeDescription}
-            onPress={novelBadgesModal.setTrue}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('generalSettingsScreen.showContinueReadingButton')}
-            value={showContinueReadingButton}
-            onPress={() =>
-              setLibrarySettings({
-                showContinueReadingButton: !showContinueReadingButton,
-              })
-            }
-            theme={theme}
-          />
-          <List.Item
-            title={getString('generalSettingsScreen.novelSort')}
-            description={`${getString(sortOrderLabel)} ${sortOrderParts[1]}`}
-            onPress={novelSortModal.setTrue}
-            theme={theme}
-          />
-          <List.SubHeader theme={theme}>{getString('library')}</List.SubHeader>
-          <List.Item
-            title={getString('categories.header')}
-            description={`${categories.length} ${getString(
-              'common.categories',
-            ).toLowerCase()}`}
-            onPress={() => navigation.navigate('Categories')}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('categories.defaultCategory')}
-            description={
-              promptForCategoryOnAdd
-                ? getString('categories.alwaysAsk')
-                : (selectedDefaultCategory?.name ?? appDefaultCategory?.name)
-            }
-            onPress={defaultCategoryDialog.setTrue}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('generalSettingsScreen.updateLibrary')}
-            description={getString('generalSettingsScreen.updateLibraryDesc')}
-            value={updateLibraryOnLaunch}
-            onPress={() =>
-              setAppSettings({ updateLibraryOnLaunch: !updateLibraryOnLaunch })
-            }
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('generalSettingsScreen.useFAB')}
-            description={getString('generalSettingsScreen.useFABDescription')}
-            value={useLibraryFAB}
-            onPress={() => setAppSettings({ useLibraryFAB: !useLibraryFAB })}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('generalSettingsScreen.chapterSort')}
-            description={`${getString('generalSettingsScreen.bySource')} ${
-              defaultChapterSort === 'positionAsc'
-                ? getString('generalSettingsScreen.asc')
-                : getString('generalSettingsScreen.desc')
-            }`}
-            onPress={defaultChapterSortModal.setTrue}
-            theme={theme}
-          />
-          <List.SubHeader theme={theme}>
-            {getString('generalSettingsScreen.globalUpdate')}
-          </List.SubHeader>
-          <List.Item
-            title={getString('generalSettingsScreen.automaticUpdates')}
-            description={getString(
-              AUTOMATIC_UPDATE_LABELS[automaticLibraryUpdateIntervalHours],
-            )}
-            onPress={automaticUpdatesDialog.setTrue}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('generalSettingsScreen.globalUpdateCategories')}
-            description={`${getString(
-              'generalSettingsScreen.globalUpdateInclude',
-              { categories: includedCategoriesDescription },
-            )}\n${getString('generalSettingsScreen.globalUpdateExclude', {
-              categories: excludedCategoriesDescription,
-            })}`}
-            onPress={showGlobalUpdateCategoriesDialog}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('generalSettingsScreen.smartUpdate')}
-            description={smartUpdateDescription || getString('common.none')}
-            onPress={showSmartUpdateDialog}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('generalSettingsScreen.refreshMetadata')}
-            description={getString(
-              'generalSettingsScreen.refreshMetadataDescription',
-            )}
-            value={refreshNovelMetadata}
-            onPress={() =>
-              setAppSettings({ refreshNovelMetadata: !refreshNovelMetadata })
-            }
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('generalSettingsScreen.updateTime')}
-            value={showLastUpdateTime}
-            onPress={() => setShowLastUpdateTime(!showLastUpdateTime)}
-            theme={theme}
-          />
-          <List.SubHeader theme={theme}>
-            {getString('generalSettingsScreen.autoDownload')}
-          </List.SubHeader>
-          <SettingSwitch
-            label={getString('generalSettingsScreen.downloadNewChapters')}
-            value={downloadNewChapters}
-            onPress={() =>
-              setAppSettings({ downloadNewChapters: !downloadNewChapters })
-            }
-            theme={theme}
-          />
-        </List.Section>
+        <View style={styles.tabletColumn}>
+          <List.Section>
+            <List.SubHeader theme={theme}>
+              {getString('common.display')}
+            </List.SubHeader>
+            <List.Item
+              title={getString('generalSettingsScreen.displayMode')}
+              description={displayModesList[displayMode].label}
+              onPress={displayModal.setTrue}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('generalSettingsScreen.itemsPerRowLibrary')}
+              description={`${novelsPerRow} ${getString(
+                'generalSettingsScreen.itemsPerRow',
+              )}`}
+              onPress={gridSizeModal.setTrue}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('generalSettingsScreen.novelBadges')}
+              description={badgeDescription}
+              onPress={novelBadgesModal.setTrue}
+              theme={theme}
+            />
+            <SettingSwitch
+              label={getString(
+                'generalSettingsScreen.showContinueReadingButton',
+              )}
+              value={showContinueReadingButton}
+              onPress={() =>
+                setLibrarySettings({
+                  showContinueReadingButton: !showContinueReadingButton,
+                })
+              }
+              theme={theme}
+            />
+            <List.Item
+              title={getString('generalSettingsScreen.novelSort')}
+              description={`${getString(sortOrderLabel)} ${sortOrderParts[1]}`}
+              onPress={novelSortModal.setTrue}
+              theme={theme}
+            />
+            <List.SubHeader theme={theme}>
+              {getString('library')}
+            </List.SubHeader>
+            <List.Item
+              title={getString('categories.header')}
+              description={`${categories.length} ${getString(
+                'common.categories',
+              ).toLowerCase()}`}
+              onPress={() => navigation.navigate('Categories')}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('categories.defaultCategory')}
+              description={
+                promptForCategoryOnAdd
+                  ? getString('categories.alwaysAsk')
+                  : (selectedDefaultCategory?.name ?? appDefaultCategory?.name)
+              }
+              onPress={defaultCategoryDialog.setTrue}
+              theme={theme}
+            />
+            <SettingSwitch
+              label={getString('generalSettingsScreen.updateLibrary')}
+              description={getString('generalSettingsScreen.updateLibraryDesc')}
+              value={updateLibraryOnLaunch}
+              onPress={() =>
+                setAppSettings({
+                  updateLibraryOnLaunch: !updateLibraryOnLaunch,
+                })
+              }
+              theme={theme}
+            />
+            <SettingSwitch
+              label={getString('generalSettingsScreen.useFAB')}
+              description={getString('generalSettingsScreen.useFABDescription')}
+              value={useLibraryFAB}
+              onPress={() => setAppSettings({ useLibraryFAB: !useLibraryFAB })}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('generalSettingsScreen.chapterSort')}
+              description={`${getString('generalSettingsScreen.bySource')} ${
+                defaultChapterSort === 'positionAsc'
+                  ? getString('generalSettingsScreen.asc')
+                  : getString('generalSettingsScreen.desc')
+              }`}
+              onPress={defaultChapterSortModal.setTrue}
+              theme={theme}
+            />
+            <List.SubHeader theme={theme}>
+              {getString('generalSettingsScreen.globalUpdate')}
+            </List.SubHeader>
+            <List.Item
+              title={getString('generalSettingsScreen.automaticUpdates')}
+              description={getString(
+                AUTOMATIC_UPDATE_LABELS[automaticLibraryUpdateIntervalHours],
+              )}
+              onPress={automaticUpdatesDialog.setTrue}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('generalSettingsScreen.globalUpdateCategories')}
+              description={`${getString(
+                'generalSettingsScreen.globalUpdateInclude',
+                { categories: includedCategoriesDescription },
+              )}\n${getString('generalSettingsScreen.globalUpdateExclude', {
+                categories: excludedCategoriesDescription,
+              })}`}
+              onPress={showGlobalUpdateCategoriesDialog}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('generalSettingsScreen.smartUpdate')}
+              description={smartUpdateDescription || getString('common.none')}
+              onPress={showSmartUpdateDialog}
+              theme={theme}
+            />
+            <SettingSwitch
+              label={getString('generalSettingsScreen.refreshMetadata')}
+              description={getString(
+                'generalSettingsScreen.refreshMetadataDescription',
+              )}
+              value={refreshNovelMetadata}
+              onPress={() =>
+                setAppSettings({ refreshNovelMetadata: !refreshNovelMetadata })
+              }
+              theme={theme}
+            />
+            <SettingSwitch
+              label={getString('generalSettingsScreen.updateTime')}
+              value={showLastUpdateTime}
+              onPress={() => setShowLastUpdateTime(!showLastUpdateTime)}
+              theme={theme}
+            />
+            <List.SubHeader theme={theme}>
+              {getString('generalSettingsScreen.autoDownload')}
+            </List.SubHeader>
+            <SettingSwitch
+              label={getString('generalSettingsScreen.downloadNewChapters')}
+              value={downloadNewChapters}
+              onPress={() =>
+                setAppSettings({ downloadNewChapters: !downloadNewChapters })
+              }
+              theme={theme}
+            />
+          </List.Section>
+        </View>
       </ScrollView>
       <DisplayModeModal
         displayMode={displayMode}
@@ -480,5 +488,10 @@ export default SettingsLibraryScreen;
 const styles = StyleSheet.create({
   paddingBottom: {
     paddingBottom: 24,
+  },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
   },
 });

@@ -1,5 +1,12 @@
 import React, { useMemo } from 'react';
-import { Alert, View, Text, Pressable, StyleSheet } from 'react-native';
+import {
+  Alert,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 import {
   useMMKVBoolean,
   useMMKVNumber,
@@ -26,12 +33,19 @@ type ThemeMode = 'light' | 'dark' | 'system';
 
 interface AmoledToggleProps {
   theme: ThemeColors;
+  ePaperOptimizations: boolean;
 }
 
-const AmoledToggle: React.FC<AmoledToggleProps> = ({ theme }) => {
+const AmoledToggle: React.FC<AmoledToggleProps> = ({
+  theme,
+  ePaperOptimizations,
+}) => {
   const [isAmoledBlack = false, setAmoledBlack] =
     useMMKVBoolean('AMOLED_BLACK');
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   const toggle = () => setAmoledBlack(!isAmoledBlack);
 
@@ -39,6 +53,8 @@ const AmoledToggle: React.FC<AmoledToggleProps> = ({ theme }) => {
 
   return (
     <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: isAmoledBlack }}
       style={[
         styles.amoledContainer,
         {
@@ -65,8 +81,22 @@ export default function ThemeSelectionStep() {
     applyEPaperOptimizations,
     disableEPaperOptimizations,
   } = useEPaperOptimizations();
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
+  const { width: windowWidth } = useWindowDimensions();
+  const numColumns = windowWidth >= 840 ? 5 : windowWidth >= 600 ? 4 : 3;
+  // OnboardingScreen caps card width at 640dp with 16dp outer + 16dp inner horizontal padding.
+  const availableGridWidth = Math.min(windowWidth - 32, 640) - 32;
+  const cardWidth = Math.min(
+    112,
+    Math.max(
+      76,
+      Math.floor((availableGridWidth - (numColumns - 1) * 12) / numColumns),
+    ),
+  );
   const currentMode = themeMode as ThemeMode;
 
   const availableThemes = useMemo(() => {
@@ -138,7 +168,6 @@ export default function ThemeSelectionStep() {
 
   return (
     <View style={styles.container}>
-      {/* Segmented Control */}
       <View style={styles.segmentedControlContainer}>
         <SegmentedControl
           options={themeModeOptions}
@@ -147,19 +176,20 @@ export default function ThemeSelectionStep() {
           theme={theme}
         />
       </View>
-      {/* Theme List */}
       <LegendList
-        numColumns={3}
+        key={`themes-${numColumns}`}
+        numColumns={numColumns}
         recycleItems={false}
         showsHorizontalScrollIndicator={false}
         data={availableThemes}
-        extraData={[theme, ePaperOptimizations]}
+        extraData={[theme, ePaperOptimizations, cardWidth]}
         keyExtractor={item => 'theme-' + item.id}
         renderItem={({ item }) => (
-          <View>
+          <View style={styles.pickerCell}>
             <ThemePicker
               currentTheme={theme}
               theme={item}
+              cardWidth={cardWidth}
               onPress={() => handleThemeSelect(item)}
             />
           </View>
@@ -167,6 +197,8 @@ export default function ThemeSelectionStep() {
       />
       {theme.id === E_PAPER_THEME_ID && (
         <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: ePaperOptimizations }}
           style={[
             styles.amoledContainer,
             {
@@ -198,8 +230,7 @@ export default function ThemeSelectionStep() {
           />
         </Pressable>
       )}
-      {/* AMOLED Toggle */}
-      <AmoledToggle theme={theme} />
+      <AmoledToggle theme={theme} ePaperOptimizations={ePaperOptimizations} />
     </View>
   );
 }
@@ -218,6 +249,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderRadius: FOLIO_RADII.button,
     borderWidth: 1,
+    minHeight: 44,
     marginBottom: 12,
     marginTop: 8,
     paddingHorizontal: 14,
@@ -231,24 +263,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 12,
   },
-  toggle: {
-    width: 52,
-    height: 32,
-    borderRadius: 16,
-    padding: 2,
-    justifyContent: 'center',
-  },
-  toggleThumb: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
-  },
-  toggleThumbActive: {
-    alignSelf: 'flex-end',
+  pickerCell: {
+    alignItems: 'center',
   },
 });

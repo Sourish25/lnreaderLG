@@ -161,7 +161,7 @@ const CodeInput = ({
         onChangeText={setAndAnalyzeCode}
         onFocus={onFocus}
         onBlur={onBlur}
-        placeholderTextColor={'grey'}
+        placeholderTextColor={theme.onSurfaceVariant}
         lines={lines}
         startLine={startLines.length}
         isDark={theme.isDark}
@@ -187,7 +187,6 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 8,
     marginBottom: 8,
-    backgroundColor: 'red',
   },
   errorText: {
     textAlign: 'center',
@@ -195,19 +194,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingBottom: 8,
-  },
-  rowContainer: {
-    paddingVertical: 8,
-    alignItems: 'flex-start',
-  },
-  codeContainer: {
-    flex: 1,
-  },
-  lines: {
-    paddingRight: 4,
-    paddingTop: 0,
-    textAlign: 'right',
-    minWidth: 32,
   },
   fontStyle: {
     fontSize: FONT_SIZE,

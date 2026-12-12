@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { Appbar as MaterialAppbar } from 'react-native-paper';
 
-import EmptyView from '@components/EmptyView';
-import { Appbar, ErrorScreenV2, List, SafeAreaView } from '@components';
+import {
+  Appbar,
+  EmptyView,
+  ErrorScreenV2,
+  List,
+  SafeAreaView,
+} from '@components';
 import {
   deleteChapter,
   deleteDownloads,
@@ -164,44 +170,47 @@ const Downloads = ({ navigation }: DownloadsScreenProps) => {
         ) : null}
       </Appbar>
 
-      <List.InfoItem
-        title={getString('downloadScreen.storageInfo')}
-        theme={theme}
-      />
-      {!result ? (
-        <DownloadsSkeletonLoading theme={theme} />
-      ) : 'error' in result ? (
-        <ErrorScreenV2
-          error={result.error}
-          actions={[
-            {
-              iconName: 'reload',
-              title: getString('common.retry'),
-              onPress: () => {
-                setResult(undefined);
-                void loadOverview();
-              },
-            },
-          ]}
-        />
-      ) : (
-        <GroupedChapterList
-          sections={sections}
+      <View style={styles.tabletContainer}>
+        <List.InfoItem
+          title={getString('downloadScreen.storageInfo')}
           theme={theme}
-          expanded={expanded}
-          onToggleGroup={key =>
-            setExpanded(previous => toggleChapterGroup(previous, key))
-          }
-          countLabel={getString('downloadScreen.downloadsLower')}
-          onDeleteChapter={onDeleteChapter}
-          empty={
-            <EmptyView
-              icon="(˘･_･˘)"
-              description={getString('downloadScreen.noDownloads')}
-            />
-          }
         />
-      )}
+        {!result ? (
+          <DownloadsSkeletonLoading theme={theme} />
+        ) : 'error' in result ? (
+          <ErrorScreenV2
+            error={result.error}
+            actions={[
+              {
+                iconName: 'reload',
+                title: getString('common.retry'),
+                onPress: () => {
+                  setResult(undefined);
+                  void loadOverview();
+                },
+              },
+            ]}
+          />
+        ) : (
+          <GroupedChapterList
+            sections={sections}
+            theme={theme}
+            expanded={expanded}
+            onToggleGroup={key =>
+              setExpanded(previous => toggleChapterGroup(previous, key))
+            }
+            countLabel={getString('downloadScreen.downloadsLower')}
+            onDeleteChapter={onDeleteChapter}
+            empty={
+              <EmptyView
+                icon="(˘･_･˘)"
+                description={getString('downloadScreen.noDownloads')}
+                theme={theme}
+              />
+            }
+          />
+        )}
+      </View>
       <RemoveDownloadsDialog
         dialogVisible={visible}
         hideDialog={hideDialog}
@@ -226,3 +235,12 @@ const Downloads = ({ navigation }: DownloadsScreenProps) => {
 };
 
 export default Downloads;
+
+const styles = StyleSheet.create({
+  tabletContainer: {
+    alignSelf: 'center',
+    flex: 1,
+    maxWidth: 880,
+    width: '100%',
+  },
+});

@@ -1,8 +1,9 @@
-import { useCallback, useEffect } from 'react';
-import { FlatList, ListRenderItemInfo, StyleSheet } from 'react-native';
+import { useCallback, useEffect, useMemo } from 'react';
+import { FlatList, ListRenderItemInfo, StyleSheet, View } from 'react-native';
 import { FAB, Portal } from 'react-native-paper';
 
 import { Appbar, EmptyView, SafeAreaView } from '@components';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 import {
   createRepository,
@@ -12,7 +13,7 @@ import {
 } from '@database/queries/RepositoryQueries';
 import { Repository } from '@database/types';
 import { useBoolean } from '@hooks/index';
-import { usePluginActions, useTheme } from '@hooks/persisted';
+import { useAppSettings, usePluginActions, useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 
 import AddRepositoryModal from './components/AddRepositoryModal';
@@ -29,6 +30,11 @@ const SettingsBrowseScreen = ({
   navigation,
 }: RespositorySettingsScreenProps) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const { bottom, right } = useSafeAreaInsets();
   const { refreshPlugins } = usePluginActions();
 
@@ -87,12 +93,14 @@ const SettingsBrowseScreen = ({
 
   const renderRepository = useCallback(
     ({ item }: ListRenderItemInfo<Repository>) => (
-      <RepositoryCard
-        repository={{ ...item, enabled: Boolean(item.enabled) }}
-        refetchRepositories={refreshPlugins}
-        toggleRepository={toggleRepository}
-        upsertRepository={upsertRepository}
-      />
+      <View style={styles.tabletColumn}>
+        <RepositoryCard
+          repository={{ ...item, enabled: Boolean(item.enabled) }}
+          refetchRepositories={refreshPlugins}
+          toggleRepository={toggleRepository}
+          upsertRepository={upsertRepository}
+        />
+      </View>
     ),
     [refreshPlugins, toggleRepository, upsertRepository],
   );
@@ -130,7 +138,16 @@ const SettingsBrowseScreen = ({
         }
       />
       <FAB
-        style={[styles.fab, { backgroundColor: theme.primary, right, bottom }]}
+        style={[
+          styles.fab,
+          {
+            backgroundColor: theme.primary,
+            borderColor: tokens.activePillRim,
+            shadowColor: tokens.shadowColor,
+            right,
+            bottom,
+          },
+        ]}
         color={theme.onPrimary}
         label={getString('common.add')}
         uppercase={false}
@@ -157,8 +174,16 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   fab: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
+    elevation: 6,
     margin: 16,
     position: 'absolute',
     right: 0,
+  },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
   },
 });

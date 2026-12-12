@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useAppSettings } from '@hooks/persisted';
 import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { DonutChart } from './DonutChart';
 import ChartLegend, { type ChartLegendEntry } from './ChartLegend';
@@ -26,7 +27,11 @@ const DonutChartWithLegend: React.FC<DonutChartWithLegendProps> = ({
   centerLabel,
   getLabel,
 }) => {
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const [highlightedKey, setHighlightedKey] = useState<string | undefined>(
     undefined,
   );
@@ -42,7 +47,7 @@ const DonutChartWithLegend: React.FC<DonutChartWithLegendProps> = ({
       key: e.key,
       label: getLabel ? getLabel(e.key) : e.key,
       value: e.value,
-      color: colors[e.key] || theme.outline,
+      color: colors[e.key] || theme.onSurfaceVariant,
     }))
     .sort((a, b) => b.value - a.value);
 

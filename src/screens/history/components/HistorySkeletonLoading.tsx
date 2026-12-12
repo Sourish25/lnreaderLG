@@ -18,7 +18,8 @@ interface Props {
 
 const HistorySkeletonLoading: React.FC<Props> = ({ theme }) => {
   const { width } = useWindowDimensions();
-  const textWidth = Math.max(80, width - 144);
+  const effectiveWidth = Math.min(840, width);
+  const textWidth = Math.max(80, effectiveWidth - 144);
   const [highlightColor, backgroundColor, disableLoadingAnimations] =
     useLoadingColors(theme);
 
@@ -73,7 +74,11 @@ const HistorySkeletonLoading: React.FC<Props> = ({ theme }) => {
     </View>
   );
 
-  return <View>{SKELETON_ITEMS.map(renderLoadingChapter)}</View>;
+  return (
+    <View style={styles.container}>
+      {SKELETON_ITEMS.map(renderLoadingChapter)}
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
@@ -91,8 +96,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginVertical: 8,
   },
-  contentCtn: {
-    paddingVertical: 8,
+  container: {
+    alignSelf: 'center',
+    maxWidth: 840,
+    width: '100%',
   },
   date: {
     borderRadius: 6,
@@ -100,7 +107,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   picture: {
-    borderRadius: 4,
+    borderRadius: 6,
     height: 80,
     marginHorizontal: 16,
     width: 56,

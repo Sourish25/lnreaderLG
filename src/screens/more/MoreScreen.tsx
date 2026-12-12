@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { getString } from '@i18n/translations';
 
 import { List, SafeAreaView, SwitchItem } from '@components';
@@ -46,100 +46,113 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
 
   return (
     <SafeAreaView excludeTop excludeBottom>
-      <ScrollView>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         <MoreHeader
-          // status bar is translucent, text could be mess with it
+          // Status bar is translucent, so keep title empty here.
           title={''}
           navigation={navigation}
           theme={theme}
         />
-        <List.Section>
-          <SwitchItem
-            icon="cloud-off-outline"
-            label={getString('moreScreen.downloadOnly')}
-            description={getString('moreScreen.downloadOnlyDesc')}
-            value={downloadedOnlyMode}
-            onPress={enableDownloadedOnlyMode}
-            theme={theme}
-          />
-          <SwitchItem
-            icon="glasses"
-            label={getString('moreScreen.incognitoMode')}
-            description={getString('moreScreen.incognitoModeDesc')}
-            value={incognitoMode}
-            onPress={enableIncognitoMode}
-            theme={theme}
-          />
-          <List.Divider theme={theme} />
-          <List.Item
-            title={'Task Queue'}
-            description={taskCount > 0 ? taskCount + ' remaining' : ''}
-            icon="progress-download"
-            onPress={() =>
-              navigation.navigate('MoreStack', {
-                screen: 'TaskQueue',
-              })
-            }
-            theme={theme}
-          />
-          <List.Item
-            title={getString('common.downloads')}
-            icon="folder-download"
-            onPress={() =>
-              navigation.navigate('MoreStack', {
-                screen: 'Downloads',
-              })
-            }
-            theme={theme}
-          />
-          <List.Item
-            title={getString('common.categories')}
-            icon="label-outline"
-            onPress={() =>
-              navigation.navigate('MoreStack', {
-                screen: 'Categories',
-              })
-            }
-            theme={theme}
-          />
-          <List.Item
-            title={getString('statsScreen.title')}
-            icon="chart-line"
-            onPress={() =>
-              navigation.navigate('MoreStack', {
-                screen: 'Statistics',
-              })
-            }
-            theme={theme}
-          />
-          <List.Divider theme={theme} />
-          <List.Item
-            title={getString('common.settings')}
-            icon="cog-outline"
-            onPress={() =>
-              navigation.navigate('MoreStack', {
-                screen: 'SettingsStack',
-                params: {
-                  screen: 'Settings',
-                },
-              })
-            }
-            theme={theme}
-          />
-          <List.Item
-            title={getString('common.about')}
-            icon="information-outline"
-            onPress={() =>
-              navigation.navigate('MoreStack', {
-                screen: 'About',
-              })
-            }
-            theme={theme}
-          />
-        </List.Section>
+        <View style={styles.tabletContainer}>
+          <List.Section>
+            <SwitchItem
+              icon="cloud-off-outline"
+              label={getString('moreScreen.downloadOnly')}
+              description={getString('moreScreen.downloadOnlyDesc')}
+              value={downloadedOnlyMode}
+              onPress={enableDownloadedOnlyMode}
+              theme={theme}
+            />
+            <SwitchItem
+              icon="glasses"
+              label={getString('moreScreen.incognitoMode')}
+              description={getString('moreScreen.incognitoModeDesc')}
+              value={incognitoMode}
+              onPress={enableIncognitoMode}
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <List.Item
+              title={'Task Queue'}
+              description={taskCount > 0 ? taskCount + ' remaining' : ''}
+              icon="progress-download"
+              onPress={() =>
+                navigation.navigate('MoreStack', {
+                  screen: 'TaskQueue',
+                })
+              }
+              theme={theme}
+            />
+            <List.Item
+              title={getString('common.downloads')}
+              icon="folder-download"
+              onPress={() =>
+                navigation.navigate('MoreStack', {
+                  screen: 'Downloads',
+                })
+              }
+              theme={theme}
+            />
+            <List.Item
+              title={getString('common.categories')}
+              icon="label-outline"
+              onPress={() =>
+                navigation.navigate('MoreStack', {
+                  screen: 'Categories',
+                })
+              }
+              theme={theme}
+            />
+            <List.Item
+              title={getString('statsScreen.title')}
+              icon="chart-line"
+              onPress={() =>
+                navigation.navigate('MoreStack', {
+                  screen: 'Statistics',
+                })
+              }
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <List.Item
+              title={getString('common.settings')}
+              icon="cog-outline"
+              onPress={() =>
+                navigation.navigate('MoreStack', {
+                  screen: 'SettingsStack',
+                  params: {
+                    screen: 'Settings',
+                  },
+                })
+              }
+              theme={theme}
+            />
+            <List.Item
+              title={getString('common.about')}
+              icon="information-outline"
+              onPress={() =>
+                navigation.navigate('MoreStack', {
+                  screen: 'About',
+                })
+              }
+              theme={theme}
+            />
+          </List.Section>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 export default MoreScreen;
+
+const styles = StyleSheet.create({
+  scrollContent: {
+    paddingBottom: 24,
+  },
+  tabletContainer: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
+  },
+});

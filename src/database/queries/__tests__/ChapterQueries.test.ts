@@ -1767,9 +1767,31 @@ describe('ChapterQueries', () => {
   it('groups updates by the local day of their UTC timestamp', async () => {
     const db = getTestDb();
     const novel = await insertTestNovel(db);
-    // 20:10 on Dec 7 in the pinned test zone (jest.config.js), Dec 8 in UTC.
+    // SQLite's C localtime() reads the OS timezone on Windows and ignores TZ,
+    // so query SQLite's active offset and choose an instant whose local day
+    // crosses midnight relative to UTC.
+    const { offsetSeconds } = db.sqlite.executeSync(
+      "SELECT CAST(strftime('%s', '2026-12-08 12:00:00') - strftime('%s', '2026-12-08 12:00:00', 'utc') AS INTEGER) AS offsetSeconds",
+    ).rows[0] as { offsetSeconds: number };
+    const offsetMinutes = Math.round(offsetSeconds / 60);
+    const utcTimestamp =
+      offsetMinutes < 0
+        ? '2026-12-08T00:05:00.000Z'
+        : offsetMinutes > 0
+          ? '2026-12-07T23:55:00.000Z'
+          : '2026-12-08T04:10:00.000Z';
+    const expectedLocalDay = new Date(
+      Date.parse(utcTimestamp) + offsetMinutes * 60_000,
+    )
+      .toISOString()
+      .slice(0, 10);
+
+    expect(expectedLocalDay === utcTimestamp.slice(0, 10)).toBe(
+      offsetMinutes === 0,
+    );
+
     const utcChapter = await insertTestChapter(db, novel, {
-      updatedTime: '2026-12-08T04:10:00.000Z',
+      updatedTime: utcTimestamp,
     });
     const legacyChapter = await insertTestChapter(db, novel, {
       updatedTime: '2026-12-01 23:30:00',
@@ -1777,11 +1799,11 @@ describe('ChapterQueries', () => {
 
     const overview = await getUpdatedOverviewFromDb();
     expect(overview.map(({ updateDate }) => updateDate)).toEqual([
-      '2026-12-07',
+      expectedLocalDay,
       '2026-12-01',
     ]);
     expect(
-      (await getDetailedUpdatesFromDb(novel, false, '2026-12-07')).map(
+      (await getDetailedUpdatesFromDb(novel, false, expectedLocalDay)).map(
         c => c.id,
       ),
     ).toEqual([utcChapter]);

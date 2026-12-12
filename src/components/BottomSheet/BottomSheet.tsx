@@ -103,6 +103,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
   const contentRef = useRef<HostInstance>(null);
   const { bottom, top } = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
+  const isTablet = width >= 600;
   const frame = useSafeAreaFrame();
   const theme = useTheme();
   const { reduceAppAnimations = false, ePaperOptimizations = false } =
@@ -192,18 +193,30 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
       {/* The native sheet lives outside the app's gesture handler root, and
           its container extends behind the navigation bar. */}
       <GestureHandlerRootView style={styles.flex}>
-        <View ref={contentRef} style={[styles.flex, { paddingBottom: bottom }]}>
-          <View pointerEvents="none" style={styles.grabberWrap}>
-            <View
-              style={[
-                styles.grabberPill,
-                { backgroundColor: tokens.inkHairline },
-              ]}
-            />
+        <View
+          ref={contentRef}
+          style={[
+            styles.flex,
+            ePaperOptimizations && {
+              borderTopColor: tokens.inkHairline,
+              borderTopWidth: StyleSheet.hairlineWidth,
+            },
+            { paddingBottom: bottom },
+          ]}
+        >
+          <View style={[styles.flex, isTablet && styles.tabletContent]}>
+            <View pointerEvents="none" style={styles.grabberWrap}>
+              <View
+                style={[
+                  styles.grabberPill,
+                  { backgroundColor: tokens.inkHairline },
+                ]}
+              />
+            </View>
+            <MeasureInWindowContext.Provider value={measureInSheet}>
+              {children}
+            </MeasureInWindowContext.Provider>
           </View>
-          <MeasureInWindowContext.Provider value={measureInSheet}>
-            {children}
-          </MeasureInWindowContext.Provider>
         </View>
       </GestureHandlerRootView>
     </TrueSheet>
@@ -223,5 +236,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 2,
     paddingTop: 8,
+  },
+  tabletContent: {
+    alignSelf: 'center',
+    maxWidth: 640,
+    width: '100%',
   },
 });

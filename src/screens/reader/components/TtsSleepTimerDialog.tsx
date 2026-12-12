@@ -3,8 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { TextInput } from 'react-native-paper';
 
 import { Dialog } from '@components/Dialog';
+import { useAppSettings } from '@hooks/persisted';
 import { useTheme } from '@hooks/persisted/useTheme';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import type {
   TtsSleepTimerConfig,
   TtsSleepTimerState,
@@ -28,6 +30,8 @@ const TtsSleepTimerDialog = ({
   visible,
 }: Props) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = getFolioTokens(theme, ePaperOptimizations);
   const [mode, setMode] = useState<'duration' | 'chapters'>('duration');
   const [hours, setHours] = useState('0');
   const [minutes, setMinutes] = useState('30');
@@ -103,6 +107,7 @@ const TtsSleepTimerDialog = ({
                     backgroundColor: selected
                       ? theme.primaryContainer
                       : theme.surfaceVariant,
+                    borderColor: selected ? theme.primary : tokens.inkHairline,
                   },
                 ]}
               >
@@ -185,8 +190,11 @@ const styles = StyleSheet.create({
   modeRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   modeButton: {
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: StyleSheet.hairlineWidth,
     flex: 1,
+    justifyContent: 'center',
+    minHeight: 44,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },

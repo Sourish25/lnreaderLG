@@ -72,7 +72,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
   const overviewListHeader = useCallback(
     () => (
-      <View style={styles.overviewHeader}>
+      <View style={[styles.overviewHeader, styles.tabletColumn]}>
         <ChapterBar
           read={stats.chaptersRead ?? 0}
           total={stats.chaptersCount ?? 0}
@@ -139,6 +139,11 @@ const styles = StyleSheet.create({
   overviewHeader: {
     paddingHorizontal: 16,
   },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 880,
+    width: '100%',
+  },
   genreSectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -151,7 +156,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   customizeButton: {
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
   },
   customizeText: {

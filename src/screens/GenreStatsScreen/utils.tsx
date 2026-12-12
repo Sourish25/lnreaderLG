@@ -14,8 +14,7 @@ export function normalizeGenre(genre: string): string {
   const trimmed = genre.trim();
   if (!trimmed) return 'Unknown';
 
-  // Strip non-alphanumeric chars, lower-case, then capitalize first letter.
-  // This makes "sci-fi", "sci fi", "scifi", "SCIFI" all produce "Scifi".
+  // Collapse punctuation/spacing variants ("sci-fi", "sci fi", "SCIFI") to "Scifi".
   const cleaned = trimmed.toLowerCase().replace(/[^a-zA-Z0-9]/g, '');
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
@@ -24,7 +23,6 @@ export function buildGenreTree(
   novels: NovelWithGenres[],
   taxonomy?: TaxonomyNode[],
 ): GenreTreeNode[] {
-  // Step 1: For each novel, split genres by comma, normalize, collect into Map<genreName, Set<novelId>>
   const genreMap = new Map<string, Set<number>>();
 
   // normalized name -> original spelling -> occurrence count
@@ -73,13 +71,11 @@ export function buildGenreTree(
   const processed = new Set<string>();
   const result: GenreTreeNode[] = [];
 
-  // Step 2: Build taxonomy-based categories (normalize names for matching)
   const activeTaxonomy = taxonomy ?? GENRE_TAXONOMY;
   for (const taxNode of activeTaxonomy) {
     const normalizedParent = normalizeGenre(taxNode.parent);
     const parentEntry = genreMap.get(normalizedParent);
 
-    // Collect novelIds: union of parent + all children that exist in genreMap
     const categoryNovelIds = new Set(parentEntry ?? []);
 
     const children: GenreTreeNode[] = [];
@@ -88,7 +84,6 @@ export function buildGenreTree(
       const childNovelIds = genreMap.get(normalizedChild);
       if (!childNovelIds) continue;
 
-      // Add child's novels to category total
       for (const id of childNovelIds) {
         categoryNovelIds.add(id);
       }
@@ -103,13 +98,12 @@ export function buildGenreTree(
       });
     }
 
-    // Skip categories with no matching novels at all — neither the parent
+    // Skip categories with no matching novels at all: neither the parent
     // genre nor any of its children appear in the library.
     if (categoryNovelIds.size === 0) continue;
 
     processed.add(normalizedParent);
 
-    // Sort children by count descending
     children.sort((a, b) => b.count - a.count);
 
     result.push({
@@ -122,7 +116,6 @@ export function buildGenreTree(
     });
   }
 
-  // Step 3: Remaining unprocessed genres → standalone
   for (const [genreName, novelIds] of genreMap) {
     if (processed.has(genreName)) continue;
     const variants = genreNameVariants.get(genreName);
@@ -135,7 +128,6 @@ export function buildGenreTree(
     });
   }
 
-  // Step 4: Sort by categoryTotal descending
   result.sort((a, b) => b.categoryTotal - a.categoryTotal);
 
   return result;

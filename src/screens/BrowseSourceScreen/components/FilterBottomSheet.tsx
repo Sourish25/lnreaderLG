@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   FlatList,
   LayoutRectangle,
@@ -20,7 +26,7 @@ import { useMeasureInWindow } from '@components/BottomSheet/measureInWindow';
 import { TrueSheetOverlay } from '@lodev09/react-native-true-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import {
   FilterOption,
   FilterTypes,
@@ -40,6 +46,7 @@ import {
   getValueFor,
 } from './filterUtils';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import Switch from '@components/Switch/Switch';
 import { useFilterSuggestions } from '../useFilterSuggestions';
@@ -74,6 +81,11 @@ const FilterSuggestionOverlay: React.FC<FilterSuggestionOverlayProps> = ({
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const anchorRef = useRef<HostInstance>(null);
 
   const [anchor, setAnchor] = useState<LayoutRectangle | null>(null);
@@ -128,9 +140,10 @@ const FilterSuggestionOverlay: React.FC<FilterSuggestionOverlayProps> = ({
               style={[
                 styles.suggestionOverlay,
                 {
-                  backgroundColor: theme.surfaceVariant,
-                  borderColor: theme.outlineVariant,
+                  backgroundColor: tokens.chromeElevated,
+                  borderColor: tokens.inkHairline,
                   left: placement.left,
+                  shadowColor: tokens.shadowColor,
                   top: placement.top,
                   width: placement.width,
                 },
@@ -149,10 +162,7 @@ const FilterSuggestionOverlay: React.FC<FilterSuggestionOverlayProps> = ({
                     android_ripple={{ color: theme.rippleColor }}
                     style={styles.suggestionItem}
                   >
-                    <Text
-                      numberOfLines={1}
-                      style={{ color: theme.onSurfaceVariant }}
-                    >
+                    <Text numberOfLines={1} style={{ color: theme.onSurface }}>
                       {option.label}
                     </Text>
                   </Pressable>
@@ -242,7 +252,7 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${getString('common.remove')} ${chip}`}
-                hitSlop={8}
+                hitSlop={14}
                 onPress={() => onChange(value.filter(v => v !== chip))}
                 style={styles.chipClose}
               >
@@ -335,7 +345,6 @@ const FilterItem: React.FC<FilterItemProps> = ({
     toggle: toggleCard,
     setFalse: closeCard,
   } = useBoolean();
-  const { width: screenWidth } = useWindowDimensions();
 
   const isAutocomplete =
     filter.type === FilterTypes.TextInput &&
@@ -372,7 +381,7 @@ const FilterItem: React.FC<FilterItemProps> = ({
           visible={field.isVisible}
           suggestions={field.suggestions}
           onSelect={field.select}
-          style={{ width: screenWidth - 48 }}
+          style={styles.fullWidth}
           theme={theme}
         >
           <TextInput
@@ -423,12 +432,8 @@ const FilterItem: React.FC<FilterItemProps> = ({
         <Menu
           fullWidth
           visible={isVisible}
-          contentStyle={{ backgroundColor: theme.surfaceVariant }}
           anchor={
-            <Pressable
-              style={[styles.flex, { width: screenWidth - 48 }]}
-              onPress={toggleCard}
-            >
+            <Pressable style={styles.fullWidth} onPress={toggleCard}>
               <TextInput
                 mode="outlined"
                 label={
@@ -458,7 +463,7 @@ const FilterItem: React.FC<FilterItemProps> = ({
               <Menu.Item
                 key={val.label}
                 title={val.label}
-                titleStyle={{ color: theme.onSurfaceVariant }}
+                titleStyle={{ color: theme.onSurface }}
                 onPress={() => {
                   closeCard();
                   setSelectedFilters(prevFilters => ({
@@ -689,6 +694,11 @@ const FilterBottomSheet: React.FC<BottomSheetProps> = ({
   setFilters,
 }) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const [selectedFilters, setSelectedFilters] =
     useState<SelectedFilters>(filters);
   // Reset remounts the list so fields with local drafts (e.g. MultiText) clear.
@@ -715,11 +725,11 @@ const FilterBottomSheet: React.FC<BottomSheetProps> = ({
       snapPoints={SNAP_POINTS}
       scrollableRef={listRef}
     >
-      <View style={styles.flex}>
+      <View style={styles.sheetContent}>
         <View
           style={[
             styles.buttonContainer,
-            { borderBottomColor: theme.outlineVariant },
+            { borderBottomColor: tokens.inkHairline },
           ]}
         >
           <Button
@@ -770,13 +780,9 @@ const FilterBottomSheet: React.FC<BottomSheetProps> = ({
 export default FilterBottomSheet;
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  transparent: {
-    backgroundColor: 'transparent',
-  },
   buttonContainer: {
     alignItems: 'center',
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingBottom: 8,
@@ -787,18 +793,45 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    minHeight: 48,
     paddingHorizontal: 24,
-    paddingVertical: 16,
+    paddingVertical: 14,
   },
+  chip: {
+    alignItems: 'center',
+    borderRadius: FOLIO_RADII.chip,
+    flexDirection: 'row',
+    gap: 6,
+    maxWidth: '100%',
+    minHeight: 44,
+    paddingHorizontal: 10,
+  },
+  chipClose: {
+    alignItems: 'center',
+    flexShrink: 0,
+    justifyContent: 'center',
+    minHeight: 44,
+    minWidth: 44,
+  },
+  chipLabel: {
+    flexShrink: 1,
+    justifyContent: 'center',
+    minHeight: 44,
+    minWidth: 0,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   container: {
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
+    borderTopLeftRadius: FOLIO_RADII.chip,
+    borderTopRightRadius: FOLIO_RADII.chip,
     flex: 1,
   },
-
-  picker: {
+  flex: { flex: 1 },
+  fullWidth: {
+    width: '100%',
+  },
+  multiTextContainer: {
+    marginVertical: 8,
     paddingHorizontal: 24,
-    width: 200,
   },
   pickerContainer: {
     alignItems: 'center',
@@ -808,22 +841,29 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     paddingHorizontal: 24,
   },
-  suggestionOverlayHost: StyleSheet.absoluteFill,
-  suggestionOverlay: {
-    borderRadius: 4,
-    borderWidth: 1,
-    elevation: 4,
-    overflow: 'hidden',
-    position: 'absolute',
-    shadowColor: '#000',
-    shadowOffset: { height: 2, width: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+  sheetContent: {
+    alignSelf: 'center',
+    flex: 1,
+    maxWidth: 640,
+    width: '100%',
   },
   suggestionItem: {
-    paddingHorizontal: 12,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 14,
     paddingVertical: 10,
   },
+  suggestionOverlay: {
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
+    elevation: 6,
+    overflow: 'hidden',
+    position: 'absolute',
+    shadowOffset: { height: 4, width: 0 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+  },
+  suggestionOverlayHost: StyleSheet.absoluteFill,
   switchContainer: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -845,21 +885,5 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     paddingHorizontal: 24,
   },
-  multiTextContainer: {
-    marginVertical: 8,
-    paddingHorizontal: 24,
-  },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
-  chip: {
-    alignItems: 'center',
-    borderRadius: 8,
-    flexDirection: 'row',
-    gap: 6,
-    maxWidth: '100%',
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-  },
-  chipLabel: { flexShrink: 1, minWidth: 0 },
-  chipClose: { flexShrink: 0 },
   textInput: { width: '100%' },
 });

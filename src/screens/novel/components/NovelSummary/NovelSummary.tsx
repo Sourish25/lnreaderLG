@@ -102,9 +102,12 @@ const styles = StyleSheet.create({
     right: 0,
   },
   summaryContainer: {
+    alignSelf: 'center',
     marginBottom: 8,
+    maxWidth: 840,
     padding: 16,
     paddingTop: 8,
+    width: '100%',
   },
   summaryText: {
     fontSize: 14,

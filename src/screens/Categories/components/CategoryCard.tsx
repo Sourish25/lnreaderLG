@@ -1,12 +1,17 @@
-import { StyleSheet, Text, View } from 'react-native';
-import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
 
 import { Category } from '@database/types';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import AddCategoryModal from './AddCategoryModal';
 import { useBoolean } from '@hooks';
-import { Badge, Portal } from 'react-native-paper';
+import { Portal } from 'react-native-paper';
 import IconButton from '@components/IconButtonV2/IconButtonV2';
+import {
+  FOLIO_RADII,
+  getFolioAccentPillColors,
+  getFolioTokens,
+} from '@theme/folioDesignSystem';
 import DeleteCategoryModal from './DeleteCategoryModal';
 
 interface CategoryCardProps {
@@ -23,6 +28,15 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   isActive,
 }) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+  const pillColors = useMemo(
+    () => getFolioAccentPillColors(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   const {
     value: categoryModalVisible,
@@ -36,7 +50,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
     setFalse: closeDeleteCategoryModal,
   } = useBoolean();
 
-  const opacity = category.id <= 2 ? 0.4 : 1;
+  const isSystemCategory = category.id <= 2;
 
   return (
     <>
@@ -44,7 +58,10 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
         style={[
           styles.cardCtn,
           {
-            backgroundColor: theme.secondaryContainer,
+            backgroundColor: isActive
+              ? tokens.chromeElevated
+              : tokens.chromeSurface,
+            borderColor: isActive ? theme.primary : tokens.inkHairline,
           },
           isActive && styles.activeCard,
         ]}
@@ -52,13 +69,18 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
         <View style={styles.buttonsCtn}>
           <IconButton
             name="drag-horizontal-variant"
-            color={theme.onSurface}
+            color={theme.onSurfaceVariant}
             theme={theme}
-            padding={8}
+            padding={10}
             onPressIn={drag}
             style={styles.dragHandle}
           />
-          <View style={styles.nameCtn}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={isSystemCategory}
+            onPress={showCategoryModal}
+            style={styles.nameCtn}
+          >
             <Text
               style={[
                 styles.name,
@@ -66,48 +88,46 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
                   color: theme.onSurface,
                 },
               ]}
-              onPress={showCategoryModal}
-              disabled={category.id <= 2}
               numberOfLines={1}
             >
               {category.name}
             </Text>
-          </View>
-          {category.id <= 2 && (
-            <Badge
+          </Pressable>
+          {isSystemCategory && (
+            <View
               style={[
                 styles.badge,
                 {
-                  backgroundColor: theme.tertiaryContainer,
-                  color: theme.onTertiaryContainer,
+                  backgroundColor: pillColors.backgroundColor,
+                  borderColor: pillColors.borderColor,
                 },
               ]}
             >
-              System
-            </Badge>
+              <Text style={[styles.badgeText, { color: pillColors.textColor }]}>
+                System
+              </Text>
+            </View>
           )}
 
-          <View style={{ opacity }}>
-            <IconButton
-              name="pencil-outline"
-              color={category.id <= 2 ? theme.outline : theme.onSurface}
-              style={styles.manageBtn}
-              onPress={showCategoryModal}
-              theme={theme}
-              disabled={category.id <= 2}
-            />
-          </View>
+          <IconButton
+            name="pencil-outline"
+            color={isSystemCategory ? theme.onSurfaceDisabled : theme.onSurface}
+            padding={10}
+            style={styles.manageBtn}
+            onPress={showCategoryModal}
+            theme={theme}
+            disabled={isSystemCategory}
+          />
 
-          <View style={{ opacity }}>
-            <IconButton
-              name="delete-outline"
-              color={category.id <= 2 ? theme.outline : theme.onSurface}
-              style={styles.manageBtn}
-              onPress={showDeleteCategoryModal}
-              theme={theme}
-              disabled={category.id <= 2}
-            />
-          </View>
+          <IconButton
+            name="delete-outline"
+            color={isSystemCategory ? theme.onSurfaceDisabled : theme.onSurface}
+            padding={10}
+            style={styles.manageBtn}
+            onPress={showDeleteCategoryModal}
+            theme={theme}
+            disabled={isSystemCategory}
+          />
         </View>
       </View>
       <Portal>
@@ -132,45 +152,54 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
 export default CategoryCard;
 
 const styles = StyleSheet.create({
+  activeCard: {
+    elevation: 8,
+    opacity: 0.9,
+  },
+  badge: {
+    alignSelf: 'center',
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: 1,
+    marginEnd: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
   buttonsCtn: {
     alignItems: 'center',
     flexDirection: 'row',
   },
   cardCtn: {
-    borderRadius: 12,
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
     marginBottom: 8,
     marginHorizontal: 16,
+    minHeight: 60,
     paddingHorizontal: 8,
     paddingVertical: 8,
   },
   dragHandle: {
-    marginEnd: 4,
+    marginEnd: 2,
   },
   manageBtn: {
-    marginStart: 16,
+    marginStart: 2,
   },
   name: {
     flexShrink: 1,
-    marginStart: 0,
+    fontSize: 15,
+    fontWeight: '600',
     marginEnd: 8,
   },
   nameCtn: {
     alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
-    marginStart: 8,
-    paddingEnd: 16,
+    marginStart: 6,
+    minHeight: 44,
+    paddingEnd: 8,
     paddingVertical: 4,
-  },
-  activeCard: {
-    opacity: 0.8,
-    elevation: 8,
-  },
-  badge: {
-    alignSelf: 'center',
-    paddingHorizontal: 8,
-  },
-  disabledOpacity: {
-    opacity: 0.4,
   },
 });

@@ -46,7 +46,6 @@ const countRestoreTasks = (tasks: QueuedBackgroundTask[]) =>
     ),
   ).length;
 
-// type Library = Category & { novels: LibraryNovelInfo[] };
 export type ExtendedCategory = Category & { novelIds: number[] };
 export type PendingLibraryAddition = {
   initialCategoryIds: number[];
@@ -137,10 +136,10 @@ export const useLibrary = (): UseLibraryReturnType => {
         return true;
       }
 
-      const hasUserCategories = res.length > 2;
+      const hasCustomCategories = res.length > 2;
       const hasNovels = cat.novelIds.length > 0 && cat.novelIds[0] !== 0;
 
-      return !hasUserCategories || hasNovels;
+      return !hasCustomCategories || hasNovels;
     });
 
     setCategories(filteredCategories);

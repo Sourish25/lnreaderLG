@@ -26,15 +26,18 @@ const SourceScreenSkeletonLoading: React.FC<Props> = ({
 
   const window = useWindowDimensions();
   const orientation = useDeviceOrientation();
+  const isTablet = window.width >= 600;
 
   const numColumns = useMemo(
     () =>
       displayMode === DisplayModes.List
         ? 1
         : orientation === 'landscape'
-          ? 6
-          : novelsPerRow,
-    [displayMode, orientation, novelsPerRow],
+          ? Math.max(6, Math.floor(window.width / 150))
+          : isTablet
+            ? Math.max(novelsPerRow, Math.floor(window.width / 150))
+            : novelsPerRow,
+    [displayMode, orientation, novelsPerRow, isTablet, window.width],
   );
 
   const [pictureHeight, pictureWidth] = useMemo(() => {

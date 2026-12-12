@@ -37,7 +37,7 @@ const SetTrackChaptersDialogContent: React.FC<
           theme={{
             colors: {
               primary: theme.primary,
-              placeholder: theme.outline,
+              placeholder: theme.onSurfaceVariant,
               text: theme.onSurface,
               background: 'transparent',
             },

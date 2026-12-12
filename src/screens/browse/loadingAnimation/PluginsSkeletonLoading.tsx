@@ -8,6 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { ThemeColors } from '@theme/types';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import useLoadingColors from '@utils/useLoadingColors';
 
 const SKELETON_ROWS = [
@@ -82,8 +83,11 @@ const styles = StyleSheet.create({
     width: 24,
   },
   container: {
+    alignSelf: 'center',
     flex: 1,
+    maxWidth: 840,
     overflow: 'hidden',
+    width: '100%',
   },
   description: {
     height: 12,
@@ -99,7 +103,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   icon: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     height: 44,
     width: 44,
   },

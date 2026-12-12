@@ -115,7 +115,7 @@ const EmptyView: React.FC<EmptyViewProps> = ({
     };
   });
 
-  const textColor = theme.onSurfaceVariant || theme.outline;
+  const textColor = theme.onSurfaceVariant;
 
   return (
     <View style={styles.container}>
@@ -146,11 +146,7 @@ const EmptyView: React.FC<EmptyViewProps> = ({
           </Canvas>
         ) : null}
         {icon ? (
-          <Text
-            style={[styles.icon, { color: theme.onSurface || theme.outline }]}
-          >
-            {icon}
-          </Text>
+          <Text style={[styles.icon, { color: theme.onSurface }]}>{icon}</Text>
         ) : (
           <MaterialCommunityIcons
             name="compass-outline"
@@ -170,7 +166,7 @@ const EmptyView: React.FC<EmptyViewProps> = ({
                 rippleColor={theme.rippleColor}
                 onPress={action.onPress}
                 icon={action.iconName}
-                textColor={theme.primary}
+                textColor={actionPillColors.textColor}
                 style={[
                   styles.actionButton,
                   {
@@ -194,7 +190,7 @@ export default EmptyView;
 
 const styles = StyleSheet.create({
   actionButton: {
-    borderRadius: FOLIO_RADII.pill,
+    borderRadius: FOLIO_RADII.button,
   },
   actionsCtn: {
     flexDirection: 'row',

@@ -19,6 +19,7 @@ import { getString } from '@i18n/translations';
 import type { ChapterFilterKey } from '@database/constants';
 import NovelAppbar from './components/NovelAppbar';
 import NovelScreenList from './components/NovelScreenList';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { EmptyView, SafeAreaView } from '@components';
 import { useNovelActions, useNovelValue } from './NovelContext';
@@ -45,8 +46,12 @@ const Novel = ({ route, navigation }: NovelScreenProps) => {
   const { setNovel, refreshNovel } = useNovelActions();
 
   const theme = useTheme();
-  const { downloadNewChapters, refreshNovelMetadata, defaultChapterSort } =
-    useAppSettings();
+  const {
+    downloadNewChapters,
+    refreshNovelMetadata,
+    defaultChapterSort,
+    ePaperOptimizations = false,
+  } = useAppSettings();
 
   const showNovelError = !novel && !loading && error;
 
@@ -160,7 +165,10 @@ const Novel = ({ route, navigation }: NovelScreenProps) => {
     [deleteDownloadedChapters],
   );
 
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useMemo(
+    () => createStyles(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const containerStyle = useMemo(
     () => [styles.container, { backgroundColor: theme.background }],
     [styles.container, theme.background],
@@ -295,12 +303,14 @@ const Novel = ({ route, navigation }: NovelScreenProps) => {
 
 export default Novel;
 
-function createStyles(theme: ThemeColors) {
+function createStyles(theme: ThemeColors, ePaper = false) {
+  const tokens = getFolioTokens(theme, ePaper);
   return StyleSheet.create({
     appbar: {
       alignItems: 'center',
-      backgroundColor: theme.surface2,
-      boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+      backgroundColor: tokens.chromeSurface,
+      borderBottomColor: tokens.inkHairline,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
       paddingBottom: 8,
       paddingTop: StatusBar.currentHeight || 0,
@@ -308,12 +318,6 @@ function createStyles(theme: ThemeColors) {
       width: '100%',
     },
     container: { flex: 1 },
-    rowBack: {
-      alignItems: 'center',
-      flex: 1,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-    },
     snackbar: { marginBottom: 32 },
   });
 }

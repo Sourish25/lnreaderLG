@@ -1,14 +1,18 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, FlatListProps } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
-import { useFilteredInstalledPlugins, useTheme } from '@hooks/persisted';
+import {
+  useAppSettings,
+  useFilteredInstalledPlugins,
+  useTheme,
+} from '@hooks/persisted';
 
-import EmptyView from '@components/EmptyView';
 import MigrationNovelList from './MigrationNovelList';
 
 import { getPlugin } from '@plugins/pluginManager';
 import { useLibraryNovels } from '@screens/library/hooks/useLibrary';
-import { Appbar, SafeAreaView } from '@components';
+import { Appbar, EmptyView, SafeAreaView } from '@components';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import GlobalSearchSkeletonLoading from '../loadingAnimation/GlobalSearchSkeletonLoading';
 import { MigrateNovelScreenProps } from '@navigators/types';
 import { NovelItem } from '@plugins/types';
@@ -25,6 +29,11 @@ export interface SourceSearchResult {
 const MigrationNovels = ({ navigation, route }: MigrateNovelScreenProps) => {
   const { novel } = route.params;
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   const isMounted = React.useRef(true);
 
@@ -92,15 +101,19 @@ const MigrationNovels = ({ navigation, route }: MigrateNovelScreenProps) => {
   }, []);
 
   const colorError = {
-    color: theme.isDark ? '#F2B8B5' : '#B3261E',
+    color: theme.error,
   };
 
   const renderItem: FlatListProps<SourceSearchResult>['renderItem'] = ({
     item,
   }) => (
-    <>
+    <View
+      style={[styles.sourceSection, { borderTopColor: tokens.inkHairline }]}
+    >
       <View style={styles.padding}>
-        <Text style={{ color: theme.onSurface }}>{item.name}</Text>
+        <Text style={[styles.sourceName, { color: theme.onSurface }]}>
+          {item.name}
+        </Text>
         <Text style={[{ color: theme.onSurfaceVariant }, styles.fontSize]}>
           {item.lang}
         </Text>
@@ -112,13 +125,13 @@ const MigrationNovels = ({ navigation, route }: MigrateNovelScreenProps) => {
       ) : (
         <MigrationNovelList
           data={item}
-          fromNovel={novel} // the novel will be migrated from
+          fromNovel={novel}
           theme={theme}
           library={library}
           navigation={navigation}
         />
       )}
-    </>
+    </View>
   );
 
   return (
@@ -146,6 +159,7 @@ const MigrationNovels = ({ navigation, route }: MigrateNovelScreenProps) => {
             description={`Search a novel in your pinned plugins ${
               filteredInstalledPlugins.length === 0 ? '(No plugins pinned)' : ''
             }`}
+            theme={theme}
           />
         }
       />
@@ -157,10 +171,21 @@ export default MigrationNovels;
 
 const styles = StyleSheet.create({
   error: {
-    paddingHorizontal: 8,
-    paddingVertical: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
   },
-  flexGrow: { flexGrow: 1, padding: 4 },
-  padding: { padding: 8, paddingVertical: 16 },
-  fontSize: { fontSize: 12 },
+  flexGrow: {
+    alignSelf: 'center',
+    flexGrow: 1,
+    maxWidth: 960,
+    paddingBottom: 24,
+    paddingTop: 4,
+    width: '100%',
+  },
+  fontSize: { fontSize: 12.5, marginTop: 2 },
+  padding: { paddingHorizontal: 16, paddingVertical: 12 },
+  sourceName: { fontSize: 15, fontWeight: '700', letterSpacing: -0.1 },
+  sourceSection: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
 });

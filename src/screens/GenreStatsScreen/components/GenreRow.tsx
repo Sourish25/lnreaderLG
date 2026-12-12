@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import type { ThemeColors } from '@theme/types';
 
 interface GenreRowProps {
@@ -28,7 +29,7 @@ const GenreRow: React.FC<GenreRowProps> = ({
     width: `${Math.max(barWidth, count > 0 ? 2 : 0)}%`,
     backgroundColor: theme.primary,
     height: '100%',
-    borderRadius: 6,
+    borderRadius: FOLIO_RADII.chip,
   };
 
   const row = (
@@ -64,6 +65,7 @@ const GenreRow: React.FC<GenreRowProps> = ({
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`${name}, ${count}`}
+        style={styles.pressableRow}
       >
         {row}
       </Pressable>
@@ -86,10 +88,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
   },
+  pressableRow: {
+    justifyContent: 'center',
+    minHeight: 44,
+  },
   barTrack: {
     flex: 2,
     height: 12,
-    borderRadius: 6,
+    borderRadius: FOLIO_RADII.chip,
     marginHorizontal: 8,
   },
   count: {

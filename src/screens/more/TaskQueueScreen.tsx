@@ -1,13 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, View, Text, StyleSheet } from 'react-native';
-import {
-  FAB,
-  ProgressBar,
-  Appbar as MaterialAppbar,
-  overlay,
-} from 'react-native-paper';
+import { FAB, ProgressBar, Appbar as MaterialAppbar } from 'react-native-paper';
 
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 
 import { showToast } from '../../utils/showToast';
 import { getString } from '@i18n/translations';
@@ -24,11 +19,17 @@ import {
   backgroundTasks,
   QueuedBackgroundTask,
 } from '@services/backgroundTasks';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBackgroundTaskQueue } from '@hooks/persisted/useBackgroundTasks';
 
 const DownloadQueue = ({ navigation }: TaskQueueScreenProps) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const { bottom, right } = useSafeAreaInsets();
   const taskQueue = useBackgroundTaskQueue();
   const [isRunning, setIsRunning] = useState(backgroundTasks.isRunning);
@@ -62,7 +63,6 @@ const DownloadQueue = ({ navigation }: TaskQueueScreenProps) => {
               />
             ) : null
           }
-          contentStyle={{ backgroundColor: overlay(2, theme.surface) }}
         >
           <Menu.Item
             onPress={() => {
@@ -78,16 +78,31 @@ const DownloadQueue = ({ navigation }: TaskQueueScreenProps) => {
       </Appbar>
 
       <FlatList
-        contentContainerStyle={styles.paddingBottom}
+        contentContainerStyle={styles.listContent}
         keyExtractor={item => item.id}
         data={taskQueue || []}
         renderItem={({ item }) => (
-          <View style={styles.padding}>
+          <View
+            style={[
+              styles.taskCard,
+              {
+                backgroundColor: tokens.chromeSurface,
+                borderColor: tokens.inkHairline,
+              },
+            ]}
+          >
             <View style={styles.taskRow}>
               <View style={styles.taskDetails}>
-                <Text style={{ color: theme.onSurface }}>{item.meta.name}</Text>
+                <Text style={[styles.taskName, { color: theme.onSurface }]}>
+                  {item.meta.name}
+                </Text>
                 {item.meta.progressText ? (
-                  <Text style={{ color: theme.onSurfaceVariant }}>
+                  <Text
+                    style={[
+                      styles.taskProgressText,
+                      { color: theme.onSurfaceVariant },
+                    ]}
+                  >
                     {item.meta.progressText}
                   </Text>
                 ) : null}
@@ -98,8 +113,10 @@ const DownloadQueue = ({ navigation }: TaskQueueScreenProps) => {
                   progress={item.meta.progress}
                   color={theme.primary}
                   style={[
-                    { backgroundColor: theme.surface2 },
-                    styles.marginTop,
+                    {
+                      backgroundColor: theme.surfaceVariant ?? theme.surface2,
+                    },
+                    styles.progressBar,
                   ]}
                 />
               </View>
@@ -108,6 +125,7 @@ const DownloadQueue = ({ navigation }: TaskQueueScreenProps) => {
                   item.meta.name
                 }`}
                 name="close"
+                padding={10}
                 onPress={() => setTaskToCancel(item)}
                 theme={theme}
               />
@@ -126,7 +144,13 @@ const DownloadQueue = ({ navigation }: TaskQueueScreenProps) => {
         <FAB
           style={[
             styles.fab,
-            { backgroundColor: theme.primary, bottom, right },
+            {
+              backgroundColor: theme.primary,
+              borderColor: tokens.activePillRim,
+              bottom,
+              right,
+              shadowColor: tokens.shadowColor,
+            },
           ]}
           color={theme.onPrimary}
           label={
@@ -166,14 +190,43 @@ export default DownloadQueue;
 
 const styles = StyleSheet.create({
   fab: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
     bottom: 16,
+    elevation: 6,
     margin: 16,
     position: 'absolute',
     right: 0,
   },
-  marginTop: { marginTop: 8 },
-  paddingBottom: { paddingBottom: 100, flexGrow: 1 },
-  padding: { padding: 16 },
+  listContent: {
+    alignSelf: 'center',
+    flexGrow: 1,
+    maxWidth: 840,
+    paddingBottom: 100,
+    paddingTop: 4,
+    width: '100%',
+  },
+  progressBar: {
+    borderRadius: FOLIO_RADII.pill,
+    height: 6,
+    marginTop: 10,
+  },
+  taskCard: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
+    marginHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
   taskDetails: { flex: 1 },
+  taskName: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  taskProgressText: {
+    fontSize: 13,
+    marginTop: 2,
+  },
   taskRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
 });

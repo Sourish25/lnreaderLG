@@ -6,7 +6,12 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { StyleSheet, TextInput, type TextInputInstance } from 'react-native';
+import {
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  type TextInputInstance,
+} from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 
@@ -62,6 +67,8 @@ const Searchbar: React.FC<SearcbarProps> = ({
   onLeftIconPress,
   theme,
 }) => {
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 600;
   const { reduceAppAnimations = false, ePaperOptimizations = false } =
     useAppSettings();
   const instant = reduceAppAnimations || ePaperOptimizations;
@@ -93,7 +100,15 @@ const Searchbar: React.FC<SearcbarProps> = ({
       borderRadius={FOLIO_RADII.capsule}
       ePaper={ePaperOptimizations}
       focusProgress={focusProgress}
-      style={styles.searchbarContainer}
+      style={[
+        styles.searchbarContainer,
+        isTablet && {
+          alignSelf: 'center',
+          marginHorizontal: 0,
+          maxWidth: 760,
+          width: Math.min(width - 28, 760),
+        },
+      ]}
       contentStyle={styles.surfaceInner}
     >
       <Pressable
@@ -110,6 +125,7 @@ const Searchbar: React.FC<SearcbarProps> = ({
           }
           name={handleBackAction ? 'arrow-left' : leftIcon}
           color={theme.onSurface}
+          padding={10}
           onPress={() => {
             if (handleBackAction) {
               handleBackAction();
@@ -137,6 +153,7 @@ const Searchbar: React.FC<SearcbarProps> = ({
             accessibilityLabel={getString('common.clear')}
             name="close"
             color={theme.onSurface}
+            padding={10}
             onPress={clearSearchbar}
             theme={theme}
           />
@@ -147,6 +164,7 @@ const Searchbar: React.FC<SearcbarProps> = ({
             key={index}
             name={icon.iconName}
             color={icon.color || theme.onSurface}
+            padding={10}
             onPress={icon.onPress}
             theme={theme}
           />
@@ -160,6 +178,7 @@ const Searchbar: React.FC<SearcbarProps> = ({
                 accessibilityLabel={getString('common.moreOptions')}
                 name="dots-vertical"
                 color={theme.onSurface}
+                padding={10}
                 onPress={() => showExtraMenu(true)}
                 theme={theme}
               />

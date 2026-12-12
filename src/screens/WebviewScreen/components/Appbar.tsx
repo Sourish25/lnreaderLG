@@ -1,8 +1,11 @@
-import React, { RefObject } from 'react';
+import React, { RefObject, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButtonV2 } from '@components';
+import { useAppSettings } from '@hooks/persisted';
+import { getString } from '@i18n/translations';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import WebView from 'react-native-webview';
 
@@ -28,16 +31,26 @@ const Appbar: React.FC<AppbarProps> = ({
   goBack,
 }) => {
   const { top } = useSafeAreaInsets();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   return (
     <View
       style={[
         styles.container,
-        { paddingTop: top, backgroundColor: theme.surface },
+        {
+          paddingTop: top,
+          backgroundColor: theme.surface,
+          borderBottomColor: tokens.inkHairline,
+        },
       ]}
     >
       <View style={styles.appbar}>
         <IconButtonV2
+          accessibilityLabel={getString('common.close')}
           name="close"
           color={theme.onSurface}
           onPress={goBack}
@@ -60,6 +73,7 @@ const Appbar: React.FC<AppbarProps> = ({
         </View>
         <View style={styles.iconContainer}>
           <IconButtonV2
+            accessibilityLabel={getString('common.back')}
             name="arrow-left"
             color={theme.onSurface}
             disabled={!canGoBack}
@@ -68,6 +82,7 @@ const Appbar: React.FC<AppbarProps> = ({
             theme={theme}
           />
           <IconButtonV2
+            accessibilityLabel="Forward"
             name="arrow-right"
             color={theme.onSurface}
             disabled={!canGoForward}
@@ -76,6 +91,7 @@ const Appbar: React.FC<AppbarProps> = ({
             theme={theme}
           />
           <IconButtonV2
+            accessibilityLabel="Menu"
             name="dots-vertical"
             color={theme.onSurface}
             onPress={() => setMenuVisible(true)}
@@ -94,10 +110,11 @@ const styles = StyleSheet.create({
   appbar: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: 64,
+    minHeight: 60,
     paddingHorizontal: 4,
   },
   container: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
     width: '100%',
   },
   iconContainer: {
@@ -106,8 +123,10 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   title: {
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 16.5,
+    fontWeight: '600',
+    letterSpacing: -0.2,
+    lineHeight: 22,
   },
   titleContainer: {
     flex: 1,

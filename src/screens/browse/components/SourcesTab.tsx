@@ -7,6 +7,7 @@ import {
 
 import { EmptyView, IconButtonV2 } from '@components';
 import {
+  useAppSettings,
   useBrowseSettings,
   useFilteredInstalledPlugins,
   useLastUsedPluginId,
@@ -16,6 +17,11 @@ import {
 import { BrowseScreenProps } from '@navigators/types';
 import { PluginItem } from '@plugins/types';
 import { getString } from '@i18n/translations';
+import {
+  FOLIO_RADII,
+  getFolioAccentPillColors,
+  getFolioTokens,
+} from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { getLocaleLanguageName } from '@utils/constants/languages';
 
@@ -30,6 +36,7 @@ interface SourcesTabProps {
 }
 
 interface SourceRowProps {
+  ePaper: boolean;
   isPinned: boolean;
   onLatestPress: (plugin: PluginItem) => void;
   onPinPress: (plugin: PluginItem) => void;
@@ -40,70 +47,98 @@ interface SourceRowProps {
 
 const SourceRow = memo(
   ({
+    ePaper,
     isPinned,
     onLatestPress,
     onPinPress,
     onPress,
     plugin,
     theme,
-  }: SourceRowProps) => (
-    <View style={styles.sourceRow}>
-      <Pressable
-        accessibilityLabel={`${getString('browse')} ${plugin.name}`}
-        accessibilityRole="button"
-        style={styles.sourceRowAction}
-        android_ripple={{ color: theme.rippleColor }}
-        onPress={() => onPress(plugin)}
-      />
-      <View pointerEvents="none" style={styles.sourceMainContent}>
-        <Image
-          source={{ uri: plugin.iconUrl }}
-          style={[
-            styles.icon,
-            { backgroundColor: theme.surfaceContainerHigh ?? theme.surface },
-          ]}
-        />
-        <View style={styles.details}>
-          <Text
-            numberOfLines={1}
-            style={[styles.name, { color: theme.onSurface }]}
-          >
-            {plugin.name}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={[styles.description, { color: theme.onSurfaceVariant }]}
-          >
-            {getLocaleLanguageName(plugin.lang)}
-          </Text>
-        </View>
-      </View>
-      <Pressable
-        accessibilityLabel={`${getString('browseScreen.latest')} ${
-          plugin.name
-        }`}
-        accessibilityRole="button"
-        style={styles.latestButton}
-        hitSlop={8}
-        onPress={() => onLatestPress(plugin)}
+  }: SourceRowProps) => {
+    const tokens = useMemo(
+      () => getFolioTokens(theme ?? {}, ePaper),
+      [theme, ePaper],
+    );
+    const pillColors = useMemo(
+      () => getFolioAccentPillColors(theme ?? {}, ePaper),
+      [theme, ePaper],
+    );
+
+    return (
+      <View
+        style={[styles.sourceRow, { borderBottomColor: tokens.inkHairline }]}
       >
-        <Text style={[styles.latestText, { color: theme.primary }]}>
-          {getString('browseScreen.latest')}
-        </Text>
-      </Pressable>
-      <IconButtonV2
-        accessibilityLabel={
-          isPinned
-            ? getString('browseScreen.unpinSource', { name: plugin.name })
-            : getString('browseScreen.pinSource', { name: plugin.name })
-        }
-        name={isPinned ? 'pin' : 'pin-outline'}
-        color={isPinned ? theme.primary : theme.onSurfaceVariant}
-        onPress={() => onPinPress(plugin)}
-        theme={theme}
-      />
-    </View>
-  ),
+        <Pressable
+          accessibilityLabel={`${getString('browse')} ${plugin.name}`}
+          accessibilityRole="button"
+          style={styles.sourceRowAction}
+          android_ripple={{ color: theme.rippleColor }}
+          onPress={() => onPress(plugin)}
+        />
+        <View pointerEvents="none" style={styles.sourceMainContent}>
+          <Image
+            source={{ uri: plugin.iconUrl }}
+            style={[
+              styles.icon,
+              {
+                backgroundColor: theme.surfaceContainerHigh ?? theme.surface,
+                borderColor: tokens.inkHairline,
+              },
+            ]}
+          />
+          <View style={styles.details}>
+            <Text
+              numberOfLines={1}
+              style={[styles.name, { color: theme.onSurface }]}
+            >
+              {plugin.name}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={[styles.description, { color: theme.onSurfaceVariant }]}
+            >
+              {getLocaleLanguageName(plugin.lang)}
+            </Text>
+          </View>
+        </View>
+        <Pressable
+          accessibilityLabel={`${getString('browseScreen.latest')} ${
+            plugin.name
+          }`}
+          accessibilityRole="button"
+          style={styles.latestButton}
+          hitSlop={4}
+          onPress={() => onLatestPress(plugin)}
+        >
+          <View
+            style={[
+              styles.latestPill,
+              {
+                backgroundColor: pillColors.backgroundColor,
+                borderColor: pillColors.borderColor,
+              },
+            ]}
+          >
+            <Text style={[styles.latestText, { color: pillColors.textColor }]}>
+              {getString('browseScreen.latest')}
+            </Text>
+          </View>
+        </Pressable>
+        <IconButtonV2
+          accessibilityLabel={
+            isPinned
+              ? getString('browseScreen.unpinSource', { name: plugin.name })
+              : getString('browseScreen.pinSource', { name: plugin.name })
+          }
+          name={isPinned ? 'pin' : 'pin-outline'}
+          color={isPinned ? theme.primary : theme.onSurfaceVariant}
+          padding={10}
+          onPress={() => onPinPress(plugin)}
+          theme={theme}
+        />
+      </View>
+    );
+  },
 );
 
 export const SourcesTab = memo(
@@ -113,6 +148,7 @@ export const SourcesTab = memo(
     const pinnedPlugins = usePinnedPlugins();
     const { setLastUsedPluginId, togglePinPlugin } = usePluginActions();
     const { showMyAnimeList, showAniList } = useBrowseSettings();
+    const { ePaperOptimizations = false } = useAppSettings();
 
     const navigateToSource = useCallback(
       (plugin: PluginItem, showLatestNovels?: boolean) => {
@@ -217,6 +253,7 @@ export const SourcesTab = memo(
 
         return (
           <SourceRow
+            ePaper={ePaperOptimizations}
             plugin={item.plugin}
             isPinned={item.isPinned}
             onPress={openSource}
@@ -226,7 +263,15 @@ export const SourcesTab = memo(
           />
         );
       },
-      [navigation, onOpenPlugins, openLatest, openSource, theme, togglePin],
+      [
+        ePaperOptimizations,
+        navigation,
+        onOpenPlugins,
+        openLatest,
+        openSource,
+        theme,
+        togglePin,
+      ],
     );
 
     return (
@@ -241,7 +286,10 @@ export const SourcesTab = memo(
             theme={theme}
           />
         }
-        contentContainerStyle={!entries.length ? styles.emptyList : undefined}
+        contentContainerStyle={[
+          styles.listContent,
+          !entries.length && styles.emptyList,
+        ]}
         recycleItems
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
@@ -259,53 +307,69 @@ const styles = StyleSheet.create({
     flex: 1,
     marginStart: 16,
   },
+  emptyList: {
+    flexGrow: 1,
+  },
   headerRow: {
     justifyContent: 'center',
     minHeight: 48,
     paddingHorizontal: 16,
   },
   icon: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
     height: 44,
     width: 44,
-  },
-  emptyList: {
-    flexGrow: 1,
   },
   inlineEmpty: {
     height: 240,
   },
   latestButton: {
-    borderRadius: 24,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 4,
+  },
+  latestPill: {
+    borderRadius: FOLIO_RADII.pill,
+    borderWidth: 1,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 5,
   },
   latestText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
   },
+  listContent: {
+    alignSelf: 'center',
+    maxWidth: 840,
+    paddingBottom: 16,
+    width: '100%',
+  },
   name: {
-    fontSize: 14,
+    fontSize: 14.5,
+    fontWeight: '600',
     lineHeight: 20,
   },
   sectionHeader: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 13.5,
+    fontWeight: '700',
+    letterSpacing: 0.2,
     paddingVertical: 10,
+  },
+  sourceMainContent: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
   },
   sourceRow: {
     alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     minHeight: 64,
     overflow: 'hidden',
     paddingHorizontal: 16,
     paddingVertical: 10,
     position: 'relative',
-  },
-  sourceMainContent: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
   },
   sourceRowAction: {
     bottom: 0,

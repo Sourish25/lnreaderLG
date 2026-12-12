@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native';
-import React, { useEffect } from 'react';
+import { StyleSheet, useWindowDimensions } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
 import { FAB } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import DraggableFlatList, {
@@ -11,8 +11,9 @@ import AddCategoryModal from './components/AddCategoryModal';
 
 import { updateCategoryOrderInDb } from '@database/queries/CategoryQueries';
 import { useBoolean } from '@hooks';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 import CategoryCard from './components/CategoryCard';
 import CategorySkeletonLoading from './components/CategorySkeletonLoading';
@@ -24,6 +25,12 @@ const CategoriesScreen = () => {
   const { categories, setCategories, refreshCategories, isLoading } =
     useLibraryContext();
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+  const { width } = useWindowDimensions();
   const { goBack } = useNavigation();
 
   const { bottom, right } = useSafeAreaInsets();
@@ -76,7 +83,11 @@ const CategoriesScreen = () => {
         theme={theme}
       />
       {isLoading ? (
-        <CategorySkeletonLoading width={360.7} height={89.5} theme={theme} />
+        <CategorySkeletonLoading
+          width={Math.max(200, Math.min(760, width) - 32)}
+          height={68}
+          theme={theme}
+        />
       ) : (
         <DraggableFlatList
           data={userCategories}
@@ -96,7 +107,16 @@ const CategoriesScreen = () => {
         />
       )}
       <FAB
-        style={[styles.fab, { backgroundColor: theme.primary, right, bottom }]}
+        style={[
+          styles.fab,
+          {
+            backgroundColor: theme.primary,
+            borderColor: tokens.activePillRim,
+            bottom,
+            right,
+            shadowColor: tokens.shadowColor,
+          },
+        ]}
         color={theme.onPrimary}
         label={getString('common.add')}
         uppercase={false}
@@ -117,12 +137,18 @@ export default CategoriesScreen;
 
 const styles = StyleSheet.create({
   contentCtn: {
+    alignSelf: 'center',
     flexGrow: 1,
+    maxWidth: 760,
     paddingBottom: 270,
     paddingVertical: 16,
+    width: '100%',
   },
   fab: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
     bottom: 16,
+    elevation: 6,
     margin: 16,
     position: 'absolute',
     right: 0,

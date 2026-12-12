@@ -7,15 +7,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Appbar, Dialog, List, SafeAreaView } from '@components';
 import ConfirmationDialog from '@components/ConfirmationDialog/ConfirmationDialog';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { useGenreTaxonomy } from '@hooks/persisted/useGenreTaxonomy';
 import { getNovelsWithGenresFromDb } from '@database/queries/StatsQueries';
 import { normalizeGenre } from '@screens/GenreStatsScreen/utils';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import type { GenreTaxonomyScreenProps } from '@navigators/types';
 
 const SettingsTaxonomyScreen = ({ navigation }: GenreTaxonomyScreenProps) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const { bottom, right } = useSafeAreaInsets();
   const { taxonomy, setTaxonomy } = useGenreTaxonomy();
 
@@ -25,7 +31,6 @@ const SettingsTaxonomyScreen = ({ navigation }: GenreTaxonomyScreenProps) => {
     | { type: 'none' }
   >({ type: 'none' });
 
-  // Form fields
   const [parentName, setParentName] = useState('');
   const [childName, setChildName] = useState('');
   const [libraryGenres, setLibraryGenres] = useState<string[]>([]);
@@ -67,7 +72,6 @@ const SettingsTaxonomyScreen = ({ navigation }: GenreTaxonomyScreenProps) => {
     return libraryGenres.filter(name => !grouped.has(normalizeGenre(name)));
   }, [libraryGenres, taxonomy]);
 
-  // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<{
     type: 'parent';
     name: string;
@@ -166,71 +170,82 @@ const SettingsTaxonomyScreen = ({ navigation }: GenreTaxonomyScreenProps) => {
         style={[{ backgroundColor: theme.background }, styles.flex]}
         contentContainerStyle={styles.scrollContent}
       >
-        <Text style={[styles.description, { color: theme.onSurfaceVariant }]}>
-          {getString('genreStats.taxonomyDescription')}
-        </Text>
-        <List.Section>
-          <List.SubHeader theme={theme}>
-            {getString('genreStats.genreGroups')}
-          </List.SubHeader>
-          {hasTaxonomy ? (
-            taxonomy.map(node => (
-              <Pressable
-                key={node.parent}
-                onPress={() =>
-                  openDialog({ type: 'editParent', parentName: node.parent })
-                }
-                android_ripple={{ color: theme.rippleColor }}
-              >
-                <View
-                  style={[
-                    styles.row,
-                    { borderBottomColor: theme.outlineVariant },
-                  ]}
+        <View style={styles.tabletColumn}>
+          <Text style={[styles.description, { color: theme.onSurfaceVariant }]}>
+            {getString('genreStats.taxonomyDescription')}
+          </Text>
+          <List.Section>
+            <List.SubHeader theme={theme}>
+              {getString('genreStats.genreGroups')}
+            </List.SubHeader>
+            {hasTaxonomy ? (
+              taxonomy.map(node => (
+                <Pressable
+                  key={node.parent}
+                  onPress={() =>
+                    openDialog({ type: 'editParent', parentName: node.parent })
+                  }
+                  android_ripple={{ color: theme.rippleColor }}
                 >
-                  <View style={styles.rowTextContainer}>
-                    <Text
-                      style={[styles.rowText, { color: theme.onSurface }]}
-                      numberOfLines={1}
-                    >
-                      {node.parent}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.rowSubText,
-                        { color: theme.onSurfaceVariant },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {node.children.length
-                        ? node.children.join(', ')
-                        : getString('genreStats.noGenresInGroup')}
-                    </Text>
+                  <View
+                    style={[
+                      styles.row,
+                      { borderBottomColor: tokens.inkHairline },
+                    ]}
+                  >
+                    <View style={styles.rowTextContainer}>
+                      <Text
+                        style={[styles.rowText, { color: theme.onSurface }]}
+                        numberOfLines={1}
+                      >
+                        {node.parent}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.rowSubText,
+                          { color: theme.onSurfaceVariant },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {node.children.length
+                          ? node.children.join(', ')
+                          : getString('genreStats.noGenresInGroup')}
+                      </Text>
+                    </View>
+                    {node.children.length > 0 && (
+                      <Text style={{ color: theme.onSurfaceVariant }}>
+                        {node.children.length}
+                      </Text>
+                    )}
+                    <MaterialCommunityIcons
+                      name="chevron-right"
+                      color={theme.onSurfaceVariant}
+                      size={24}
+                    />
                   </View>
-                  {node.children.length > 0 && (
-                    <Text style={{ color: theme.onSurfaceVariant }}>
-                      {node.children.length}
-                    </Text>
-                  )}
-                  <MaterialCommunityIcons
-                    name="chevron-right"
-                    color={theme.onSurfaceVariant}
-                    size={24}
-                  />
-                </View>
-              </Pressable>
-            ))
-          ) : (
-            <List.Item
-              title={getString('genreStats.noCategories')}
-              theme={theme}
-            />
-          )}
-        </List.Section>
+                </Pressable>
+              ))
+            ) : (
+              <List.Item
+                title={getString('genreStats.noCategories')}
+                theme={theme}
+              />
+            )}
+          </List.Section>
+        </View>
       </ScrollView>
 
       <FAB
-        style={[styles.fab, { backgroundColor: theme.primary, right, bottom }]}
+        style={[
+          styles.fab,
+          {
+            backgroundColor: theme.primary,
+            borderColor: tokens.activePillRim,
+            shadowColor: tokens.shadowColor,
+            right,
+            bottom,
+          },
+        ]}
         color={theme.onPrimary}
         icon="plus"
         label={getString('genreStats.newGroup')}
@@ -238,7 +253,6 @@ const SettingsTaxonomyScreen = ({ navigation }: GenreTaxonomyScreenProps) => {
         onPress={() => openDialog({ type: 'addParent' })}
       />
 
-      {/* Add / Edit Parent Dialog */}
       {(dialog.type === 'addParent' || dialog.type === 'editParent') && (
         <Dialog.Root visible onDismiss={() => setDialog({ type: 'none' })}>
           <Dialog.Header>
@@ -345,7 +359,7 @@ const SettingsTaxonomyScreen = ({ navigation }: GenreTaxonomyScreenProps) => {
                                 onPress={() => handleAddChild(name)}
                                 style={[
                                   styles.suggestionChip,
-                                  { borderColor: theme.outlineVariant },
+                                  { borderColor: tokens.inkHairline },
                                 ]}
                               >
                                 <MaterialCommunityIcons
@@ -416,6 +430,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 104,
   },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
+  },
   description: {
     fontSize: 14,
     lineHeight: 20,
@@ -423,7 +442,14 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginBottom: 16,
   },
-  fab: { position: 'absolute', margin: 16, right: 0 },
+  fab: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
+    elevation: 6,
+    margin: 16,
+    position: 'absolute',
+    right: 0,
+  },
   row: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
@@ -447,20 +473,22 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     flexDirection: 'row',
     gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   suggestions: { gap: 8, marginTop: 8 },
   suggestionChip: {
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
 });

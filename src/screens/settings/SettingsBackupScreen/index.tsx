@@ -11,7 +11,7 @@ import {
 } from '@services/backgroundTasks';
 import { ScrollView } from 'react-native-gesture-handler';
 import { getString } from '@i18n/translations';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import NativeFile from '@modules/native-file';
 import { useState } from 'react';
@@ -155,70 +155,72 @@ const BackupSettings = ({ navigation }: BackupSettingsScreenProps) => {
         handleGoBack={() => navigation.goBack()}
         theme={theme}
       />
-      <ScrollView style={styles.paddingBottom}>
-        <List.Section>
-          <List.SubHeader theme={theme}>
-            {getString('backupScreen.remoteBackup')}
-          </List.SubHeader>
-          <List.Item
-            title={getString('backupScreen.selfHost')}
-            description={getString('backupScreen.selfHostDesc')}
-            theme={theme}
-            onPress={openSelfHostModal}
-          />
+      <ScrollView contentContainerStyle={styles.paddingBottom}>
+        <View style={styles.tabletColumn}>
+          <List.Section>
+            <List.SubHeader theme={theme}>
+              {getString('backupScreen.remoteBackup')}
+            </List.SubHeader>
+            <List.Item
+              title={getString('backupScreen.selfHost')}
+              description={getString('backupScreen.selfHostDesc')}
+              theme={theme}
+              onPress={openSelfHostModal}
+            />
 
-          <List.Item
-            title={getString('backupScreen.googeDrive')}
-            description={getString('backupScreen.googeDriveDesc')}
-            theme={theme}
-            onPress={openGoogleDriveModal}
-          />
-          <List.SubHeader theme={theme}>
-            {getString('backupScreen.localBackup')}
-          </List.SubHeader>
-          <List.Item
-            title={getString('backupScreen.createBackup')}
-            description={getString('backupScreen.createBackupDesc')}
-            onPress={createLocalBackup}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('backupScreen.restoreBackup')}
-            description={getString('backupScreen.restoreBackupDesc')}
-            onPress={restoreLocalBackup}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('backupScreen.automaticBackupFrequency')}
-            description={getString(
-              AUTOMATIC_BACKUP_LABELS[automaticBackupIntervalHours],
-            )}
-            onPress={automaticBackupDialog.setTrue}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('backupScreen.automaticBackupLocation')}
-            description={
-              automaticBackupDirectoryName ??
-              `${NativeFile.ExternalDirectoryPath}/Backups`
-            }
-            onPress={selectAutomaticBackupDirectory}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('backupScreen.automaticBackupContents')}
-            onPress={editAutomaticBackupOptions}
-            theme={theme}
-          />
-          {lastAutomaticBackupAt ? (
-            <List.InfoItem
-              title={getString('backupScreen.lastAutomaticBackup', {
-                time: dayjs(lastAutomaticBackupAt).fromNow(),
-              })}
+            <List.Item
+              title={getString('backupScreen.googeDrive')}
+              description={getString('backupScreen.googeDriveDesc')}
+              theme={theme}
+              onPress={openGoogleDriveModal}
+            />
+            <List.SubHeader theme={theme}>
+              {getString('backupScreen.localBackup')}
+            </List.SubHeader>
+            <List.Item
+              title={getString('backupScreen.createBackup')}
+              description={getString('backupScreen.createBackupDesc')}
+              onPress={createLocalBackup}
               theme={theme}
             />
-          ) : null}
-        </List.Section>
+            <List.Item
+              title={getString('backupScreen.restoreBackup')}
+              description={getString('backupScreen.restoreBackupDesc')}
+              onPress={restoreLocalBackup}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('backupScreen.automaticBackupFrequency')}
+              description={getString(
+                AUTOMATIC_BACKUP_LABELS[automaticBackupIntervalHours],
+              )}
+              onPress={automaticBackupDialog.setTrue}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('backupScreen.automaticBackupLocation')}
+              description={
+                automaticBackupDirectoryName ??
+                `${NativeFile.ExternalDirectoryPath}/Backups`
+              }
+              onPress={selectAutomaticBackupDirectory}
+              theme={theme}
+            />
+            <List.Item
+              title={getString('backupScreen.automaticBackupContents')}
+              onPress={editAutomaticBackupOptions}
+              theme={theme}
+            />
+            {lastAutomaticBackupAt ? (
+              <List.InfoItem
+                title={getString('backupScreen.lastAutomaticBackup', {
+                  time: dayjs(lastAutomaticBackupAt).fromNow(),
+                })}
+                theme={theme}
+              />
+            ) : null}
+          </List.Section>
+        </View>
       </ScrollView>
       <GoogleDriveModal
         visible={googleDriveModalVisible}
@@ -259,4 +261,9 @@ export default BackupSettings;
 
 const styles = StyleSheet.create({
   paddingBottom: { paddingBottom: 40 },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
+  },
 });

@@ -1,10 +1,11 @@
 import { IconButtonV2 } from '@components';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 import Icon from '@react-native-vector-icons/material-design-icons';
 import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 type RuleCardProps = {
   label: string;
@@ -18,12 +19,23 @@ type RuleCardProps = {
 const RuleCard = memo(
   ({ label, match, replacement, onDelete, onEdit, tone }: RuleCardProps) => {
     const theme = useTheme();
+    const { ePaperOptimizations = false } = useAppSettings();
+    const tokens = useMemo(
+      () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+      [theme, ePaperOptimizations],
+    );
     const colorTheme = useMemo(() => ({ colors: theme }), [theme]);
     const isReplace = tone === 'replace';
 
     return (
       <View
-        style={[styles.card, { backgroundColor: theme.secondaryContainer }]}
+        style={[
+          styles.card,
+          {
+            backgroundColor: tokens.chromeSurface,
+            borderColor: tokens.inkHairline,
+          },
+        ]}
       >
         <View style={styles.cardContent}>
           <View
@@ -162,7 +174,7 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: 'flex-start',
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
@@ -173,11 +185,11 @@ const styles = StyleSheet.create({
   },
   card: {
     borderCurve: 'continuous',
-    borderRadius: 12,
-    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: 1,
     marginBottom: 8,
     marginHorizontal: 16,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   cardContent: {

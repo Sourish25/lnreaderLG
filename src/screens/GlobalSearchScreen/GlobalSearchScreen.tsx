@@ -25,6 +25,7 @@ import { useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 import { navigationRef } from '@navigators/ShareIntentHandler';
 import { resolveSharedUrl } from '@services/share/resolveSharedUrl';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { showToast } from '@utils/showToast';
 import { useGlobalSearch } from './hooks/useGlobalSearch';
 
@@ -75,7 +76,7 @@ const GlobalSearchScreen = (props: Props) => {
           }
         })
         .catch(() => {
-          // Clipboard unreadable — nothing to offer.
+          // Clipboard unreadable; nothing to offer.
         });
       return () => {
         active = false;
@@ -196,15 +197,19 @@ const GlobalSearchScreen = (props: Props) => {
 export default GlobalSearchScreen;
 
 const styles = StyleSheet.create({
+  filterContainer: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    maxWidth: 960,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    width: '100%',
+  },
   openNovelFabContainer: {
-    position: 'absolute',
-    right: 0,
+    borderRadius: FOLIO_RADII.card,
     bottom: 16,
     margin: 16,
-  },
-  filterContainer: {
-    paddingHorizontal: 8,
-    paddingTop: 16,
-    flexDirection: 'row',
+    position: 'absolute',
+    right: 0,
   },
 });

@@ -22,7 +22,13 @@ import {
 import { BottomSheetRef } from '@components/BottomSheet/BottomSheet';
 import { useBackHandler } from '@hooks/index';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Keyboard, Share, StyleSheet, View } from 'react-native';
+import {
+  Keyboard,
+  Share,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { Drawer } from 'react-native-drawer-layout';
 import { EMPTY_READER_SEARCH_RESULT, ReaderSearchResult } from './types';
 import * as Linking from 'expo-linking';
@@ -39,6 +45,7 @@ const Chapter = ({ route, navigation }: ChapterScreenProps) => (
 
 const ReaderDrawerLayout = ({ route, navigation }: ChapterScreenProps) => {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
   const { loading } = useChapterContext();
   const [open, setOpen] = useState(false);
   /**
@@ -86,8 +93,11 @@ const ReaderDrawerLayout = ({ route, navigation }: ChapterScreenProps) => {
    * frame before the content painted.
    */
   const drawerStyle = useMemo(
-    () => ({ backgroundColor: theme.surface }),
-    [theme.surface],
+    () => ({
+      backgroundColor: theme.surface,
+      width: Math.min(360, width * 0.8),
+    }),
+    [theme.surface, width],
   );
 
   return (

@@ -149,10 +149,13 @@ export const ButtonGroupSkeleton = ({ theme }: { theme: ThemeColors }) => {
 
 const styles = StyleSheet.create({
   buttonGroupSkeletonContainer: {
+    alignSelf: 'center',
     flexDirection: 'row',
     gap: 8,
-    marginHorizontal: 16,
+    maxWidth: 840,
+    paddingHorizontal: 16,
     paddingTop: 8,
+    width: '100%',
   },
   buttonSkeleton: {
     borderRadius: 16,

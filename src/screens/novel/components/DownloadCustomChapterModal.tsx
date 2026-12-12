@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View, TextInput } from 'react-native';
 
 import { IconButton } from 'react-native-paper';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { getString } from '@i18n/translations';
 import { Dialog } from '@components';
@@ -21,6 +22,7 @@ const DownloadCustomChapterModal = ({
   downloadChapters,
 }: DownloadCustomChapterModalProps) => {
   const [text, setText] = useState(0);
+  const tokens = getFolioTokens(theme);
 
   const onDismiss = () => {
     hideModal();
@@ -50,6 +52,7 @@ const DownloadCustomChapterModal = ({
             animated
             size={24}
             iconColor={theme.primary}
+            style={styles.stepButton}
             onPress={() => {
               if (text > 9) {
                 setText(prevState => prevState - 10);
@@ -61,6 +64,7 @@ const DownloadCustomChapterModal = ({
             animated
             size={24}
             iconColor={theme.primary}
+            style={styles.stepButton}
             onPress={() => {
               if (text > 0) {
                 setText(prevState => prevState - 1);
@@ -69,7 +73,14 @@ const DownloadCustomChapterModal = ({
           />
           <TextInput
             value={text.toString()}
-            style={[{ color: theme.onSurface }, styles.marginHorizontal]}
+            style={[
+              {
+                color: theme.onSurface,
+                borderColor: tokens.inkHairline,
+                backgroundColor: tokens.chromeSurface,
+              },
+              styles.input,
+            ]}
             keyboardType="numeric"
             onChangeText={onChangeText}
             onSubmitEditing={onSubmit}
@@ -79,6 +90,7 @@ const DownloadCustomChapterModal = ({
             animated
             size={24}
             iconColor={theme.primary}
+            style={styles.stepButton}
             onPress={() => setText(prevState => prevState + 1)}
           />
           <IconButton
@@ -86,6 +98,7 @@ const DownloadCustomChapterModal = ({
             animated
             size={24}
             iconColor={theme.primary}
+            style={styles.stepButton}
             onPress={() => setText(prevState => prevState + 10)}
           />
         </View>
@@ -104,6 +117,20 @@ const DownloadCustomChapterModal = ({
 export default DownloadCustomChapterModal;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'center' },
-  marginHorizontal: { marginHorizontal: 4 },
+  input: {
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
+    marginHorizontal: 4,
+    minHeight: 44,
+    minWidth: 56,
+    paddingHorizontal: 12,
+    textAlign: 'center',
+  },
+  row: { alignItems: 'center', flexDirection: 'row', justifyContent: 'center' },
+  stepButton: {
+    borderRadius: 22,
+    height: 44,
+    margin: 2,
+    width: 44,
+  },
 });

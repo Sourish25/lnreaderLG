@@ -269,82 +269,17 @@ const HighlightedLine = memo(
 );
 
 export function useStableLineModels(value: string): LineModel[] {
-  const previousRef = useRef<{
-    lines: string[];
-    models: LineModel[];
-  } | null>(null);
-
-  const nextIdRef = useRef(0);
-
   return useMemo(() => {
     const newLines = value.replace(/\r\n?/g, '\n').split('\n');
-    const previous = previousRef.current;
-
-    if (!previous) {
-      const models = newLines.map(line => ({
-        id: `line_${nextIdRef.current++}`,
-        code: line,
-      }));
-
-      previousRef.current = {
-        lines: newLines,
-        models,
+    const seen = new Map<string, number>();
+    return newLines.map(code => {
+      const occurrence = seen.get(code) ?? 0;
+      seen.set(code, occurrence + 1);
+      return {
+        id: `${occurrence}:${code}`,
+        code,
       };
-
-      return models;
-    }
-
-    const oldLines = previous.lines;
-    const oldModels = previous.models;
-
-    let prefix = 0;
-
-    while (
-      prefix < oldLines.length &&
-      prefix < newLines.length &&
-      oldLines[prefix] === newLines[prefix]
-    ) {
-      prefix += 1;
-    }
-
-    let oldSuffix = oldLines.length - 1;
-    let newSuffix = newLines.length - 1;
-
-    while (
-      oldSuffix >= prefix &&
-      newSuffix >= prefix &&
-      oldLines[oldSuffix] === newLines[newSuffix]
-    ) {
-      oldSuffix -= 1;
-      newSuffix -= 1;
-    }
-
-    const models: LineModel[] = [];
-
-    for (let i = 0; i < prefix; i += 1) {
-      models.push(oldModels[i]);
-    }
-
-    for (let i = prefix; i <= newSuffix; i += 1) {
-      models.push({
-        id: `line_${nextIdRef.current++}`,
-        code: newLines[i],
-      });
-    }
-
-    const suffixCount = oldLines.length - 1 - oldSuffix;
-
-    for (let i = suffixCount; i > 0; i -= 1) {
-      const oldIndex = oldLines.length - i;
-      models.push(oldModels[oldIndex]);
-    }
-
-    previousRef.current = {
-      lines: newLines,
-      models,
-    };
-
-    return models;
+    });
   }, [value]);
 }
 
@@ -397,7 +332,7 @@ function HighlightedCode({
   setLines,
   isDark = false,
   startLine = 0,
-  scrollSink,
+  scrollSink: scrollSinkRef,
 }: MemoizedHighlightedCodeProps) {
   // Never call a hook conditionally; with externally supplied lines, feed it an
   // empty string so the text isn't split a second time on every keystroke.
@@ -419,22 +354,29 @@ function HighlightedCode({
   const heightsRef = useRef<Map<string, number>>(new Map());
   const linesRef = useRef(resolvedLines);
 
-  linesRef.current = resolvedLines;
-  viewportHRef.current = viewportHeight;
+  useEffect(() => {
+    linesRef.current = resolvedLines;
+    viewportHRef.current = viewportHeight;
+  }, [resolvedLines, viewportHeight]);
 
   // Without a sink (static previews) the whole list renders, so the window
   // state is inert. With a sink, seed a conservative superset window until
   // the layer position is measured and the exact window is computed.
-  const [window, setWindow] = useState<{ start: number; end: number }>(() =>
-    scrollSink
+  const [window, setWindow] = useState<{
+    start: number;
+    end: number;
+    paddingTop: number;
+  }>(() =>
+    scrollSinkRef
       ? {
           start: 0,
           end: Math.min(
             resolvedLines.length,
             Math.ceil(viewportHeight / LINE_HEIGHT) + BOTTOM_OVERS,
           ),
+          paddingTop: 0,
         }
-      : { start: 0, end: 0 },
+      : { start: 0, end: 0, paddingTop: 0 },
   );
   const [corr, setCorr] = useState(0);
 
@@ -497,22 +439,27 @@ function HighlightedCode({
       if (E < 0) E = count;
       const start = Math.max(0, W - TOP_OVERS);
       const end = Math.min(count, E + BOTTOM_OVERS);
+      const paddingTop = cumSum(start);
       setWindow(prev =>
-        prev.start === start && prev.end === end ? prev : { start, end },
+        prev.start === start &&
+        prev.end === end &&
+        prev.paddingTop === paddingTop
+          ? prev
+          : { start, end, paddingTop },
       );
     },
-    [estimateHeight],
+    [cumSum, estimateHeight],
   );
 
   useEffect(() => {
-    if (!scrollSink) return;
-    scrollSink.current = handleScroll;
+    if (!scrollSinkRef) return;
+    scrollSinkRef.current = handleScroll;
     return () => {
-      if (scrollSink.current === handleScroll) {
-        scrollSink.current = null;
+      if (scrollSinkRef.current === handleScroll) {
+        scrollSinkRef.current = null;
       }
     };
-  }, [scrollSink, handleScroll]);
+  }, [scrollSinkRef, handleScroll]);
 
   const measureLayerY = useCallback(() => {
     const layer = layerRef.current;
@@ -527,17 +474,17 @@ function HighlightedCode({
   // cumulative text height; estimates + native insets leave a residual that
   // this measures directly off the first rendered row and folds into corr.
   useEffect(() => {
-    if (!scrollSink) return;
+    if (!scrollSinkRef) return;
     const first = firstRowRef.current;
     const layer = layerRef.current;
     if (!first || !layer) return;
-    layer.measureInWindow((_, ly) => {
-      first.measureInWindow((_, fy) => {
+    layer.measureInWindow((_lx, ly) => {
+      first.measureInWindow((_fx, fy) => {
         const residual = fy - ly - cumSum(window.start);
         setCorr(prev => (Math.abs(prev - residual) < 0.5 ? prev : residual));
       });
     });
-  }, [scrollSink, window.start, resolvedLines.length, cumSum]);
+  }, [scrollSinkRef, window.start, resolvedLines.length, cumSum]);
 
   useEffect(() => {
     setLines?.(resolvedLines.length);
@@ -545,8 +492,8 @@ function HighlightedCode({
 
   // Without a sink the whole list renders (static previews): the window is
   // {0, 0}, so start/end expand to the full list and the row extras are off.
-  const start = scrollSink ? window.start : 0;
-  const end = scrollSink ? window.end : resolvedLines.length;
+  const start = scrollSinkRef ? window.start : 0;
+  const end = scrollSinkRef ? window.end : resolvedLines.length;
 
   return (
     <View
@@ -572,15 +519,17 @@ function HighlightedCode({
         {CHAR_MEASURE_STENCIL}
       </Text>
       <View
-        style={scrollSink ? { paddingTop: cumSum(start) + corr } : undefined}
+        style={
+          scrollSinkRef ? { paddingTop: window.paddingTop + corr } : undefined
+        }
       >
         {resolvedLines.slice(start, end).map((line, i) => (
           <View
             key={line.id}
             style={styles.row}
-            ref={scrollSink && i === 0 ? firstRowRef : undefined}
+            ref={scrollSinkRef && i === 0 ? firstRowRef : undefined}
             onLayout={
-              scrollSink
+              scrollSinkRef
                 ? e => {
                     const h = e.nativeEvent.layout.height;
                     if (heightsRef.current.get(line.id) !== h) {

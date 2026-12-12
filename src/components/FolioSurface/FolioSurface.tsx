@@ -28,6 +28,7 @@ import {
   colorToRgbaTuple,
   getFolioTokens,
 } from '@theme/folioDesignSystem';
+import { useAppSettings } from '@hooks/persisted/useSettings';
 import { ThemeColors } from '@theme/types';
 import { getFolioSurfaceEffect } from './folioShaders';
 
@@ -65,7 +66,7 @@ const FolioSurface: React.FC<FolioSurfaceProps> = ({
   theme,
   variant = 'card',
   borderRadius,
-  ePaper = false,
+  ePaper,
   focusProgress,
   elevation,
   style,
@@ -76,6 +77,9 @@ const FolioSurface: React.FC<FolioSurfaceProps> = ({
   renderSkiaOverlay,
   onDimensionsChange,
 }) => {
+  const { ePaperOptimizations = false } = useAppSettings();
+  const resolvedEPaper = ePaper ?? ePaperOptimizations;
+
   const [size, setSize] = useState<FolioSurfaceDimensions>({
     width: 0,
     height: 0,
@@ -83,11 +87,14 @@ const FolioSurface: React.FC<FolioSurfaceProps> = ({
 
   const radius = borderRadius ?? DEFAULT_RADIUS_BY_VARIANT[variant];
   const resolvedElevation =
-    elevation ?? (ePaper ? 0 : variant === 'dock' ? 6 : 2);
-  const tokens = useMemo(() => getFolioTokens(theme, ePaper), [theme, ePaper]);
+    elevation ?? (resolvedEPaper ? 0 : variant === 'dock' ? 6 : 2);
+  const tokens = useMemo(
+    () => getFolioTokens(theme, resolvedEPaper),
+    [theme, resolvedEPaper],
+  );
   const surfaceEffect = useMemo(
-    () => (ePaper ? null : getFolioSurfaceEffect()),
-    [ePaper],
+    () => (resolvedEPaper ? null : getFolioSurfaceEffect()),
+    [resolvedEPaper],
   );
 
   const handleLayout = useCallback(
@@ -167,7 +174,7 @@ const FolioSurface: React.FC<FolioSurfaceProps> = ({
     [size.width, size.height, radius],
   );
 
-  const canRenderCanvas = !ePaper && size.width > 0 && size.height > 0;
+  const canRenderCanvas = !resolvedEPaper && size.width > 0 && size.height > 0;
 
   return (
     <Animated.View
@@ -182,8 +189,8 @@ const FolioSurface: React.FC<FolioSurfaceProps> = ({
             variant === 'capsule' || variant === 'dock'
               ? tokens.chromeElevated
               : tokens.chromeSurface,
-          borderColor: ePaper ? tokens.inkHairline : 'transparent',
-          borderWidth: ePaper ? StyleSheet.hairlineWidth : 0,
+          borderColor: resolvedEPaper ? tokens.inkHairline : 'transparent',
+          borderWidth: resolvedEPaper ? StyleSheet.hairlineWidth : 0,
           elevation: resolvedElevation,
           shadowColor: tokens.shadowColor,
         },

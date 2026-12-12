@@ -726,7 +726,7 @@
       "navigation": "Navigation",
       "padding": "Padding",
       "pageReader": "Paged reading (Experimental)",
-      "pageReaderDescription": "Split the chapter into pages instead of scrolling. Experimental — may break formatting in some novels",
+      "pageReaderDescription": "Split the chapter into pages instead of scrolling. Experimental: may break formatting in some novels",
       "infiniteScroll": "Infinite scrolling",
       "infiniteScrollDescription": "Load the next chapter automatically at the end of a chapter and keep scrolling into it",
       "invertVolumeButtons": "Invert volume buttons",

@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   FlatList,
   ListRenderItem,
+  useWindowDimensions,
 } from 'react-native';
 
 import * as WebBrowser from 'expo-web-browser';
@@ -51,6 +52,8 @@ function datesEqual(date1: ALDate, date2: ALDate) {
 const BrowseALScreen = ({ navigation }: BrowseALScreenProps) => {
   const theme = useTheme();
   const { tracker } = useTracker();
+  const { width } = useWindowDimensions();
+  const numColumns = width >= 720 ? 2 : 1;
 
   const [loading, setLoading] = useState(true);
   const [hasNextPage, setHasNextPage] = useState(true);
@@ -206,6 +209,8 @@ const BrowseALScreen = ({ navigation }: BrowseALScreenProps) => {
         <TrackerLoading theme={theme} />
       ) : (
         <FlatList
+          key={`anilist-grid-${numColumns}`}
+          numColumns={numColumns}
           contentContainerStyle={styles.novelsContainer}
           data={novels}
           keyExtractor={item => item.id + '_' + item.novelName}
@@ -234,13 +239,13 @@ const BrowseALScreen = ({ navigation }: BrowseALScreenProps) => {
 export default BrowseALScreen;
 
 const styles = StyleSheet.create({
-  contentContainer: {
-    flex: 1,
-  },
   novelsContainer: {
+    alignSelf: 'center',
     flexGrow: 1,
-    paddingBottom: 8,
-    paddingHorizontal: 4,
+    maxWidth: 960,
+    paddingBottom: 16,
+    paddingHorizontal: 8,
+    width: '100%',
   },
   paddingVertical: { paddingVertical: 16 },
 });

@@ -16,6 +16,7 @@ import {
   useChapterReaderSettings,
 } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { Chip } from 'react-native-paper';
 
 interface VoicePickerModalProps {
@@ -35,10 +36,8 @@ const VoicePickerModal: React.FC<VoicePickerModalProps> = ({
 }) => {
   const theme = useTheme();
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
-  // Get system language safely using getLocales()
   const systemLocale = getLocales()[0]?.languageCode || 'en';
 
-  // Get unique languages from voices
   const availableLanguages = useMemo(() => {
     const languages = new Set<string>();
     voices.forEach(voice => {
@@ -48,17 +47,14 @@ const VoicePickerModal: React.FC<VoicePickerModalProps> = ({
       }
     });
     return Array.from(languages).sort((a, b) => {
-      // System language first
       if (a === systemLocale) return -1;
       if (b === systemLocale) return 1;
       return a.localeCompare(b);
     });
   }, [voices, systemLocale]);
 
-  // Filter voices by selected languages
   const filteredVoices = useMemo(() => {
     if (selectedLanguages.length === 0) {
-      // Show system language voices by default
       return voices.filter(voice => {
         const lang = voice.language?.split('-')[0];
         return lang === systemLocale;
@@ -480,7 +476,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
+    alignSelf: 'center',
+    maxWidth: 640,
     paddingBottom: 24,
+    width: '100%',
   },
   section: {
     marginVertical: 8,
@@ -519,10 +518,11 @@ const styles = StyleSheet.create({
   },
   voiceItem: {
     borderCurve: 'continuous',
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    minHeight: 44,
     padding: 12,
     marginBottom: 4,
   },

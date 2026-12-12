@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import useLoadingColors from '@utils/useLoadingColors';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   picture: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     height: 42,
     marginHorizontal: 16,
     width: 42,

@@ -255,7 +255,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
+    alignSelf: 'center',
+    maxWidth: 640,
     paddingBottom: 24,
+    width: '100%',
   },
   section: {
     marginVertical: 8,

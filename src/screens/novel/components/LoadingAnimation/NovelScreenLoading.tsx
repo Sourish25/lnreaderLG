@@ -7,6 +7,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { ThemeColors } from '@theme/types';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import useLoadingColors from '@utils/useLoadingColors';
 import ShimmerPlaceholder from '@components/Skeleton/ShimmerPlaceholder';
 
@@ -169,7 +170,7 @@ const NovelScreenLoading: React.FC<Props> = ({ theme }) => {
     () => ({
       backgroundColor,
       disableLoadingAnimations,
-      fullWidth: Math.max(160, width - 32),
+      fullWidth: Math.max(160, Math.min(width, 840) - 32),
       highlightColor,
     }),
     [backgroundColor, disableLoadingAnimations, highlightColor, width],
@@ -194,17 +195,17 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     paddingVertical: 8,
   },
-  chapterContainer: {
-    marginHorizontal: 16,
-  },
   chip: {
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     marginLeft: 8,
   },
   container: {
+    alignSelf: 'center',
     flexGrow: 1,
     marginBottom: 8,
+    maxWidth: 840,
     overflow: 'hidden',
+    width: '100%',
   },
   headerContainer: {
     flexDirection: 'row',

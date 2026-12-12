@@ -5,6 +5,7 @@ import { TabView } from 'react-native-tab-view';
 
 import { useAppSettings, useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 
 import {
   Appbar,
@@ -34,7 +35,12 @@ type StatsRoute = {
 
 const StatsScreen = () => {
   const theme = useTheme();
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const navigation = useNavigation<any>();
 
   const [isLoading, setIsLoading] = useState(true);
@@ -146,6 +152,7 @@ const StatsScreen = () => {
           styles.tabBar,
           {
             backgroundColor: theme.background,
+            borderBottomColor: tokens.inkHairline,
           },
         ]}
         tabStyle={styles.tabStyle}
@@ -160,6 +167,7 @@ const StatsScreen = () => {
       theme.onSurfaceVariant,
       theme.primary,
       theme.rippleColor,
+      tokens.inkHairline,
     ],
   );
 
@@ -201,18 +209,18 @@ const StatsScreen = () => {
 
   if (error) {
     return (
-      <>
+      <SafeAreaView excludeTop>
         {Header}
         <ErrorScreenV2 error={error} />
-      </>
+      </SafeAreaView>
     );
   }
   if (isLoading) {
     return (
-      <>
+      <SafeAreaView excludeTop>
         {Header}
         <LoadingScreenV2 theme={theme} />
-      </>
+      </SafeAreaView>
     );
   }
 
@@ -236,6 +244,7 @@ export default StatsScreen;
 
 const styles = StyleSheet.create({
   tabBar: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
     elevation: 0,
   },
   tabBarIndicator: {

@@ -32,29 +32,22 @@ const PagePaginationControl: React.FC<PagePaginationControlProps> = ({
         indices.push(i);
       }
     } else {
-      // Always show first page if not current
       if (currentPageIndex !== 0) {
         indices.push(0);
       }
 
-      // Show page before current (with ellipsis if there's a gap)
       const leftPageIndex = currentPageIndex - 1;
-      if (leftPageIndex > 0) {
-        if (leftPageIndex > 1) {
-          indices.push('ellipsis');
-        }
+      if (leftPageIndex > 1) {
+        indices.push('ellipsis');
       }
 
-      // Always show current page
       indices.push(currentPageIndex);
 
-      // Show ellipsis after current only if there's a gap to last page
       const rightPageIndex = currentPageIndex + 1;
       if (rightPageIndex < totalPages - 1) {
         indices.push('ellipsis');
       }
 
-      // Always show last page if not current
       if (currentPageIndex !== totalPages - 1) {
         indices.push(totalPages - 1);
       }
@@ -203,18 +196,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: FOLIO_RADII.chip,
     borderWidth: 1,
-    height: 40,
+    minHeight: 44,
     justifyContent: 'center',
-    minWidth: 40,
+    minWidth: 44,
     paddingHorizontal: 12,
   },
   container: {
     alignItems: 'center',
+    alignSelf: 'center',
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
     marginBottom: 16,
+    maxWidth: 840,
+    paddingHorizontal: 16,
+    width: '100%',
   },
   disabledButton: {
     opacity: 0.45,

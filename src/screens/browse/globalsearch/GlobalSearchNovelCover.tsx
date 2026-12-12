@@ -1,4 +1,7 @@
+import { useMemo } from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
+import { useAppSettings } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { NovelItem } from '@plugins/types';
 import { NovelCoverImage } from '@components';
@@ -19,6 +22,11 @@ const GlobalSearchNovelCover = ({
   onLongPress,
 }: GlobalSearchNovelCoverProps) => {
   const { name, cover } = novel;
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   const uri = cover;
 
@@ -36,7 +44,10 @@ const GlobalSearchNovelCover = ({
           uri={uri}
           theme={theme}
           iconSize={34}
-          style={[styles.novelCover, { opacity }]}
+          style={[
+            styles.novelCover,
+            { borderColor: tokens.inkHairline, opacity },
+          ]}
         />
         <Text
           numberOfLines={2}
@@ -53,17 +64,18 @@ export default GlobalSearchNovelCover;
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 6,
+    borderRadius: FOLIO_RADII.chip,
     flex: 1,
     overflow: 'hidden',
   },
   novelCover: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
     height: 150,
     width: 115,
   },
   pressable: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     flex: 1,
     paddingHorizontal: 5,
     paddingVertical: 4,

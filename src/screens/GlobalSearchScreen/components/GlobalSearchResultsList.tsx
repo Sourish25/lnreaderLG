@@ -8,11 +8,10 @@ import MaterialCommunityIcons from '@react-native-vector-icons/material-design-i
 
 import { getPlugin } from '@plugins/pluginManager';
 import { getString } from '@i18n/translations';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 
 import { GlobalSearchResult } from '../hooks/useGlobalSearch';
 import GlobalSearchSkeletonLoading from '@screens/browse/loadingAnimation/GlobalSearchSkeletonLoading';
-import { interpolateColor } from 'react-native-reanimated';
 import { useLibraryContext } from '@components/Context/LibraryContext';
 import NovelCover from '@components/NovelCover';
 import { RootStackParamList } from '@navigators/types';
@@ -20,6 +19,7 @@ import {
   NovelCoverLayoutProvider,
   useNovelCoverLayoutValue,
 } from '@components/NovelCoverLayoutContext';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 
 interface GlobalSearchResultsListProps {
   searchResults: GlobalSearchResult[];
@@ -53,18 +53,19 @@ const GlobalSearchSourceResults: React.FC<{ item: GlobalSearchResult }> = ({
   item,
 }) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [inActivity, setInActivity] = useState<Record<string, boolean>>({});
   const { novelInLibrary, switchNovelToLibrary } = useLibraryContext();
   const imageRequestInit = getPlugin(item.plugin.id)?.imageRequestInit;
 
-  const errorColor = theme.isDark ? '#B3261E' : '#F2B8B5';
-  const noResultsColor = interpolateColor(
-    0.8,
-    [0, 1],
-    ['transparent', theme.onSurfaceVariant],
-  );
+  const errorColor = theme.error;
+  const noResultsColor = theme.onSurfaceVariant;
 
   const navigateToNovel = useCallback(
     (novelItem: { name: string; path: string; pluginId: string }) =>
@@ -77,100 +78,92 @@ const GlobalSearchSourceResults: React.FC<{ item: GlobalSearchResult }> = ({
 
   return useMemo(
     () => (
-      <>
-        <View>
-          <Pressable
-            android_ripple={{
-              color: color(theme.primary).alpha(0.12).string(),
-            }}
-            style={styles.sourceHeader}
-            onPress={() =>
-              navigation.navigate('SourceScreen', {
-                pluginId: item.plugin.id,
-                pluginName: item.plugin.name,
-                site: item.plugin.site,
-              })
-            }
-          >
-            <View>
-              <Text style={[styles.sourceName, { color: theme.onSurface }]}>
-                {item.plugin.name}
-              </Text>
-              <Text
-                style={[styles.language, { color: theme.onSurfaceVariant }]}
-              >
-                {item.plugin.lang}
-              </Text>
-            </View>
-            <MaterialCommunityIcons
-              name="arrow-right"
-              size={24}
-              color={theme.onSurface}
-            />
-          </Pressable>
-          {item.isLoading ? (
-            <GlobalSearchSkeletonLoading theme={theme} />
-          ) : item.error ? (
-            <Text style={[styles.error, { color: errorColor }]}>
-              {item.error}
+      <View
+        style={[styles.sourceSection, { borderTopColor: tokens.inkHairline }]}
+      >
+        <Pressable
+          android_ripple={{
+            color: color(theme.primary).alpha(0.12).string(),
+          }}
+          style={styles.sourceHeader}
+          onPress={() =>
+            navigation.navigate('SourceScreen', {
+              pluginId: item.plugin.id,
+              pluginName: item.plugin.name,
+              site: item.plugin.site,
+            })
+          }
+        >
+          <View style={styles.sourceTitleWrap}>
+            <Text style={[styles.sourceName, { color: theme.onSurface }]}>
+              {item.plugin.name}
             </Text>
-          ) : (
-            <FlatList
-              horizontal
-              contentContainerStyle={styles.novelsContainer}
-              keyExtractor={novelItem => item.plugin.id + '_' + novelItem.path}
-              data={item.novels}
-              extraData={inActivity}
-              ListEmptyComponent={
-                <Text style={[styles.listEmpty, { color: noResultsColor }]}>
-                  {getString('sourceScreen.noResultsFound')}
-                </Text>
-              }
-              renderItem={({ item: novelItem }) => {
-                const inLibrary = novelInLibrary(
-                  item.plugin.id,
-                  novelItem.path,
-                );
+            <Text style={[styles.language, { color: theme.onSurfaceVariant }]}>
+              {item.plugin.lang}
+            </Text>
+          </View>
+          <MaterialCommunityIcons
+            name="arrow-right"
+            size={20}
+            color={theme.onSurfaceVariant}
+          />
+        </Pressable>
+        {item.isLoading ? (
+          <GlobalSearchSkeletonLoading theme={theme} />
+        ) : item.error ? (
+          <Text style={[styles.error, { color: errorColor }]}>
+            {item.error}
+          </Text>
+        ) : (
+          <FlatList
+            horizontal
+            contentContainerStyle={styles.novelsContainer}
+            keyExtractor={novelItem => item.plugin.id + '_' + novelItem.path}
+            data={item.novels}
+            extraData={inActivity}
+            ListEmptyComponent={
+              <Text style={[styles.listEmpty, { color: noResultsColor }]}>
+                {getString('sourceScreen.noResultsFound')}
+              </Text>
+            }
+            renderItem={({ item: novelItem }) => {
+              const inLibrary = novelInLibrary(item.plugin.id, novelItem.path);
 
-                return (
-                  <NovelCover
-                    globalSearch
-                    item={novelItem}
-                    libraryStatus={inLibrary}
-                    inActivity={inActivity[novelItem.path]}
-                    onPress={() =>
-                      navigateToNovel({
-                        ...novelItem,
-                        pluginId: item.plugin.id,
-                      })
-                    }
-                    theme={theme}
-                    onLongPress={async () => {
-                      setInActivity(prev => ({
-                        ...prev,
-                        [novelItem.path]: true,
-                      }));
+              return (
+                <NovelCover
+                  globalSearch
+                  item={novelItem}
+                  libraryStatus={inLibrary}
+                  inActivity={inActivity[novelItem.path]}
+                  onPress={() =>
+                    navigateToNovel({
+                      ...novelItem,
+                      pluginId: item.plugin.id,
+                    })
+                  }
+                  theme={theme}
+                  onLongPress={async () => {
+                    setInActivity(prev => ({
+                      ...prev,
+                      [novelItem.path]: true,
+                    }));
 
-                      await switchNovelToLibrary(
-                        novelItem.path,
-                        item.plugin.id,
-                      );
+                    await switchNovelToLibrary(novelItem.path, item.plugin.id);
 
-                      setInActivity(prev => ({
-                        ...prev,
-                        [novelItem.path]: false,
-                      }));
-                    }}
-                    hasSelection={false}
-                    isSelected={false}
-                    imageRequestInit={imageRequestInit}
-                  />
-                );
-              }}
-            />
-          )}
-        </View>
-      </>
+                    setInActivity(prev => ({
+                      ...prev,
+                      [novelItem.path]: false,
+                    }));
+                  }}
+                  hasSelection={false}
+                  isSelected={false}
+                  imageRequestInit={imageRequestInit}
+                />
+              );
+            }}
+          />
+        )}
+      </View>
     ),
     [
       errorColor,
@@ -189,6 +182,7 @@ const GlobalSearchSourceResults: React.FC<{ item: GlobalSearchResult }> = ({
       novelInLibrary,
       switchNovelToLibrary,
       theme,
+      tokens.inkHairline,
     ],
   );
 };
@@ -201,9 +195,8 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   language: {
-    fontSize: 12,
-    marginBottom: 8,
-    paddingHorizontal: 16,
+    fontSize: 12.5,
+    marginTop: 2,
   },
   listEmpty: {
     marginBottom: 16,
@@ -213,19 +206,31 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   resultList: {
+    alignSelf: 'center',
     flexGrow: 1,
+    maxWidth: 960,
     paddingBottom: 60,
     paddingTop: 8,
+    width: '100%',
   },
   sourceHeader: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingRight: 8,
+    minHeight: 52,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
   sourceName: {
-    marginBottom: 4,
-    marginTop: 8,
-    paddingHorizontal: 16,
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: -0.1,
+  },
+  sourceSection: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  sourceTitleWrap: {
+    flex: 1,
+    paddingRight: 12,
   },
 });

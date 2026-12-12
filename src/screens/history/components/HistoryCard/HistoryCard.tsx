@@ -6,8 +6,8 @@ import dayjs from 'dayjs';
 
 import { IconButtonV2, NovelCoverImage } from '@components';
 import { getString } from '@i18n/translations';
-import { useTheme } from '@hooks/persisted';
-import { getFolioTokens } from '@theme/folioDesignSystem';
+import { useAppSettings, useTheme } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 import { History } from '@database/types';
 import { HistoryScreenProps } from '@navigators/types';
@@ -19,7 +19,11 @@ interface HistoryCardProps {
 
 const HistoryCard: React.FC<HistoryCardProps> = ({ history, onRemove }) => {
   const theme = useTheme();
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const { navigate } = useNavigation<HistoryScreenProps['navigation']>();
 
   return (
@@ -90,6 +94,7 @@ const HistoryCard: React.FC<HistoryCardProps> = ({ history, onRemove }) => {
         <IconButtonV2
           accessibilityLabel={getString('common.remove')}
           name="delete-outline"
+          padding={10}
           theme={theme}
           onPress={() => onRemove(history)}
         />
@@ -105,21 +110,14 @@ const styles = StyleSheet.create({
     bottom: 8,
     justifyContent: 'center',
     position: 'absolute',
-    right: 16,
+    right: 12,
     top: 8,
   },
   buttonSpacer: {
-    width: 40,
-  },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    width: 44,
   },
   cover: {
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     borderWidth: StyleSheet.hairlineWidth,
     height: 82,
     width: 56,
@@ -133,6 +131,13 @@ const styles = StyleSheet.create({
   novelName: {
     fontWeight: '600',
     marginBottom: 4,
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   wrapper: {
     borderBottomWidth: StyleSheet.hairlineWidth,

@@ -1,7 +1,11 @@
 import { StyleSheet, Text, TextStyle, View } from 'react-native';
 import React, { useState } from 'react';
 
-import { useChapterReaderSettings, useTheme } from '@hooks/persisted';
+import {
+  useAppSettings,
+  useChapterReaderSettings,
+  useTheme,
+} from '@hooks/persisted';
 import { Slider } from '@components';
 import { ChapterReaderSettings } from '@hooks/persisted/useSettings';
 import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
@@ -35,7 +39,8 @@ const ReaderValueChange: React.FC<ReaderValueChangeProps> = ({
   unit = '×',
 }) => {
   const theme = useTheme();
-  const tokens = getFolioTokens(theme);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = getFolioTokens(theme, ePaperOptimizations);
   const { setChapterReaderSettings, ...settings } = useChapterReaderSettings();
   const [dragValue, setDragValue] = useState<number>();
 

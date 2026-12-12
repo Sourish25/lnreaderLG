@@ -140,7 +140,7 @@ const ExportNovelAsEpubButton: React.FC<ExportNovelAsEpubButtonProps> = ({
           return {
             title:
               options.includeChapterNumber && sourceTitle
-                ? `${numberedTitle} — ${sourceTitle}`
+                ? `${numberedTitle}: ${sourceTitle}`
                 : sourceTitle || numberedTitle,
             htmlPath: `${NOVEL_STORAGE}/${novel.pluginId}/${novel.id}/${chapter.id}/index.html`,
             novelId: novel.id.toString(),

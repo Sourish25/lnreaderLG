@@ -8,6 +8,7 @@ import { Chip, NovelCoverImage } from '../../../../components';
 import { isMissingNovelCover } from '../../../../components/NovelCoverImage';
 import { ThemeColors } from '@theme/types';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { parseGenres } from '../../utils/genres';
 import { useBackHandler } from '@hooks/common/useBackHandler';
@@ -185,9 +186,12 @@ const NovelThumbnail = ({
             style={[
               styles.absoluteIcon,
               styles.zIndex,
+              styles.expandedCoverAction,
               { top: top + 6, right: right + 6 },
             ]}
-            iconColor={theme.onBackground}
+            containerColor="rgba(0,0,0,0.55)"
+            iconColor="#FFFFFF"
+            accessibilityLabel={getString('common.save')}
             onPress={saveNovelCover}
           />
           <IconButton
@@ -195,9 +199,12 @@ const NovelThumbnail = ({
             style={[
               styles.absoluteIcon,
               styles.zIndex,
+              styles.expandedCoverAction,
               { top: top + 6, right: right + 60 },
             ]}
-            iconColor={theme.onBackground}
+            containerColor="rgba(0,0,0,0.55)"
+            iconColor="#FFFFFF"
+            accessibilityLabel={getString('novelScreen.edit.cover')}
             onPress={setCustomNovelCover}
           />
           <Pressable
@@ -270,13 +277,13 @@ const FollowButton = ({
     >
       <IconButton
         icon={followed ? 'heart' : 'heart-outline'}
-        iconColor={followed ? theme.primary : theme.outline}
+        iconColor={followed ? theme.primary : theme.onSurfaceVariant}
         size={24}
         style={styles.iconButton}
       />
       <Text
         style={[
-          { color: followed ? theme.primary : theme.outline },
+          { color: followed ? theme.primary : theme.onSurfaceVariant },
           styles.followButtonText,
         ]}
       >
@@ -308,13 +315,13 @@ const TrackerButton = ({
     >
       <IconButton
         icon={isTracked ? 'check' : 'sync'}
-        iconColor={isTracked ? theme.primary : theme.outline}
+        iconColor={isTracked ? theme.primary : theme.onSurfaceVariant}
         size={24}
         style={styles.iconButton}
       />
       <Text
         style={[
-          { color: isTracked ? theme.primary : theme.outline },
+          { color: isTracked ? theme.primary : theme.onSurfaceVariant },
           styles.followButtonText,
         ]}
       >
@@ -348,6 +355,7 @@ const NovelGenres = memo(({ theme, genres }: NovelGenresProps) => {
       keyExtractor={genreKeyExtractor}
       renderItem={renderGenre}
       showsHorizontalScrollIndicator={false}
+      style={styles.genreList}
     />
   );
 });
@@ -371,6 +379,11 @@ const styles = StyleSheet.create({
   absoluteIcon: {
     position: 'absolute',
   },
+  expandedCoverAction: {
+    borderRadius: 22,
+    height: 44,
+    width: 44,
+  },
   expandedOverlay: {
     position: 'absolute',
     width: '100%',
@@ -380,13 +393,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.7)',
   },
   followButtonContainer: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.button,
     overflow: 'hidden',
     flex: 1,
   },
   followButtonPressable: {
     justifyContent: 'center',
     alignItems: 'center',
+    minHeight: 44,
     paddingBottom: 8,
   },
   followButtonText: {
@@ -395,19 +409,14 @@ const styles = StyleSheet.create({
   iconButton: {
     margin: 0,
   },
-  genreChip: {
-    borderRadius: 50,
-    flex: 1,
-    fontSize: 12,
-    justifyContent: 'center',
-    marginHorizontal: 2,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    textTransform: 'capitalize',
-  },
   genreContainer: {
     paddingBottom: 4,
     paddingHorizontal: 16,
+  },
+  genreList: {
+    alignSelf: 'center',
+    maxWidth: 840,
+    width: '100%',
   },
   linearGradient: {
     flex: 1,
@@ -416,11 +425,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   novelInfoContainer: {
+    alignSelf: 'center',
     flexDirection: 'row',
-    margin: 16,
-    marginBottom: 4,
-    marginTop: 28,
-    paddingTop: 92,
+    maxWidth: 840,
+    paddingBottom: 4,
+    paddingHorizontal: 16,
+    paddingTop: 120,
+    width: '100%',
   },
   novelThumbnail: {
     borderColor: 'rgba(128,128,128,0.28)',

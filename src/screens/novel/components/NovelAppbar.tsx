@@ -2,6 +2,7 @@ import React, { memo, useCallback, useMemo, useState } from 'react';
 import { getString } from '@i18n/translations';
 import { Appbar } from 'react-native-paper';
 import { Menu as DefaultMenu } from '@components';
+import { useAppSettings } from '@hooks/persisted/useSettings';
 import { ThemeColors } from '@theme/types';
 import Animated, {
   SharedValue,
@@ -57,7 +58,11 @@ const Menu = React.memo(
     theme: ThemeColors;
     items: { label: string; onPress: () => void }[];
   }) => {
-    const tokens = useMemo(() => getFolioTokens(theme), [theme]);
+    const { ePaperOptimizations = false } = useAppSettings();
+    const tokens = useMemo(
+      () => getFolioTokens(theme, ePaperOptimizations),
+      [theme, ePaperOptimizations],
+    );
     const contentStyle = useMemo(
       () => ({
         backgroundColor: tokens.chromeElevated,
@@ -130,7 +135,11 @@ const NovelAppbar = ({
   headerOpacity: SharedValue<number>;
   hideActions?: boolean;
 }) => {
-  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const solidBg = tokens.chromeSurface;
   const hairline = tokens.inkHairline;
   const pillBg = tokens.chromeElevated;
@@ -348,10 +357,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: FOLIO_RADII.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    height: 40,
+    height: 44,
     justifyContent: 'center',
     marginStart: 4,
-    width: 40,
+    width: 44,
   },
   container: {
     borderBottomWidth: StyleSheet.hairlineWidth,

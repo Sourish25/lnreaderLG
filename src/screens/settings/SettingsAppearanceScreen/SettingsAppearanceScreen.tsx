@@ -81,10 +81,12 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
   }, [actualThemeMode, theme]);
 
   const [themeColorModal, setThemeColorModal] = useState(false);
+  const [previewDate] = useState(() => new Date());
+  const formattedPreviewDate = useMemo(
+    () => formatDate(previewDate, dateFormat, false),
+    [previewDate, dateFormat],
+  );
 
-  /**
-   * Language Picker Modal
-   */
   const [languageModal, setLanguageModal] = useState(false);
   const showLanguageModal = () => setLanguageModal(true);
   const hideLanguageModal = () => setLanguageModal(false);
@@ -220,130 +222,137 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
         style={styles.flex1}
         contentContainerStyle={styles.scrollContent}
       >
-        <List.Section>
-          <List.SubHeader theme={theme}>
-            {getString('appearanceScreen.appTheme')}
-          </List.SubHeader>
+        <View style={styles.tabletColumn}>
+          <List.Section>
+            <List.SubHeader theme={theme}>
+              {getString('appearanceScreen.appTheme')}
+            </List.SubHeader>
 
-          {/* Theme Mode Selector */}
-          <View style={styles.segmentedControlContainer}>
-            <SegmentedControl
-              options={themeModeOptions}
-              value={themeMode}
-              onChange={handleModeChange}
+            <View style={styles.segmentedControlContainer}>
+              <SegmentedControl
+                options={themeModeOptions}
+                value={themeMode}
+                onChange={handleModeChange}
+                theme={theme}
+              />
+            </View>
+
+            <View style={styles.scrollViewContainer}>
+              <ScrollView
+                contentContainerStyle={styles.themePickerRow}
+                horizontal={true}
+                showsHorizontalScrollIndicator={false}
+              >
+                {availableThemes.map(item => (
+                  <ThemePicker
+                    horizontal
+                    key={item.id}
+                    currentTheme={theme}
+                    theme={item}
+                    onPress={() => handleThemeSelect(item)}
+                  />
+                ))}
+              </ScrollView>
+            </View>
+            {theme.isDark ? (
+              <SettingSwitch
+                label={getString('appearanceScreen.pureBlackDarkMode')}
+                value={isAmoledBlack}
+                onPress={() => setAmoledBlack(prevVal => !prevVal)}
+                theme={theme}
+              />
+            ) : null}
+            {supportsCustomThemeColor(theme.id) ? (
+              <List.ColorItem
+                title={getString('appearanceScreen.customThemeColor')}
+                color={themeColor}
+                onPress={() => setThemeColorModal(true)}
+                theme={theme}
+              />
+            ) : null}
+            <List.SubHeader theme={theme}>
+              {getString('common.display')}
+            </List.SubHeader>
+            <List.Item
+              title={getString('appearanceScreen.appLanguage')}
+              description={getCurrentLanguageName()}
+              onPress={showLanguageModal}
               theme={theme}
             />
-          </View>
-
-          <View style={styles.scrollViewContainer}>
-            <ScrollView
-              contentContainerStyle={styles.themePickerRow}
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-            >
-              {availableThemes.map(item => (
-                <ThemePicker
-                  horizontal
-                  key={item.id}
-                  currentTheme={theme}
-                  theme={item}
-                  onPress={() => handleThemeSelect(item)}
-                />
-              ))}
-            </ScrollView>
-          </View>
-          {theme.isDark ? (
+            <List.Item
+              title={getString('appearanceScreen.dateFormat')}
+              description={getDateFormatLabel(dateFormat)}
+              onPress={showDateFormatModal}
+              theme={theme}
+            />
             <SettingSwitch
-              label={getString('appearanceScreen.pureBlackDarkMode')}
-              value={isAmoledBlack}
-              onPress={() => setAmoledBlack(prevVal => !prevVal)}
+              label={getString('appearanceScreen.relativeTimestamps')}
+              description={getString(
+                'appearanceScreen.relativeTimestampsDescription',
+                {
+                  date: formattedPreviewDate,
+                },
+              )}
+              value={relativeTimestamps}
+              onPress={() =>
+                setAppSettings({
+                  relativeTimestamps: !relativeTimestamps,
+                })
+              }
               theme={theme}
             />
-          ) : null}
-          {supportsCustomThemeColor(theme.id) ? (
-            <List.ColorItem
-              title={getString('appearanceScreen.customThemeColor')}
-              color={themeColor}
-              onPress={() => setThemeColorModal(true)}
+            <List.SubHeader theme={theme}>
+              {getString('appearanceScreen.novelInfo')}
+            </List.SubHeader>
+            <SettingSwitch
+              label={getString('appearanceScreen.hideBackdrop')}
+              description={getString(
+                'appearanceScreen.hideBackdropDescription',
+              )}
+              value={hideBackdrop}
+              onPress={() => setAppSettings({ hideBackdrop: !hideBackdrop })}
               theme={theme}
             />
-          ) : null}
-          <List.SubHeader theme={theme}>
-            {getString('common.display')}
-          </List.SubHeader>
-          <List.Item
-            title={getString('appearanceScreen.appLanguage')}
-            description={getCurrentLanguageName()}
-            onPress={showLanguageModal}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('appearanceScreen.dateFormat')}
-            description={getDateFormatLabel(dateFormat)}
-            onPress={showDateFormatModal}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('appearanceScreen.relativeTimestamps')}
-            description={getString(
-              'appearanceScreen.relativeTimestampsDescription',
-              {
-                date: formatDate(new Date(), dateFormat, false),
-              },
-            )}
-            value={relativeTimestamps}
-            onPress={() =>
-              setAppSettings({
-                relativeTimestamps: !relativeTimestamps,
-              })
-            }
-            theme={theme}
-          />
-          <List.SubHeader theme={theme}>
-            {getString('appearanceScreen.novelInfo')}
-          </List.SubHeader>
-          <SettingSwitch
-            label={getString('appearanceScreen.hideBackdrop')}
-            description={getString('appearanceScreen.hideBackdropDescription')}
-            value={hideBackdrop}
-            onPress={() => setAppSettings({ hideBackdrop: !hideBackdrop })}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('advancedSettingsScreen.useFAB')}
-            description={getString('appearanceScreen.useFABDescription')}
-            value={useFabForContinueReading}
-            onPress={() =>
-              setAppSettings({
-                useFabForContinueReading: !useFabForContinueReading,
-              })
-            }
-            theme={theme}
-          />
-          <List.SubHeader theme={theme}>
-            {getString('appearanceScreen.navbar')}
-          </List.SubHeader>
-          <SettingSwitch
-            label={getString('appearanceScreen.showUpdatesInTheNav')}
-            value={showUpdatesTab}
-            onPress={() => setAppSettings({ showUpdatesTab: !showUpdatesTab })}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('appearanceScreen.showHistoryInTheNav')}
-            value={showHistoryTab}
-            onPress={() => setAppSettings({ showHistoryTab: !showHistoryTab })}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('appearanceScreen.alwaysShowNavLabels')}
-            value={showLabelsInNav}
-            onPress={() =>
-              setAppSettings({ showLabelsInNav: !showLabelsInNav })
-            }
-            theme={theme}
-          />
-        </List.Section>
+            <SettingSwitch
+              label={getString('advancedSettingsScreen.useFAB')}
+              description={getString('appearanceScreen.useFABDescription')}
+              value={useFabForContinueReading}
+              onPress={() =>
+                setAppSettings({
+                  useFabForContinueReading: !useFabForContinueReading,
+                })
+              }
+              theme={theme}
+            />
+            <List.SubHeader theme={theme}>
+              {getString('appearanceScreen.navbar')}
+            </List.SubHeader>
+            <SettingSwitch
+              label={getString('appearanceScreen.showUpdatesInTheNav')}
+              value={showUpdatesTab}
+              onPress={() =>
+                setAppSettings({ showUpdatesTab: !showUpdatesTab })
+              }
+              theme={theme}
+            />
+            <SettingSwitch
+              label={getString('appearanceScreen.showHistoryInTheNav')}
+              value={showHistoryTab}
+              onPress={() =>
+                setAppSettings({ showHistoryTab: !showHistoryTab })
+              }
+              theme={theme}
+            />
+            <SettingSwitch
+              label={getString('appearanceScreen.alwaysShowNavLabels')}
+              value={showLabelsInNav}
+              onPress={() =>
+                setAppSettings({ showLabelsInNav: !showLabelsInNav })
+              }
+              theme={theme}
+            />
+          </List.Section>
+        </View>
       </ScrollView>
 
       <ColorPickerModal
@@ -375,6 +384,11 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 40,
+  },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
   },
   themePickerRow: {
     flexDirection: 'row',

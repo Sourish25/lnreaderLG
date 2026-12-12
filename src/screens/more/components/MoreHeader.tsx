@@ -1,4 +1,5 @@
 import { Image, StyleSheet, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Appbar, FolioGlyphStage, FolioSurface, List } from '@components';
@@ -24,6 +25,7 @@ export const MoreHeader = ({
   goBack,
 }: MoreHeaderProps) => {
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const showAppbar = Boolean(title || goBack);
 
   return (
@@ -38,26 +40,29 @@ export const MoreHeader = ({
       ) : (
         <View style={{ height: insets.top + 8 }} />
       )}
-      <View style={styles.overflow}>
-        <FolioSurface
-          variant="card"
-          theme={theme}
-          borderRadius={FOLIO_RADII.sheet}
-          style={styles.logoCard}
-          contentStyle={styles.logoCardContent}
-        >
-          <FolioGlyphStage
+      <View style={styles.tabletContainer}>
+        <View style={styles.overflow}>
+          <FolioSurface
+            variant="card"
             theme={theme}
-            focusBias={CREST_FOCUS}
             borderRadius={FOLIO_RADII.sheet}
-          />
-          <Image
-            source={require('../../../../assets/logo.png')}
-            style={[styles.logo, { tintColor: theme.onSurface }]}
-          />
-        </FolioSurface>
+            style={styles.logoCard}
+            contentStyle={styles.logoCardContent}
+          >
+            <FolioGlyphStage
+              theme={theme}
+              active={isFocused}
+              focusBias={CREST_FOCUS}
+              borderRadius={FOLIO_RADII.sheet}
+            />
+            <Image
+              source={require('../../../../assets/logo.png')}
+              style={[styles.logo, { tintColor: theme.onSurface }]}
+            />
+          </FolioSurface>
+        </View>
+        <List.Divider theme={theme} />
       </View>
-      <List.Divider theme={theme} />
     </>
   );
 };
@@ -81,5 +86,10 @@ const styles = StyleSheet.create({
   overflow: {
     overflow: 'hidden',
     paddingBottom: 4,
+  },
+  tabletContainer: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
   },
 });

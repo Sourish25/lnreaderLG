@@ -153,7 +153,7 @@ const ReaderSearchbar = ({
           name="magnify"
           color={theme.onSurfaceVariant}
           onPress={() => inputRef.current?.focus()}
-          padding={10}
+          padding={12}
           size={20}
           theme={theme}
         />
@@ -194,7 +194,7 @@ const ReaderSearchbar = ({
           color={theme.onSurface}
           disabled={!hasMatches}
           onPress={() => navigateChapterSearch('PREV', searchText)}
-          padding={10}
+          padding={11}
           size={22}
           theme={theme}
         />
@@ -204,7 +204,7 @@ const ReaderSearchbar = ({
           color={theme.onSurface}
           disabled={!hasMatches}
           onPress={() => navigateChapterSearch('NEXT', searchText)}
-          padding={10}
+          padding={11}
           size={22}
           theme={theme}
         />
@@ -214,7 +214,7 @@ const ReaderSearchbar = ({
             name="close"
             color={theme.onSurface}
             onPress={handleClearSearch}
-            padding={10}
+            padding={12}
             size={20}
             theme={theme}
           />

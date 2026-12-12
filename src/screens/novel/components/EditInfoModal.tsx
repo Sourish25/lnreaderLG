@@ -14,6 +14,7 @@ import { updateNovelInfo } from '@database/queries/NovelQueries';
 
 import { getString } from '@i18n/translations';
 import { Dialog } from '@components';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { NovelInfo } from '@database/types';
 import { NovelStatus } from '@plugins/types';
@@ -29,7 +30,6 @@ interface EditInfoModalProps {
   setNovel: (novel: NovelInfo | undefined) => void;
 }
 
-// --- Dynamic style helpers ---
 const getStatusLabelColor = (theme: ThemeColors) => ({
   color: theme.onSurfaceVariant,
 });
@@ -43,7 +43,6 @@ const getStatusChipText = (selected: boolean, theme: ThemeColors) => ({
 });
 const getGenreListStyle = () => styles.genreList;
 
-// --- Main Component ---
 type EditInfoModalContentProps = Omit<EditInfoModalProps, 'modalVisible'>;
 
 const EditInfoModalContent = ({
@@ -261,7 +260,6 @@ const EditInfoModal = ({ modalVisible, ...props }: EditInfoModalProps) =>
 
 export default EditInfoModal;
 
-// --- GenreChip with split styles ---
 const getGenreChipContainer = (theme: ThemeColors) => ({
   backgroundColor: theme.secondaryContainer,
 });
@@ -285,21 +283,26 @@ const GenreChip = ({
     <Text style={[styles.genreChipText, getGenreChipText(theme)]}>
       {children}
     </Text>
-    <MaterialCommunityIcons
-      name="close"
-      size={18}
+    <Pressable
+      accessibilityLabel={
+        typeof children === 'string'
+          ? `${getString('common.remove')} ${children}`
+          : getString('common.remove')
+      }
+      accessibilityRole="button"
       onPress={onPress}
-      style={styles.genreChipIcon}
-      {...getGenreChipIcon(theme)}
-    />
+      style={styles.genreChipCloseButton}
+    >
+      <MaterialCommunityIcons
+        name="close"
+        size={18}
+        {...getGenreChipIcon(theme)}
+      />
+    </Pressable>
   </View>
 );
 
 const styles = StyleSheet.create({
-  errorText: {
-    color: '#FF0033',
-    paddingTop: 8,
-  },
   inputWrapper: {
     fontSize: 14,
     marginBottom: 12,
@@ -316,10 +319,12 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   statusChipContainer: {
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     overflow: 'hidden',
   },
   statusChipPressable: {
+    justifyContent: 'center',
+    minHeight: 44,
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
@@ -329,9 +334,10 @@ const styles = StyleSheet.create({
   genreChipContainer: {
     flex: 1,
     flexDirection: 'row',
-    borderRadius: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 16,
+    borderRadius: FOLIO_RADII.chip,
+    minHeight: 44,
+    paddingLeft: 16,
+    paddingRight: 2,
     marginBottom: 4,
     marginRight: 8,
     justifyContent: 'center',
@@ -341,7 +347,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textTransform: 'capitalize',
   },
-  genreChipIcon: {
-    marginLeft: 4,
+  genreChipCloseButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 2,
+    minHeight: 44,
+    minWidth: 44,
   },
 });

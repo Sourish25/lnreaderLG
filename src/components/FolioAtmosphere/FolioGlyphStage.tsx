@@ -7,6 +7,7 @@ import React, {
   useState,
 } from 'react';
 import {
+  AppState,
   type LayoutChangeEvent,
   StyleProp,
   StyleSheet,
@@ -37,6 +38,7 @@ import {
 export interface FolioGlyphStageProps {
   theme: ThemeColors;
   animated?: boolean;
+  active?: boolean;
   focusBias?: readonly [number, number];
   pulseTrigger?: number;
   borderRadius?: number;
@@ -55,6 +57,7 @@ const DEFAULT_FOCUS_BIAS = [0.72, 0.38] as const;
 const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
   theme,
   animated,
+  active = true,
   focusBias = DEFAULT_FOCUS_BIAS,
   pulseTrigger = 0,
   borderRadius = 0,
@@ -69,6 +72,16 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
 
   const [focusX, focusY] = focusBias;
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [appStateActive, setAppStateActive] = useState(
+    () => AppState.currentState === 'active',
+  );
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener?.('change', nextState => {
+      setAppStateActive(nextState === 'active');
+    });
+    return () => subscription?.remove?.();
+  }, []);
 
   const atmosphereEffect = useMemo(
     () => (ePaperOptimizations ? null : getFolioAtmosphereEffect()),
@@ -84,13 +97,15 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
     const renderWidth = Math.max(1, Math.round(size.width * scale));
     const renderHeight = Math.max(1, Math.round(size.height * scale));
 
-    return createFolioWebGpuScene(
+    const scene = createFolioWebGpuScene(
       renderWidth,
       renderHeight,
       theme.primary ?? '#3B82F6',
       theme.onSurface ?? (theme.isDark ? '#F4F4F5' : '#18181B'),
       Boolean(theme.isDark),
     );
+    scene?.renderFrame(0.42, 0, DEFAULT_FOCUS_BIAS[0], DEFAULT_FOCUS_BIAS[1]);
+    return scene;
   }, [
     ePaperOptimizations,
     size.height,
@@ -101,7 +116,7 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
   ]);
 
   const redrawTick = useSharedValue(0);
-  const shaderTime = useSharedValue(0.45);
+  const shaderTime = useSharedValue(0.42);
   const pulseRef = useRef(0);
   const pulseTimerRef = useRef(pulseTrigger);
   const onPipelineReadyRef = useRef(onPipelineReady);
@@ -129,6 +144,12 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
   }, []);
 
   useEffect(() => {
+    return () => {
+      webGpuScene?.dispose();
+    };
+  }, [webGpuScene]);
+
+  useEffect(() => {
     if (size.width <= 0 || size.height <= 0 || ePaperOptimizations) {
       return;
     }
@@ -148,10 +169,6 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
         reason: fallbackReason === 'no-shared-device' ? null : fallbackReason,
       });
     }
-
-    return () => {
-      webGpuScene?.dispose();
-    };
   }, [
     ePaperOptimizations,
     focusX,
@@ -161,8 +178,10 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
     webGpuScene,
   ]);
 
+  const canAnimate = shouldAnimate && active && appStateActive;
+
   useEffect(() => {
-    if (!shouldAnimate || (!webGpuScene && !atmosphereEffect)) {
+    if (!canAnimate || (!webGpuScene && !atmosphereEffect)) {
       return;
     }
 
@@ -196,11 +215,11 @@ const FolioGlyphStage: React.FC<FolioGlyphStageProps> = ({
     };
   }, [
     atmosphereEffect,
+    canAnimate,
     focusX,
     focusY,
     redrawTick,
     shaderTime,
-    shouldAnimate,
     webGpuScene,
   ]);
 

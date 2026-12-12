@@ -11,6 +11,7 @@ import { LegendList } from '@legendapp/list/react-native';
 
 import { Dialog, NovelCoverImage } from '@components';
 import { getTracker, useTheme } from '@hooks/persisted';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { getString } from '@i18n/translations';
 import { SearchResult } from '@services/Trackers';
 import { TrackSearchDialogProps } from './types';
@@ -275,7 +276,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   coverImage: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
     height: 150,
     width: 100,
   },
@@ -296,9 +297,12 @@ const styles = StyleSheet.create({
     maxHeight: 500,
   },
   searchResultCard: {
-    borderRadius: 4,
+    alignItems: 'center',
+    borderRadius: FOLIO_RADII.button,
     flexDirection: 'row',
     margin: 8,
+    minHeight: 44,
+    overflow: 'hidden',
   },
   textInput: {
     backgroundColor: 'transparent',

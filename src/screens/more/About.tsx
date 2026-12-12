@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 
 import * as Linking from 'expo-linking';
 import { version } from '../../../package.json';
 
 import { getString } from '@i18n/translations';
 import { setStringAsync } from 'expo-clipboard';
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { FolioGlyphStage, FolioSurface, List, SafeAreaView } from '@components';
 import { MoreHeader } from './components/MoreHeader';
 import { AboutScreenProps } from '@navigators/types';
@@ -25,9 +26,11 @@ const STAGE_FOCUS = [0.76, 0.42] as const;
 
 const AboutScreen = ({ navigation }: AboutScreenProps) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const isFocused = useIsFocused();
   const pillColors = useMemo(
-    () => getFolioAccentPillColors(theme ?? {}),
-    [theme],
+    () => getFolioAccentPillColors(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
   );
   const [pulseCount, setPulseCount] = useState(0);
   const [pipelineInfo, setPipelineInfo] = useState<{
@@ -57,7 +60,10 @@ const AboutScreen = ({ navigation }: AboutScreenProps) => {
         theme={theme}
         goBack={true}
       />
-      <ScrollView style={styles.flex}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.scrollContent}
+      >
         <List.Section>
           <List.Item
             title={getString('aboutScreen.version')}
@@ -133,6 +139,7 @@ const AboutScreen = ({ navigation }: AboutScreenProps) => {
           >
             <FolioGlyphStage
               theme={theme}
+              active={isFocused}
               focusBias={STAGE_FOCUS}
               pulseTrigger={pulseCount}
               borderRadius={FOLIO_RADII.card}
@@ -160,7 +167,9 @@ const AboutScreen = ({ navigation }: AboutScreenProps) => {
                   },
                 ]}
               >
-                <Text style={[styles.pipelineText, { color: theme.primary }]}>
+                <Text
+                  style={[styles.pipelineText, { color: pillColors.textColor }]}
+                >
                   {pipelineInfo.mode === 'webgpu'
                     ? `WGSL · ${pipelineInfo.glyphCount} glyphs`
                     : pipelineInfo.reason
@@ -193,6 +202,12 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     fontWeight: '700',
     letterSpacing: 0.2,
+  },
+  scrollContent: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    paddingBottom: 24,
+    width: '100%',
   },
   showcaseCardContent: {
     minHeight: 118,

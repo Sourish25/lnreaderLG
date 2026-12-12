@@ -7,6 +7,7 @@ import { getString } from '@i18n/translations';
 import { EmptyView, NovelCoverImage } from '@components';
 
 import { getPlugin } from '@plugins/pluginManager';
+import { useAppSettings } from '@hooks/persisted';
 import { getUserAgent } from '@hooks/persisted/useUserAgent';
 import { formatTimeSpent } from './utils';
 
@@ -36,10 +37,14 @@ interface TimeTabProps {
 
 export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
   const [showingNovels, setShowingNovels] = useState(true);
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const pillColors = useMemo(
-    () => getFolioAccentPillColors(theme ?? {}),
-    [theme],
+    () => getFolioAccentPillColors(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
   );
 
   const timeSpentData = useMemo<TimeSpentItem[]>(() => {
@@ -74,7 +79,7 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
         };
         const requestInit = { ...plugin?.imageRequestInit, headers };
         return (
-          <View style={styles.timeSpentRow}>
+          <View style={[styles.timeSpentRow, styles.tabletColumn]}>
             <NovelCoverImage
               uri={item.cover}
               requestInit={requestInit}
@@ -103,7 +108,7 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
         );
       }
       return (
-        <View style={styles.timeSpentRow}>
+        <View style={[styles.timeSpentRow, styles.tabletColumn]}>
           <View>
             <Text style={[styles.timeSpentLabel, { color: theme.onSurface }]}>
               {item.name}
@@ -125,7 +130,7 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
 
   const timeListHeader = useCallback(
     () => (
-      <>
+      <View style={styles.tabletColumn}>
         <View
           style={[
             styles.totalTimeContainer,
@@ -166,14 +171,14 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
               },
             ]}
           >
-            <Text style={[styles.toggleText, { color: theme.primary }]}>
+            <Text style={[styles.toggleText, { color: pillColors.textColor }]}>
               {showingNovels
                 ? getString('statsScreen.showCategories')
                 : getString('statsScreen.showNovels')}
             </Text>
           </Pressable>
         </View>
-      </>
+      </View>
     ),
     [
       stats.totalTimeSpent,
@@ -181,6 +186,7 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
       showingNovels,
       pillColors.backgroundColor,
       pillColors.borderColor,
+      pillColors.textColor,
       tokens.chromeSurface,
       tokens.inkHairline,
     ],
@@ -196,7 +202,7 @@ export const TimeTab: React.FC<TimeTabProps> = ({ stats, theme }) => {
       keyExtractor={item => `${item.type}-${item.id}`}
       ListHeaderComponent={timeListHeader}
       ListEmptyComponent={
-        <View style={styles.emptyState}>
+        <View style={[styles.emptyState, styles.tabletColumn]}>
           <EmptyView
             icon="(˘･_･˘)"
             description={getString(
@@ -257,7 +263,7 @@ const styles = StyleSheet.create({
     width: 40,
     aspectRatio: 2 / 3,
     marginRight: 12,
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     borderWidth: StyleSheet.hairlineWidth,
   },
   timeSpentText: {
@@ -275,8 +281,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 880,
+    width: '100%',
+  },
   toggleButton: {
-    minHeight: 36,
+    minHeight: 44,
     borderWidth: 1,
     borderRadius: FOLIO_RADII.pill,
     paddingHorizontal: 14,

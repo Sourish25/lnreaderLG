@@ -1,9 +1,16 @@
 import { useState } from 'react';
-import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  ImageSourcePropType,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Provider } from 'react-native-paper';
 
 import { getTracker, useTheme, useTracker } from '@hooks/persisted';
 import { Appbar, ConfirmationDialog, List, SafeAreaView } from '@components';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { TrackerSettingsScreenProps } from '@navigators/types';
 import { getString } from '@i18n/translations';
 import TrackerLoginDialog from './components/TrackerLoginDialog';
@@ -77,8 +84,7 @@ const TrackerScreen = ({ navigation }: TrackerSettingsScreenProps) => {
     }
   };
 
-  // oxlint-disable-next-line react/purity
-  const now = Date.now();
+  const [now] = useState(() => Date.now());
   return (
     <SafeAreaView excludeTop>
       <Provider>
@@ -88,140 +94,143 @@ const TrackerScreen = ({ navigation }: TrackerSettingsScreenProps) => {
           handleGoBack={() => navigation.goBack()}
           theme={theme}
         />
-        <View
-          style={[
-            { backgroundColor: theme.background },
-            styles.flex1,
-            styles.screenPadding,
-          ]}
+        <ScrollView
+          style={[{ backgroundColor: theme.background }, styles.flex1]}
+          contentContainerStyle={styles.screenPadding}
         >
-          <List.Section>
-            <List.SubHeader theme={theme}>
-              {getString('trackingScreen.services')}
-            </List.SubHeader>
-            <List.Item
-              title="AniList"
-              left={aniListLogo}
-              right={isTrackerAuthenticated('AniList') ? 'check' : undefined}
-              onPress={async () => {
-                if (isTrackerAuthenticated('AniList')) {
-                  showModal('AniList');
-                } else {
-                  const auth = await getTracker('AniList').authenticate();
-                  if (auth) {
-                    setTracker('AniList', auth);
+          <View style={styles.tabletColumn}>
+            <List.Section>
+              <List.SubHeader theme={theme}>
+                {getString('trackingScreen.services')}
+              </List.SubHeader>
+              <List.Item
+                title="AniList"
+                left={aniListLogo}
+                right={isTrackerAuthenticated('AniList') ? 'check' : undefined}
+                onPress={async () => {
+                  if (isTrackerAuthenticated('AniList')) {
+                    showModal('AniList');
+                  } else {
+                    const auth = await getTracker('AniList').authenticate();
+                    if (auth) {
+                      setTracker('AniList', auth);
+                    }
                   }
+                }}
+                theme={theme}
+              />
+              <List.Item
+                title="MyAnimeList"
+                left={myAnimeListLogo}
+                right={
+                  isTrackerAuthenticated('MyAnimeList') ? 'check' : undefined
                 }
-              }}
-              theme={theme}
-            />
-            <List.Item
-              title="MyAnimeList"
-              left={myAnimeListLogo}
-              right={
-                isTrackerAuthenticated('MyAnimeList') ? 'check' : undefined
-              }
-              onPress={async () => {
-                if (isTrackerAuthenticated('MyAnimeList')) {
-                  showModal('MyAnimeList');
-                } else {
-                  const auth = await getTracker('MyAnimeList').authenticate();
-                  if (auth) {
-                    setTracker('MyAnimeList', auth);
+                onPress={async () => {
+                  if (isTrackerAuthenticated('MyAnimeList')) {
+                    showModal('MyAnimeList');
+                  } else {
+                    const auth = await getTracker('MyAnimeList').authenticate();
+                    if (auth) {
+                      setTracker('MyAnimeList', auth);
+                    }
                   }
+                }}
+                theme={theme}
+              />
+              <List.Item
+                title="MangaUpdates"
+                left={mangaUpdatesLogo}
+                right={
+                  isTrackerAuthenticated('MangaUpdates') ? 'check' : undefined
                 }
-              }}
-              theme={theme}
-            />
-            <List.Item
-              title="MangaUpdates"
-              left={mangaUpdatesLogo}
-              right={
-                isTrackerAuthenticated('MangaUpdates') ? 'check' : undefined
-              }
-              onPress={() => {
-                if (isTrackerAuthenticated('MangaUpdates')) {
-                  showModal('MangaUpdates');
-                } else {
-                  showCredentialLogin('MangaUpdates');
-                }
-              }}
-              theme={theme}
-            />
-            <List.Item
-              title="Kitsu"
-              left={kitsuLogo}
-              right={isTrackerAuthenticated('Kitsu') ? 'check' : undefined}
-              onPress={() => {
-                if (isTrackerAuthenticated('Kitsu')) {
-                  showModal('Kitsu');
-                } else {
-                  showCredentialLogin('Kitsu');
-                }
-              }}
-              theme={theme}
-            />
-            <List.InfoItem
-              title={getString('trackingScreen.info')}
-              theme={theme}
-            />
-            {(isTrackerAuthenticated('MyAnimeList') &&
-              getTrackerAuth('MyAnimeList')?.auth?.expiresAt &&
-              getTrackerAuth('MyAnimeList')!.auth.expiresAt < new Date(now)) ||
-            (isTrackerAuthenticated('Kitsu') &&
-              getTrackerAuth('Kitsu')?.auth?.expiresAt &&
-              getTrackerAuth('Kitsu')!.auth.expiresAt < new Date(now)) ? (
-              <>
-                <List.SubHeader theme={theme}>
-                  {getString('common.settings')}
-                </List.SubHeader>
-                {isTrackerAuthenticated('MyAnimeList') &&
-                  getTrackerAuth('MyAnimeList')?.auth?.expiresAt &&
-                  getTrackerAuth('MyAnimeList')!.auth.expiresAt <
-                    new Date(now) && (
-                    <List.Item
-                      title={
-                        getString('trackingScreen.revalidate') + ' MyAnimeList'
-                      }
-                      onPress={async () => {
-                        const trackerAuth = getTrackerAuth('MyAnimeList');
-                        const revalidate =
-                          getTracker('MyAnimeList')?.revalidate;
-                        if (revalidate && trackerAuth) {
-                          const auth = await revalidate(trackerAuth.auth);
-                          setTracker('MyAnimeList', auth);
+                onPress={() => {
+                  if (isTrackerAuthenticated('MangaUpdates')) {
+                    showModal('MangaUpdates');
+                  } else {
+                    showCredentialLogin('MangaUpdates');
+                  }
+                }}
+                theme={theme}
+              />
+              <List.Item
+                title="Kitsu"
+                left={kitsuLogo}
+                right={isTrackerAuthenticated('Kitsu') ? 'check' : undefined}
+                onPress={() => {
+                  if (isTrackerAuthenticated('Kitsu')) {
+                    showModal('Kitsu');
+                  } else {
+                    showCredentialLogin('Kitsu');
+                  }
+                }}
+                theme={theme}
+              />
+              <List.InfoItem
+                title={getString('trackingScreen.info')}
+                theme={theme}
+              />
+              {(isTrackerAuthenticated('MyAnimeList') &&
+                getTrackerAuth('MyAnimeList')?.auth?.expiresAt &&
+                getTrackerAuth('MyAnimeList')!.auth.expiresAt <
+                  new Date(now)) ||
+              (isTrackerAuthenticated('Kitsu') &&
+                getTrackerAuth('Kitsu')?.auth?.expiresAt &&
+                getTrackerAuth('Kitsu')!.auth.expiresAt < new Date(now)) ? (
+                <>
+                  <List.SubHeader theme={theme}>
+                    {getString('common.settings')}
+                  </List.SubHeader>
+                  {isTrackerAuthenticated('MyAnimeList') &&
+                    getTrackerAuth('MyAnimeList')?.auth?.expiresAt &&
+                    getTrackerAuth('MyAnimeList')!.auth.expiresAt <
+                      new Date(now) && (
+                      <List.Item
+                        title={
+                          getString('trackingScreen.revalidate') +
+                          ' MyAnimeList'
                         }
-                      }}
-                      theme={theme}
-                    />
-                  )}
-                {isTrackerAuthenticated('Kitsu') &&
-                  getTrackerAuth('Kitsu')?.auth?.expiresAt &&
-                  getTrackerAuth('Kitsu')!.auth.expiresAt < new Date(now) && (
-                    <List.Item
-                      title={getString('trackingScreen.revalidate') + ' Kitsu'}
-                      onPress={async () => {
-                        const trackerAuth = getTrackerAuth('Kitsu');
-                        const revalidate = getTracker('Kitsu')?.revalidate;
-                        if (revalidate && trackerAuth) {
-                          try {
+                        onPress={async () => {
+                          const trackerAuth = getTrackerAuth('MyAnimeList');
+                          const revalidate =
+                            getTracker('MyAnimeList')?.revalidate;
+                          if (revalidate && trackerAuth) {
                             const auth = await revalidate(trackerAuth.auth);
-                            setTracker('Kitsu', auth);
-                            showToast('Successfully refreshed Kitsu session');
-                          } catch {
-                            showToast(
-                              'Failed to refresh Kitsu session. Please log in again.',
-                            );
-                            removeTracker('Kitsu');
+                            setTracker('MyAnimeList', auth);
                           }
+                        }}
+                        theme={theme}
+                      />
+                    )}
+                  {isTrackerAuthenticated('Kitsu') &&
+                    getTrackerAuth('Kitsu')?.auth?.expiresAt &&
+                    getTrackerAuth('Kitsu')!.auth.expiresAt < new Date(now) && (
+                      <List.Item
+                        title={
+                          getString('trackingScreen.revalidate') + ' Kitsu'
                         }
-                      }}
-                      theme={theme}
-                    />
-                  )}
-              </>
-            ) : null}
-          </List.Section>
+                        onPress={async () => {
+                          const trackerAuth = getTrackerAuth('Kitsu');
+                          const revalidate = getTracker('Kitsu')?.revalidate;
+                          if (revalidate && trackerAuth) {
+                            try {
+                              const auth = await revalidate(trackerAuth.auth);
+                              setTracker('Kitsu', auth);
+                              showToast('Successfully refreshed Kitsu session');
+                            } catch {
+                              showToast(
+                                'Failed to refresh Kitsu session. Please log in again.',
+                              );
+                              removeTracker('Kitsu');
+                            }
+                          }
+                        }}
+                        theme={theme}
+                      />
+                    )}
+                </>
+              ) : null}
+            </List.Section>
+          </View>
 
           <ConfirmationDialog
             title={getString('common.logout')}
@@ -246,7 +255,7 @@ const TrackerScreen = ({ navigation }: TrackerSettingsScreenProps) => {
               credentialLoginTracker === 'Kitsu' ? 'Email' : 'Username'
             }
           />
-        </View>
+        </ScrollView>
       </Provider>
     </SafeAreaView>
   );
@@ -261,10 +270,15 @@ const styles = StyleSheet.create({
   screenPadding: {
     paddingVertical: 8,
   },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
+  },
   trackerLogo: {
     width: 32,
     height: 32,
     resizeMode: 'contain',
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.chip,
   },
 });

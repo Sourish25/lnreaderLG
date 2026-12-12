@@ -48,6 +48,7 @@ jest.mock('@hooks/persisted/useBackgroundTasks', () => ({
 }));
 
 jest.mock('@hooks/persisted', () => ({
+  useAppSettings: () => ({ ePaperOptimizations: false }),
   useTheme: () => ({
     error: '#ba1a1a',
     onPrimary: '#ffffff',

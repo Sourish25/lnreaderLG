@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Color from 'color';
 
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
@@ -22,12 +22,14 @@ export const Banner: React.FC<Props> = ({
   backgroundColor: backgroundColorProp,
   textColor: textColorProp,
 }) => {
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 600;
   const accent = backgroundColorProp ?? theme.primary ?? '#2563EB';
   const { backgroundColor, borderColor, textColor } = useMemo(() => {
     const surfaceBase = Color(theme.background ?? theme.surface ?? '#FFFFFF');
     const accentColor = Color(accent);
     const tintedFill = surfaceBase.mix(accentColor, theme.isDark ? 0.22 : 0.12);
-    const hasAccessibleContrast = tintedFill.contrast(accentColor) >= 3.2;
+    const hasAccessibleContrast = tintedFill.contrast(accentColor) >= 4.5;
 
     if (hasAccessibleContrast) {
       return {
@@ -52,7 +54,18 @@ export const Banner: React.FC<Props> = ({
   ]);
 
   return (
-    <View style={[{ backgroundColor, borderColor }, styles.container]}>
+    <View
+      style={[
+        { backgroundColor, borderColor },
+        styles.container,
+        isTablet && {
+          alignSelf: 'center',
+          marginHorizontal: 0,
+          maxWidth: 760,
+          width: Math.min(width - 28, 760),
+        },
+      ]}
+    >
       {icon ? (
         <MaterialCommunityIcons
           name={icon}

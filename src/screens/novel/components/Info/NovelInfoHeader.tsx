@@ -336,11 +336,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    minHeight: 48,
     paddingRight: 12,
     paddingVertical: 8,
   },
   bottomsheetContainer: {
+    alignSelf: 'center',
     gap: 12,
+    maxWidth: 840,
+    width: '100%',
   },
   chapters: {
     fontSize: 14,

@@ -6,6 +6,8 @@ import {
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import { NovelCoverImage } from '@components';
+import { useAppSettings } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import AnimatedHeight from './AnimatedHeight';
 import type { ThemeColors } from '@theme/types';
 import type { NovelWithGenres } from '@database/queries/StatsQueries';
@@ -35,20 +37,25 @@ const PluginSection: React.FC<PluginSectionProps> = ({
 }) => {
   const [expanded, setExpanded] = useRecyclingState(false);
   const adaptiveRender = useAdaptiveRender();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const pluginNovels = useMemo(
     () => novels.filter(n => n.pluginId === pluginId),
     [novels, pluginId],
   );
 
   return (
-    <View>
+    <View style={styles.container}>
       <Pressable
         onPress={() => setExpanded(e => !e)}
         accessibilityRole="button"
         android_ripple={{ color: theme.rippleColor }}
         style={({ pressed }) => [
           styles.header,
-          { borderBottomColor: theme.outlineVariant },
+          { borderBottomColor: tokens.inkHairline },
           pressed && { opacity: 0.7 },
         ]}
       >
@@ -88,7 +95,7 @@ const PluginSection: React.FC<PluginSectionProps> = ({
                 requestInit={undefined}
                 theme={theme}
                 iconSize={18}
-                style={styles.novelCover}
+                style={[styles.novelCover, { borderColor: tokens.inkHairline }]}
                 contentFit="cover"
               />
               <Text
@@ -111,13 +118,18 @@ const PluginSection: React.FC<PluginSectionProps> = ({
 };
 
 const styles = StyleSheet.create({
+  container: {
+    alignSelf: 'center',
+    maxWidth: 880,
+    width: '100%',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 52,
     paddingHorizontal: 16,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   name: { fontSize: 14, fontWeight: '600', flex: 1 },
   headerRight: { flexDirection: 'row', alignItems: 'center' },
@@ -133,7 +145,8 @@ const styles = StyleSheet.create({
   novelCover: {
     width: 40,
     aspectRatio: 2 / 3,
-    borderRadius: 6,
+    borderRadius: FOLIO_RADII.chip,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   novelName: { flex: 1, fontSize: 14 },
 });

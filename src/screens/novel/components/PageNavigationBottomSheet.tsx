@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { StyleSheet, View, Pressable, Text } from 'react-native';
 import {
   LegendList,
@@ -10,6 +10,8 @@ import color from 'color';
 import BottomSheet, {
   BottomSheetRef,
 } from '@components/BottomSheet/BottomSheet';
+import { useAppSettings } from '@hooks/persisted';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 
 interface PageNavigationBottomSheetProps {
@@ -28,6 +30,11 @@ export default function PageNavigationBottomSheet({
   openPage,
 }: PageNavigationBottomSheetProps) {
   const listRef = useRef<LegendListRef>(null);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
 
   const renderItem = ({ item, index }: LegendListRenderItemProps<string>) => {
     const isSelected = index === pageIndex;
@@ -36,16 +43,16 @@ export default function PageNavigationBottomSheet({
         style={[
           styles.pageItemContainer,
           isSelected && {
-            backgroundColor: theme.isDark
-              ? color(theme.primary).alpha(0.2).string()
-              : color(theme.primaryContainer).alpha(0.5).string(),
+            backgroundColor: tokens.activePillTop,
           },
         ]}
       >
         <Pressable
           android_ripple={{
             color: isSelected
-              ? color(theme.primary).alpha(0.2).string()
+              ? color(theme.onSecondaryContainer ?? theme.primary)
+                  .alpha(0.2)
+                  .string()
               : theme.rippleColor,
           }}
           style={styles.pageItem}
@@ -59,7 +66,9 @@ export default function PageNavigationBottomSheet({
               style={[
                 styles.pageText,
                 {
-                  color: isSelected ? theme.primary : theme.onSurfaceVariant,
+                  color: isSelected
+                    ? theme.onSecondaryContainer
+                    : theme.onSurfaceVariant,
                 },
               ]}
             >
@@ -95,8 +104,11 @@ export default function PageNavigationBottomSheet({
 
 const styles = StyleSheet.create({
   contentContainer: {
+    alignSelf: 'center',
     flex: 1,
     maxHeight: 400,
+    maxWidth: 640,
+    width: '100%',
   },
   listContent: {
     paddingBottom: 8,
@@ -120,9 +132,4 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   pageText: {},
-  selectedIndicator: {
-    borderRadius: 2,
-    height: 20,
-    width: 3,
-  },
 });

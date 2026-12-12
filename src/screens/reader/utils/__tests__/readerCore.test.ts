@@ -63,6 +63,7 @@ const loadReader = async ({
   const scrollCalls: number[] = [];
   const listenerCount = { value: 0 };
   const errors: unknown[] = [];
+  let onPost: ((event: Posted) => void) | undefined;
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('error', error => errors.push(error));
   virtualConsole.on('jsdomError', error => errors.push(error));
@@ -103,7 +104,11 @@ const loadReader = async ({
       beforeParse(window) {
         const win = window as any;
         win.ReactNativeWebView = {
-          postMessage: (message: string) => posted.push(JSON.parse(message)),
+          postMessage: (message: string) => {
+            const event = JSON.parse(message) as Posted;
+            posted.push(event);
+            onPost?.(event);
+          },
         };
         win.ResizeObserver = class {
           observe() {}
@@ -160,7 +165,21 @@ const loadReader = async ({
   );
 
   const window = dom.window as unknown as ReaderWindow;
-  await settle(window);
+  await new Promise<void>(resolve => {
+    const deadline = Date.now() + 1500;
+    const check = () => {
+      const ready = pageReader
+        ? (window.pageReader?.totalPages?.val ?? 0) > 0
+        : scrollCalls.length > 0;
+      if (ready || Date.now() >= deadline) {
+        resolve();
+        return;
+      }
+      window.setTimeout(check, 10);
+    };
+    check();
+  });
+  await settle(window, 10);
 
   const setChapter = async (
     id: number,
@@ -168,6 +187,32 @@ const loadReader = async ({
     html: string,
     nextChapterScreenVisible = false,
   ) => {
+    const startIndex = posted.length;
+    const isChapterSettled = (event: Posted) =>
+      (event.type === 'chapter-shown' ||
+        event.type === 'chapter-swap-failed') &&
+      event.chapterId === id;
+
+    let done = () => {};
+    const waitForChapter = new Promise<void>(resolve => {
+      let settled = false;
+      const timer = window.setTimeout(() => done(), 1500);
+      done = () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        window.clearTimeout(timer);
+        onPost = undefined;
+        resolve();
+      };
+      onPost = event => {
+        if (isChapterSettled(event)) {
+          done();
+        }
+      };
+    });
+
     window.reader.setChapter({
       chapter: makeChapter(id, progress),
       novel: { id: 1, name: 'Novel' },
@@ -175,7 +220,11 @@ const loadReader = async ({
       strings: { ...strings, finished: `Finished: Chapter ${id}` },
       nextChapterScreenVisible,
     });
-    await settle(window);
+
+    if (posted.slice(startIndex).some(isChapterSettled)) {
+      done();
+    }
+    await waitForChapter;
   };
 
   return {

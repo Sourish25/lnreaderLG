@@ -22,6 +22,7 @@ const theme = {
 };
 
 jest.mock('@hooks/persisted', () => ({
+  useAppSettings: () => ({ ePaperOptimizations: false }),
   useTheme: () => theme,
 }));
 

@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconButton } from 'react-native-paper';
 
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import {
   getAniListScoreFormatting,
@@ -48,7 +48,11 @@ export const TrackedItemCard: React.FC<TrackedItemCardProps> = ({
   icon,
 }) => {
   const theme = useTheme();
-  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const borderColor = tokens.inkHairline;
 
   const renderScore = useCallback(() => {
@@ -97,7 +101,7 @@ export const TrackedItemCard: React.FC<TrackedItemCardProps> = ({
         <Image source={icon} style={styles.trackerIcon} fadeDuration={0} />
         <View style={styles.listItemContainer}>
           <Text
-            style={[{ color: theme.onSurfaceVariant }, styles.listItem]}
+            style={[{ color: theme.onSurface }, styles.listItem]}
             numberOfLines={2}
           >
             {trackItem.title}
@@ -106,6 +110,7 @@ export const TrackedItemCard: React.FC<TrackedItemCardProps> = ({
             icon="close"
             iconColor={theme.onSurfaceVariant}
             size={21}
+            style={styles.untrackButton}
             onPress={onUntrack}
           />
         </View>
@@ -150,10 +155,11 @@ const styles = StyleSheet.create({
     margin: 16,
   },
   addCardPressableContainer: {
-    borderRadius: 4,
+    borderRadius: FOLIO_RADII.button,
     flex: 1,
     flexDirection: 'row',
     marginHorizontal: 16,
+    minHeight: 44,
     overflow: 'hidden',
   },
   addTrackingText: {
@@ -175,23 +181,22 @@ const styles = StyleSheet.create({
   },
   listItemContainer: {
     alignItems: 'center',
-    borderTopRightRadius: 4,
     flex: 1,
     flexDirection: 'row',
   },
   listItemLeft: {
-    borderBottomLeftRadius: 4,
     borderRightWidth: 1,
     flex: 1,
   },
   listItemRight: {
-    borderBottomRightRadius: 4,
     borderLeftWidth: 1,
     flex: 1,
   },
   rippleContainer: {
     alignItems: 'center',
     flex: 1,
+    justifyContent: 'center',
+    minHeight: 44,
     paddingVertical: 8,
   },
   titleContainer: {
@@ -208,5 +213,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     height: 40,
     width: 40,
+  },
+  untrackButton: {
+    borderRadius: 22,
+    height: 44,
+    width: 44,
   },
 });

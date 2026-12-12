@@ -1,5 +1,5 @@
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { FAB } from 'react-native-paper';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
@@ -18,6 +18,7 @@ import {
 } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 import SettingsReaderWebView from './components/SettingsReaderWebView';
 import DisplayTab from './tabs/DisplayTab';
@@ -61,7 +62,13 @@ const SettingsReaderScreen = () => {
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const [tabIndex, setTabIndex] = useState(0);
 
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+  const tabHeaderColor = theme.surfaceContainerLow ?? tokens.chromeElevated;
   const readerSettings = useChapterReaderSettings();
   const BOTTOM_SHEET_HEIGHT = screenHeight * 0.7;
   const readerBackgroundColor = readerSettings.theme;
@@ -96,8 +103,8 @@ const SettingsReaderScreen = () => {
         style={[
           styles.tabBar,
           {
-            backgroundColor: theme.surfaceContainerLow ?? theme.surface,
-            borderBottomColor: theme.outlineVariant,
+            backgroundColor: tabHeaderColor,
+            borderBottomColor: tokens.inkHairline,
           },
         ]}
         indicatorStyle={{ backgroundColor: theme.primary }}
@@ -107,12 +114,11 @@ const SettingsReaderScreen = () => {
       />
     ),
     [
-      theme.outlineVariant,
+      tabHeaderColor,
+      tokens.inkHairline,
       theme.onSurfaceVariant,
       theme.primary,
       theme.rippleColor,
-      theme.surface,
-      theme.surfaceContainerLow,
     ],
   );
 
@@ -128,17 +134,18 @@ const SettingsReaderScreen = () => {
         theme={theme}
       />
 
-      {/* Large Preview Area */}
       <View style={styles.previewContainer}>
         <SettingsReaderWebView />
       </View>
 
-      {/* Floating Action Button to Open Bottom Sheet */}
       <FAB
+        accessibilityLabel={getString('common.settings')}
         style={[
           styles.fab,
           {
             backgroundColor: theme.primary,
+            borderColor: tokens.activePillRim,
+            shadowColor: tokens.shadowColor,
             bottom,
             right,
           },
@@ -148,7 +155,6 @@ const SettingsReaderScreen = () => {
         onPress={openBottomSheet}
       />
 
-      {/* Bottom Sheet with Tabs */}
       <BottomSheet
         bottomSheetRef={bottomSheetRef}
         snapPoints={[BOTTOM_SHEET_HEIGHT]}
@@ -161,7 +167,7 @@ const SettingsReaderScreen = () => {
             renderTabBar={renderTabBar}
             renderScene={renderTabContent}
             onIndexChange={setTabIndex}
-            initialLayout={{ width: screenWidth }}
+            initialLayout={{ width: Math.min(screenWidth, 640) }}
             lazy
             animationEnabled={!reduceAppAnimations}
             swipeEnabled={false}
@@ -176,8 +182,11 @@ export default SettingsReaderScreen;
 
 const styles = StyleSheet.create({
   fab: {
-    position: 'absolute',
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
+    elevation: 6,
     margin: 16,
+    position: 'absolute',
   },
   bottomSheetContent: {
     flex: 1,
@@ -189,7 +198,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabBar: {
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     elevation: 0,
   },
 });

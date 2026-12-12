@@ -1,15 +1,16 @@
-import React, { memo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 
 import { NovelInfo } from '@database/types';
 import { useNavigation } from '@react-navigation/native';
 import { useBoolean } from '@hooks';
-import { ThemeColors } from '@theme/types';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
+import { FolioSurfaceTokens, ThemeColors } from '@theme/types';
 import { getString } from '@i18n/translations';
 import SetCategoryModal from '../SetCategoriesModal';
 import { NovelScreenProps } from '@navigators/types';
-import { useTrackedNovel, useTracker } from '@hooks/persisted';
+import { useAppSettings, useTrackedNovel, useTracker } from '@hooks/persisted';
 import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { MaterialDesignIconName } from '@type/icon';
 import { useNovelAction } from '@screens/novel/NovelContext';
@@ -26,38 +27,37 @@ const NButton = ({
   onLongPress,
   icon,
   label,
-  color,
+  isActive = false,
   theme,
+  tokens,
+  animationsEnabled,
 }: {
   onPress: () => void;
   onLongPress?: () => void;
   icon: MaterialDesignIconName;
   label: string;
-  color?: string;
+  isActive?: boolean;
   theme: ThemeColors;
+  tokens: FolioSurfaceTokens;
+  animationsEnabled: boolean;
 }) => {
-  const tokens = theme.folio;
-  const isActive = Boolean(color);
   const slotStyle = isActive
     ? {
-        backgroundColor:
-          tokens?.activePillTop ??
-          theme.secondaryContainer ??
-          'rgba(103, 80, 164, 0.14)',
-        borderColor: tokens?.activePillRim ?? color,
+        backgroundColor: tokens.activePillTop,
+        borderColor: tokens.activePillRim,
       }
     : {
-        backgroundColor:
-          tokens?.chromeSurface ??
-          theme.surfaceContainerHigh ??
-          'rgba(128, 128, 128, 0.08)',
-        borderColor: tokens?.inkHairline ?? 'rgba(128, 128, 128, 0.18)',
+        backgroundColor: tokens.chromeSurface,
+        borderColor: tokens.inkHairline,
       };
+  const contentColor = isActive
+    ? theme.onSecondaryContainer
+    : theme.onSurfaceVariant;
 
   return (
     <Animated.View
-      entering={ZoomIn.duration(150)}
-      exiting={ZoomOut.duration(150)}
+      entering={animationsEnabled ? ZoomIn.duration(150) : undefined}
+      exiting={animationsEnabled ? ZoomOut.duration(150) : undefined}
       collapsable={false}
       style={[styles.buttonContainer, slotStyle]}
     >
@@ -70,16 +70,12 @@ const NButton = ({
           pressed && styles.buttonPressed,
         ]}
       >
-        <MaterialCommunityIcons
-          name={icon}
-          color={color ?? theme.outline}
-          size={22}
-        />
+        <MaterialCommunityIcons name={icon} color={contentColor} size={22} />
         <Text
           numberOfLines={1}
           style={[
             styles.buttonLabel,
-            { color: color ?? theme.outline },
+            { color: contentColor },
             isActive && styles.buttonLabelActive,
           ]}
         >
@@ -106,13 +102,17 @@ const NovelScreenButtonGroup: React.FC<NovelScreenButtonGroupProps> = ({
 }) => {
   const { inLibrary, isLocal } = novel;
   const { navigate } = useNavigation<NovelScreenProps['navigation']>();
+  const { ePaperOptimizations = false, reduceAppAnimations = false } =
+    useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
+  const animationsEnabled = !reduceAppAnimations && !ePaperOptimizations;
   const { tracker } = useTracker();
   const { trackedNovel } = useTrackedNovel(novel.id);
   const setNovel = useNovelAction('setNovel');
   const { refetchLibrary } = useLibraryActions();
-
-  const followButtonColor = inLibrary ? theme.primary : theme.outline;
-  const trackerButtonColor = trackedNovel ? theme.primary : theme.outline;
 
   const handleOpenWebView = async () => {
     navigate('WebviewScreen', {
@@ -141,10 +141,11 @@ const NovelScreenButtonGroup: React.FC<NovelScreenButtonGroupProps> = ({
   } = useBoolean();
   const nextUpdateDialog = useBoolean();
 
+  const [todayLocalDay] = useState(() => toLocalDay(new Date()));
   const showNextUpdate = inLibrary && !isLocal;
   const fetchInterval = novel.fetchInterval ?? 0;
   const daysUntilUpdate = showNextUpdate
-    ? daysUntilNextUpdate(novel, toLocalDay(new Date()))
+    ? daysUntilNextUpdate(novel, todayLocalDay)
     : null;
   let nextUpdateLabel = getString('novelScreen.nextUpdate.notApplicable');
   if (daysUntilUpdate === 0) {
@@ -165,26 +166,32 @@ const NovelScreenButtonGroup: React.FC<NovelScreenButtonGroupProps> = ({
       <View style={styles.buttonGroupContainer}>
         <Button
           theme={theme}
+          tokens={tokens}
+          animationsEnabled={animationsEnabled}
           onPress={handleFollowNovel}
           onLongPress={showSetCategoryModal}
           icon={inLibrary ? 'heart' : 'heart-outline'}
           label={getString(
             inLibrary ? 'novelScreen.inLibaray' : 'novelScreen.addToLibaray',
           )}
-          color={followButtonColor}
+          isActive={Boolean(inLibrary)}
         />
         {showNextUpdate ? (
           <Button
             theme={theme}
+            tokens={tokens}
+            animationsEnabled={animationsEnabled}
             onPress={nextUpdateDialog.setTrue}
             icon="timer-sand-empty"
             label={nextUpdateLabel}
-            color={fetchInterval < 0 ? theme.primary : undefined}
+            isActive={fetchInterval < 0}
           />
         ) : null}
         {tracker ? (
           <Button
             theme={theme}
+            tokens={tokens}
+            animationsEnabled={animationsEnabled}
             onPress={handleTrackerSheet}
             icon={trackedNovel ? 'check' : 'sync'}
             label={
@@ -192,12 +199,14 @@ const NovelScreenButtonGroup: React.FC<NovelScreenButtonGroupProps> = ({
                 ? getString('novelScreen.tracked')
                 : getString('novelScreen.tracking')
             }
-            color={trackerButtonColor}
+            isActive={Boolean(trackedNovel)}
           />
         ) : null}
         {inLibrary && !isLocal ? (
           <Button
             theme={theme}
+            tokens={tokens}
+            animationsEnabled={animationsEnabled}
             onPress={handleMigrateNovel}
             icon="swap-vertical-variant"
             label={getString('novelScreen.migrate')}
@@ -206,6 +215,8 @@ const NovelScreenButtonGroup: React.FC<NovelScreenButtonGroupProps> = ({
         {!isLocal ? (
           <Button
             theme={theme}
+            tokens={tokens}
+            animationsEnabled={animationsEnabled}
             onPress={handleOpenWebView}
             icon="earth"
             label={'WebView'}
@@ -239,22 +250,26 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 44,
     paddingHorizontal: 4,
     paddingVertical: 10,
   },
   buttonContainer: {
-    borderRadius: 16,
+    borderRadius: FOLIO_RADII.button,
     borderWidth: 1,
     flex: 1,
     overflow: 'hidden',
   },
   buttonGroupContainer: {
+    alignSelf: 'center',
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'space-between',
-    marginHorizontal: 16,
+    maxWidth: 840,
     paddingBottom: 4,
+    paddingHorizontal: 16,
     paddingTop: 10,
+    width: '100%',
   },
   buttonLabel: {
     fontSize: 12,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { FOLIO_RADII } from '@theme/folioDesignSystem';
 import { ThemeColors } from '@theme/types';
 import { ActivityIndicator, StyleSheet, Text, View, Image } from 'react-native';
 import { TextInput } from 'react-native-paper';
@@ -411,7 +412,7 @@ export default function GoogleDriveModal({
 
 const styles = StyleSheet.create({
   avatar: {
-    borderRadius: 40,
+    borderRadius: FOLIO_RADII.pill,
     height: 40,
     width: 40,
   },
@@ -424,20 +425,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginVertical: 4,
   },
-  error: {
-    fontSize: 16,
-    marginTop: 8,
-  },
   footerContainer: {
     flexDirection: 'row-reverse',
     marginTop: 24,
   },
   loading: {
     marginVertical: 24,
-  },
-  loadingContent: {
-    borderRadius: 16,
-    width: '100%',
   },
   titleContainer: {
     alignItems: 'center',

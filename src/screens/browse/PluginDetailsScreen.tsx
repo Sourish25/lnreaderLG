@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -16,12 +16,14 @@ import {
   SafeAreaView,
 } from '@components';
 import {
+  useAppSettings,
   useInstalledPlugins,
   usePluginActions,
   useTheme,
 } from '@hooks/persisted';
 import { PluginDetailsScreenProps } from '@navigators/types';
 import { getString } from '@i18n/translations';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { getLocaleLanguageName } from '@utils/constants/languages';
 import { showToast } from '@utils/showToast';
 
@@ -33,6 +35,11 @@ const PluginDetailsScreen = ({
   route,
 }: PluginDetailsScreenProps) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const installedPlugins = useInstalledPlugins();
   const { uninstallPlugin } = usePluginActions();
   const [showUninstallDialog, setShowUninstallDialog] = useState(false);
@@ -101,7 +108,10 @@ const PluginDetailsScreen = ({
             source={{ uri: plugin.iconUrl }}
             style={[
               styles.heroIcon,
-              { backgroundColor: theme.surfaceContainerHigh ?? theme.surface },
+              {
+                backgroundColor: theme.surfaceContainerHigh ?? theme.surface,
+                borderColor: tokens.inkHairline,
+              },
             ]}
           />
           <Text style={[styles.pluginName, { color: theme.onSurface }]}>
@@ -112,13 +122,23 @@ const PluginDetailsScreen = ({
           </Text>
         </View>
 
-        <View style={styles.metadata}>
+        <View
+          style={[
+            styles.metadata,
+            {
+              backgroundColor: tokens.chromeSurface,
+              borderColor: tokens.inkHairline,
+            },
+          ]}
+        >
           <Metadata
             label={getString('aboutScreen.version')}
             value={plugin.version}
             theme={theme}
           />
-          <View style={[styles.divider, { backgroundColor: theme.outline }]} />
+          <View
+            style={[styles.divider, { backgroundColor: tokens.inkHairline }]}
+          />
           <Metadata
             label={getString('browseScreen.language')}
             value={getLocaleLanguageName(plugin.lang)}
@@ -129,12 +149,14 @@ const PluginDetailsScreen = ({
         <View style={styles.actions}>
           <Button
             mode="outlined"
+            contentStyle={styles.actionContent}
             style={styles.action}
             title={getString('browseScreen.uninstall')}
             onPress={() => setShowUninstallDialog(true)}
           />
           <Button
             mode="contained"
+            contentStyle={styles.actionContent}
             style={styles.action}
             title={getString('aboutScreen.website')}
             onPress={() =>
@@ -158,7 +180,7 @@ const PluginDetailsScreen = ({
             <View
               style={[
                 styles.settingsDivider,
-                { backgroundColor: theme.outline },
+                { backgroundColor: tokens.inkHairline },
               ]}
             />
             {settingsEntries.map(([key, setting]) => (
@@ -209,7 +231,11 @@ const Metadata = ({ label, theme, value }: MetadataProps) => (
 
 const styles = StyleSheet.create({
   action: {
+    borderRadius: FOLIO_RADII.button,
     flex: 1,
+  },
+  actionContent: {
+    minHeight: 44,
   },
   actions: {
     flexDirection: 'row',
@@ -217,12 +243,14 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   content: {
+    alignSelf: 'center',
+    maxWidth: 720,
     padding: 16,
     paddingBottom: 48,
+    width: '100%',
   },
   divider: {
     height: 44,
-    opacity: 0.5,
     width: StyleSheet.hairlineWidth,
   },
   hero: {
@@ -231,13 +259,18 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   heroIcon: {
-    borderRadius: 12,
+    borderRadius: FOLIO_RADII.button,
+    borderWidth: StyleSheet.hairlineWidth,
     height: 112,
     width: 112,
   },
   metadata: {
     alignItems: 'center',
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: 1,
     flexDirection: 'row',
+    paddingHorizontal: 12,
+    paddingVertical: 16,
   },
   metadataItem: {
     alignItems: 'center',
@@ -249,6 +282,7 @@ const styles = StyleSheet.create({
   },
   metadataValue: {
     fontSize: 16,
+    fontWeight: '600',
   },
   pluginId: {
     fontSize: 14,
@@ -263,7 +297,6 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     marginBottom: 12,
     marginTop: 28,
-    opacity: 0.5,
   },
   settingsLoading: {
     marginTop: 28,

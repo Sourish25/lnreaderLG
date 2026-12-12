@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Dimensions, FlatList, StyleSheet, Text, View } from 'react-native';
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 import { Dialog } from '@components/index';
@@ -34,6 +40,7 @@ const SetCategoryModal: React.FC<SetCategoryModalProps> = ({
   onSubmit,
 }) => {
   const theme = useTheme();
+  const { height } = useWindowDimensions();
   const { navigate } = useNavigation<NavigationProp<RootStackParamList>>();
   const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
   const [categories = [], setCategories] = useState<CCategory[]>();
@@ -63,7 +70,7 @@ const SetCategoryModal: React.FC<SetCategoryModalProps> = ({
       <Dialog.ScrollArea>
         <FlatList
           data={categories}
-          style={styles.categoryList}
+          style={{ maxHeight: height * 0.4 }}
           renderItem={({ item }) => (
             <Checkbox
               status={
@@ -124,9 +131,6 @@ const SetCategoryModal: React.FC<SetCategoryModalProps> = ({
 export default SetCategoryModal;
 
 const styles = StyleSheet.create({
-  categoryList: {
-    maxHeight: Dimensions.get('window').height * 0.4,
-  },
   emptyMessage: {
     paddingHorizontal: 24,
     paddingVertical: 16,

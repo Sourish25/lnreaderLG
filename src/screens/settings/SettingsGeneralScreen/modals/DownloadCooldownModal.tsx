@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput } from 'react-native';
 
 import { Dialog } from '@components';
@@ -6,6 +6,7 @@ import { useAppSettings } from '@hooks/persisted';
 import { DEFAULT_CHAPTER_DOWNLOAD_COOLDOWN_MS } from '@hooks/persisted/useSettings';
 import { getString } from '@i18n/translations';
 import { ThemeColors } from '@theme/types';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
 interface DownloadCooldownModalProps {
   visible: boolean;
@@ -45,7 +46,15 @@ const DownloadCooldownModal: React.FC<DownloadCooldownModalProps> = ({
   hideModal,
   theme,
 }) => {
-  const { chapterDownloadCooldownMs, setAppSettings } = useAppSettings();
+  const {
+    chapterDownloadCooldownMs,
+    ePaperOptimizations = false,
+    setAppSettings,
+  } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const currentMs =
     chapterDownloadCooldownMs ?? DEFAULT_CHAPTER_DOWNLOAD_COOLDOWN_MS;
   const [draft, setDraft] = useState(msToSeconds(currentMs));
@@ -96,7 +105,7 @@ const DownloadCooldownModal: React.FC<DownloadCooldownModalProps> = ({
           placeholderTextColor={theme.onSurfaceVariant}
           style={[
             styles.input,
-            { color: theme.onSurface, borderColor: theme.outline },
+            { color: theme.onSurface, borderColor: tokens.inkHairline },
           ]}
           autoFocus
         />
@@ -119,7 +128,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: FOLIO_RADII.chip,
     fontSize: 16,
   },
   warning: {

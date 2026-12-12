@@ -36,7 +36,7 @@ export interface SegmentedControlProps<T extends string = string> {
   showLabels?: boolean;
 }
 
-const TRACK_HEIGHT = 42;
+const TRACK_HEIGHT = 44;
 const TRACK_PADDING = 3;
 const THUMB_HEIGHT = TRACK_HEIGHT - TRACK_PADDING * 2;
 const THUMB_RADIUS = THUMB_HEIGHT / 2;
@@ -169,7 +169,7 @@ export function SegmentedControl<T extends string = string>({
                 style={[
                   styles.epaperThumb,
                   {
-                    backgroundColor: theme.secondaryContainer,
+                    backgroundColor: tokens.activePillTop,
                     borderColor: tokens.activePillRim,
                   },
                 ]}

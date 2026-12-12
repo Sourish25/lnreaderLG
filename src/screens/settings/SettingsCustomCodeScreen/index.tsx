@@ -1,5 +1,9 @@
 import { Appbar, Button, Dialog, SafeAreaView } from '@components';
-import { useChapterReaderSettings, useTheme } from '@hooks/persisted';
+import {
+  useAppSettings,
+  useChapterReaderSettings,
+  useTheme,
+} from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 import { CustomCodeSettingsScreenProps } from '@navigators/types';
 import Icon from '@react-native-vector-icons/material-design-icons';
@@ -7,6 +11,7 @@ import React from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import { ThemeColors } from '@theme/types';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import Snippet from './Components/Snippet';
 import ReplaceItemModal from './Modals/ReplaceItemModal';
 
@@ -31,6 +36,11 @@ const SectionHeader = ({ status, theme, title }: SectionHeaderProps) => (
 
 const SettingsCustomCode = ({ navigation }: CustomCodeSettingsScreenProps) => {
   const theme = useTheme();
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = React.useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const {
     codeSnippetsJS,
     codeSnippetsCSS,
@@ -124,96 +134,98 @@ const SettingsCustomCode = ({ navigation }: CustomCodeSettingsScreenProps) => {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={[styles.description, { color: theme.onSurfaceVariant }]}>
-          {getString('customCodeSettings.description')}
-        </Text>
+        <View style={styles.tabletColumn}>
+          <Text style={[styles.description, { color: theme.onSurfaceVariant }]}>
+            {getString('customCodeSettings.description')}
+          </Text>
 
-        <View style={styles.section}>
-          <SectionHeader
-            status={getString('customCodeSettings.ruleCount', {
-              count: totalRules,
-            })}
-            theme={theme}
-            title={getString('customCodeSettings.textRules')}
-          />
-          <ReplaceItemModal showReplace />
-          <ReplaceItemModal />
-        </View>
+          <View style={styles.section}>
+            <SectionHeader
+              status={getString('customCodeSettings.ruleCount', {
+                count: totalRules,
+              })}
+              theme={theme}
+              title={getString('customCodeSettings.textRules')}
+            />
+            <ReplaceItemModal showReplace />
+            <ReplaceItemModal />
+          </View>
 
-        <View
-          style={[styles.divider, { backgroundColor: theme.outlineVariant }]}
-        />
-
-        <View style={styles.section}>
-          <SectionHeader
-            status={
-              totalSnippets > 0
-                ? getString('customCodeSettings.activeSnippetCount', {
-                    count: activeSnippets,
-                    total: totalSnippets,
-                  })
-                : undefined
-            }
-            theme={theme}
-            title={getString('customCodeSettings.codeSnippets')}
+          <View
+            style={[styles.divider, { backgroundColor: tokens.inkHairline }]}
           />
 
-          {codeSnippetsCSS.map((snippet, index) => (
-            <Snippet
-              key={`css-${index}`}
-              toggle={toggleSnippet}
-              rename={handleRenameSnippet}
-              edit={handleEditSnippet}
-              delete={deleteSnippet}
-              index={index}
-              snippet={snippet}
+          <View style={styles.section}>
+            <SectionHeader
+              status={
+                totalSnippets > 0
+                  ? getString('customCodeSettings.activeSnippetCount', {
+                      count: activeSnippets,
+                      total: totalSnippets,
+                    })
+                  : undefined
+              }
+              theme={theme}
+              title={getString('customCodeSettings.codeSnippets')}
             />
-          ))}
-          {codeSnippetsJS.map((snippet, index) => (
-            <Snippet
-              key={`js-${index}`}
-              toggle={toggleSnippet}
-              rename={handleRenameSnippet}
-              edit={handleEditSnippet}
-              delete={deleteSnippet}
-              index={index}
-              snippet={snippet}
-            />
-          ))}
 
-          {totalSnippets === 0 ? (
-            <View style={styles.emptyState}>
-              <Icon
-                accessible={false}
-                name="code-tags"
-                size={24}
-                color={theme.onSurfaceVariant}
+            {codeSnippetsCSS.map((snippet, index) => (
+              <Snippet
+                key={`css-${index}`}
+                toggle={toggleSnippet}
+                rename={handleRenameSnippet}
+                edit={handleEditSnippet}
+                delete={deleteSnippet}
+                index={index}
+                snippet={snippet}
               />
-              <Text
-                style={[styles.emptyText, { color: theme.onSurfaceVariant }]}
-              >
-                {getString('customCodeSettings.noCodeSnippets')}
-              </Text>
-            </View>
-          ) : null}
+            ))}
+            {codeSnippetsJS.map((snippet, index) => (
+              <Snippet
+                key={`js-${index}`}
+                toggle={toggleSnippet}
+                rename={handleRenameSnippet}
+                edit={handleEditSnippet}
+                delete={deleteSnippet}
+                index={index}
+                snippet={snippet}
+              />
+            ))}
 
-          <View style={styles.snippetActions}>
-            <Button
-              icon="plus"
-              mode="outlined"
-              onPress={() => handleEditSnippet(-1, false)}
-              style={styles.snippetButton}
-            >
-              CSS
-            </Button>
-            <Button
-              icon="plus"
-              mode="outlined"
-              onPress={() => handleEditSnippet(-1, true)}
-              style={styles.snippetButton}
-            >
-              JavaScript
-            </Button>
+            {totalSnippets === 0 ? (
+              <View style={styles.emptyState}>
+                <Icon
+                  accessible={false}
+                  name="code-tags"
+                  size={24}
+                  color={theme.onSurfaceVariant}
+                />
+                <Text
+                  style={[styles.emptyText, { color: theme.onSurfaceVariant }]}
+                >
+                  {getString('customCodeSettings.noCodeSnippets')}
+                </Text>
+              </View>
+            ) : null}
+
+            <View style={styles.snippetActions}>
+              <Button
+                icon="plus"
+                mode="outlined"
+                onPress={() => handleEditSnippet(-1, false)}
+                style={styles.snippetButton}
+              >
+                CSS
+              </Button>
+              <Button
+                icon="plus"
+                mode="outlined"
+                onPress={() => handleEditSnippet(-1, true)}
+                style={styles.snippetButton}
+              >
+                JavaScript
+              </Button>
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -257,6 +269,11 @@ export default SettingsCustomCode;
 const styles = StyleSheet.create({
   content: {
     paddingBottom: 40,
+  },
+  tabletColumn: {
+    alignSelf: 'center',
+    maxWidth: 760,
+    width: '100%',
   },
   description: {
     fontSize: 14,

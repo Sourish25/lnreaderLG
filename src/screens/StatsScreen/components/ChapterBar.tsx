@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-import { useTheme } from '@hooks/persisted';
+import { useAppSettings, useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 
@@ -17,7 +17,11 @@ export const ChapterBar: React.FC<ChapterBarProps> = ({
   downloaded,
 }) => {
   const theme = useTheme();
-  const tokens = useMemo(() => getFolioTokens(theme ?? {}), [theme]);
+  const { ePaperOptimizations = false } = useAppSettings();
+  const tokens = useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const readPercent = total > 0 ? Math.min(read / total, 1) : 0;
   const downloadedPercent = total > 0 ? Math.min(downloaded / total, 1) : 0;
 
@@ -152,7 +156,7 @@ const styles = StyleSheet.create({
   dot: {
     width: 8,
     height: 8,
-    borderRadius: 3,
+    borderRadius: FOLIO_RADII.pill,
   },
   label: {
     fontSize: 12,

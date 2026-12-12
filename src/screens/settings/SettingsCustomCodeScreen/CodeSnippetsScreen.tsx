@@ -7,6 +7,7 @@ import {
 import { StyleSheet, useWindowDimensions } from 'react-native';
 
 import { Appbar, IconButtonV2, SafeAreaView, TopTabBar } from '@components';
+import { getFolioTokens } from '@theme/folioDesignSystem';
 import {
   useAppSettings,
   useChapterReaderSettings,
@@ -38,7 +39,12 @@ const CodeSnippetsScreen: React.FC<CodeSnippetsScreenProps> = ({
   const isJS = route?.params?.isJS;
   const language = isJS === false ? 'css' : 'js';
   const theme = useTheme();
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { reduceAppAnimations = false, ePaperOptimizations = false } =
+    useAppSettings();
+  const tokens = React.useMemo(
+    () => getFolioTokens(theme ?? {}, ePaperOptimizations),
+    [theme, ePaperOptimizations],
+  );
   const { codeSnippetsCSS, codeSnippetsJS } = useChapterReaderSettings();
   const snippetName =
     snippetIndex !== undefined && snippetIndex >= 0
@@ -91,22 +97,22 @@ const CodeSnippetsScreen: React.FC<CodeSnippetsScreenProps> = ({
         style={[
           {
             backgroundColor: theme.surface,
-            borderBottomColor: theme.outlineVariant,
+            borderBottomColor: tokens.inkHairline,
           },
           styles.tabBar,
         ]}
         tabStyle={styles.flex}
         gap={8}
-        inactiveColor={theme.secondary}
+        inactiveColor={theme.onSurfaceVariant}
         activeColor={theme.primary}
         android_ripple={{ color: theme.rippleColor, foreground: true }}
       />
     ),
     [
-      theme.outlineVariant,
+      tokens.inkHairline,
+      theme.onSurfaceVariant,
       theme.primary,
       theme.rippleColor,
-      theme.secondary,
       theme.surface,
     ],
   );
@@ -189,7 +195,7 @@ const styles = StyleSheet.create({
     marginStart: 8,
   },
   tabBar: {
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     elevation: 0,
     marginBottom: -8,
   },

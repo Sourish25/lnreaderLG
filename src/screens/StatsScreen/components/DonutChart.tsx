@@ -180,7 +180,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
     const angle = (entry.value / total) * 360;
     segments.push({
       key: entry.key,
-      color: colors[entry.key] || theme.outline,
+      color: colors[entry.key] || theme.onSurfaceVariant,
       startAngle: cursor,
       endAngle: cursor + Math.min(angle, 359.999),
     });

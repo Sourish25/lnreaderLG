@@ -157,7 +157,7 @@ const SnippetEditor = React.forwardRef<SnippetEditorHandle, SnippetEditorProps>(
               name="code-braces"
               color={
                 highlightMode === 'off'
-                  ? theme.outline
+                  ? theme.onSurfaceVariant
                   : highlightMode === 'on'
                     ? theme.primary
                     : theme.secondary
@@ -249,11 +249,5 @@ const styles = StyleSheet.create({
   scrollContainer: {
     flex: 1,
     paddingHorizontal: 2,
-  },
-  scrollContent: {},
-  button: {
-    marginHorizontal: 8,
-    flexBasis: '40%',
-    flex: 1,
   },
 });

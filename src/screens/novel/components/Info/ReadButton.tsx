@@ -28,7 +28,7 @@ const ReadButton = ({
 
   if (!useFabForContinueReading) {
     return targetChapter ? (
-      <Animated.View entering={ZoomIn.duration(150)}>
+      <Animated.View entering={ZoomIn.duration(150)} style={styles.container}>
         <Button
           title={
             lastRead
@@ -37,7 +37,6 @@ const ReadButton = ({
                   name: targetChapter.name,
                 })
           }
-          style={styles.margin}
           onPress={navigateToTargetChapter}
           mode="contained"
         />
@@ -51,5 +50,10 @@ const ReadButton = ({
 export default ReadButton;
 
 const styles = StyleSheet.create({
-  margin: { margin: 16 },
+  container: {
+    alignSelf: 'center',
+    maxWidth: 840,
+    padding: 16,
+    width: '100%',
+  },
 });

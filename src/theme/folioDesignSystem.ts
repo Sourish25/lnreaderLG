@@ -64,6 +64,51 @@ export function colorToRgbaTuple(
   ];
 }
 
+function compositeOverColor(
+  fg: ReturnType<typeof Color>,
+  bg: ReturnType<typeof Color>,
+): ReturnType<typeof Color> {
+  const a = Number.isFinite(fg.alpha()) ? fg.alpha() : 1;
+  if (a >= 0.999) {
+    return fg.rgb();
+  }
+  return Color.rgb(
+    fg.red() * a + bg.red() * (1 - a),
+    fg.green() * a + bg.green() * (1 - a),
+    fg.blue() * a + bg.blue() * (1 - a),
+  );
+}
+
+function minContrastAgainst(
+  fill: ReturnType<typeof Color>,
+  backdrop: ReturnType<typeof Color>,
+  fgTargets: ReturnType<typeof Color>[],
+): number {
+  const resolved = compositeOverColor(fill, backdrop);
+  return Math.min(...fgTargets.map(fg => resolved.contrast(fg)));
+}
+
+function ensurePillFillContrast(
+  candidate: ReturnType<typeof Color>,
+  backdrop: ReturnType<typeof Color>,
+  fgTargets: ReturnType<typeof Color>[],
+  fallbackTarget: ReturnType<typeof Color>,
+  minRatio = 4.6,
+): ReturnType<typeof Color> {
+  if (minContrastAgainst(candidate, backdrop, fgTargets) >= minRatio) {
+    return candidate;
+  }
+  const alpha = Number.isFinite(candidate.alpha()) ? candidate.alpha() : 1;
+  const opaque = candidate.alpha(1);
+  for (let step = 0.05; step <= 1.001; step += 0.05) {
+    const mixed = opaque.mix(fallbackTarget, Math.min(step, 1)).alpha(alpha);
+    if (minContrastAgainst(mixed, backdrop, fgTargets) >= minRatio) {
+      return mixed;
+    }
+  }
+  return fallbackTarget.alpha(1);
+}
+
 export function computeFolioTokens(
   colors: Partial<ThemeColors>,
   options?: { ePaper?: boolean; isAmoled?: boolean },
@@ -75,22 +120,29 @@ export function computeFolioTokens(
   const surface = safeColor(colors.surface, isDark ? '#141519' : '#FAF9FC');
   const onSurface = safeColor(colors.onSurface, isDark ? '#E4E2E6' : '#1B1B1F');
   const primary = safeColor(colors.primary, isDark ? '#B1C5FF' : '#0057CE');
-  const primaryContainer = safeColor(
-    colors.primaryContainer,
-    isDark ? '#00419E' : '#DAE2FF',
-  );
   const secondaryContainer = safeColor(
     colors.secondaryContainer,
     isDark ? '#404659' : '#DCE2F9',
+  );
+  const onSecondaryContainer = safeColor(
+    colors.onSecondaryContainer,
+    isDark ? '#E4E2E6' : '#1B1B1F',
   );
   const outlineVariant = safeColor(
     colors.outlineVariant,
     isDark ? '#44464F' : '#C5C6D0',
   );
+  const pillTextTargets = [onSecondaryContainer, onSurface];
 
   if (ePaper) {
     const flatBg = surface.hex();
     const flatBorder = onSurface.alpha(0.3).rgb().string();
+    const ePaperPill = ensurePillFillContrast(
+      secondaryContainer,
+      surface,
+      pillTextTargets,
+      isDark ? Color('#000000') : Color('#FFFFFF'),
+    ).hex();
     return {
       chromeSurface: flatBg,
       chromeElevated: flatBg,
@@ -99,8 +151,8 @@ export function computeFolioTokens(
       rimTop: flatBorder,
       rimMid: flatBorder,
       rimBottom: flatBorder,
-      activePillTop: secondaryContainer.hex(),
-      activePillBottom: secondaryContainer.hex(),
+      activePillTop: ePaperPill,
+      activePillBottom: ePaperPill,
       activePillRim: onSurface.alpha(0.45).rgb().string(),
       inkHairline: flatBorder,
       accentGlow: primary.alpha(0.08).rgb().string(),
@@ -110,6 +162,12 @@ export function computeFolioTokens(
 
   if (isDark) {
     const baseDark = isAmoled ? Color('#090B10') : surface;
+    const darkAnchor =
+      baseDark.luminosity() < 0.04 ? baseDark : Color('#090B10');
+    const rawPillTop = secondaryContainer
+      .mix(Color('#FFFFFF'), 0.06)
+      .alpha(0.92);
+    const rawPillBottom = secondaryContainer.mix(baseDark, 0.1).alpha(0.95);
     return {
       chromeSurface: baseDark
         .mix(primary, isAmoled ? 0.05 : 0.07)
@@ -136,12 +194,22 @@ export function computeFolioTokens(
         .string(),
       rimMid: Color('#FFFFFF').alpha(0.07).rgb().string(),
       rimBottom: Color('#000000').alpha(0.55).rgb().string(),
-      activePillTop: primaryContainer
-        .mix(primary, 0.18)
-        .alpha(0.88)
+      activePillTop: ensurePillFillContrast(
+        rawPillTop,
+        surface,
+        pillTextTargets,
+        darkAnchor,
+      )
         .rgb()
         .string(),
-      activePillBottom: secondaryContainer.alpha(0.92).rgb().string(),
+      activePillBottom: ensurePillFillContrast(
+        rawPillBottom,
+        surface,
+        pillTextTargets,
+        darkAnchor,
+      )
+        .rgb()
+        .string(),
       activePillRim: primary
         .mix(Color('#FFFFFF'), 0.3)
         .alpha(0.42)
@@ -153,6 +221,8 @@ export function computeFolioTokens(
     };
   }
 
+  const rawLightTop = secondaryContainer.mix(Color('#FFFFFF'), 0.25);
+  const rawLightBottom = secondaryContainer.mix(primary, 0.08);
   return {
     chromeSurface: surface.mix(primary, 0.04).alpha(0.92).rgb().string(),
     chromeElevated: surface
@@ -171,11 +241,22 @@ export function computeFolioTokens(
     rimTop: Color('#FFFFFF').mix(primary, 0.1).alpha(0.92).rgb().string(),
     rimMid: outlineVariant.alpha(0.32).rgb().string(),
     rimBottom: onSurface.alpha(0.11).rgb().string(),
-    activePillTop: secondaryContainer
-      .mix(Color('#FFFFFF'), 0.25)
+    activePillTop: ensurePillFillContrast(
+      rawLightTop,
+      surface,
+      pillTextTargets,
+      Color('#FFFFFF'),
+    )
       .rgb()
       .string(),
-    activePillBottom: secondaryContainer.mix(primary, 0.08).rgb().string(),
+    activePillBottom: ensurePillFillContrast(
+      rawLightBottom,
+      surface,
+      pillTextTargets,
+      Color('#FFFFFF'),
+    )
+      .rgb()
+      .string(),
     activePillRim: primary
       .mix(Color('#FFFFFF'), 0.35)
       .alpha(0.28)
@@ -197,32 +278,70 @@ export function getFolioTokens(
   return computeFolioTokens(theme, { ePaper });
 }
 
-/** Soft translucent accent pill fill + hairline rim paired with `theme.primary` text. */
+/** Soft translucent accent pill fill + hairline rim paired with accessible accent text. */
 export function getFolioAccentPillColors(
   theme: Partial<ThemeColors>,
   ePaper = false,
 ): {
   backgroundColor: string;
   borderColor: string;
+  textColor: string;
 } {
   const isDark = Boolean(theme.isDark);
-  const surfaceBase = safeColor(theme.surface, isDark ? '#141519' : '#FAF9FC');
+  const surfaceBase = safeColor(
+    theme.surface ?? theme.background,
+    isDark ? '#141519' : '#FAF9FC',
+  );
+  const backdropBase = safeColor(
+    theme.background ?? theme.surface,
+    isDark ? '#141519' : '#FAF9FC',
+  );
   const primary = safeColor(theme.primary, isDark ? '#B1C5FF' : '#0057CE');
-  if (ePaper) {
-    return {
-      backgroundColor: surfaceBase.hex(),
-      borderColor: primary.alpha(0.45).rgb().string(),
-    };
+  const contrastTarget = isDark ? Color('#000000') : Color('#FFFFFF');
+  const textTarget = isDark ? Color('#FFFFFF') : Color('#000000');
+
+  let bgColor = ePaper
+    ? surfaceBase
+    : surfaceBase
+        .mix(primary, isDark ? 0.18 : 0.11)
+        .alpha(isDark ? 0.92 : 0.94);
+
+  if (
+    !ePaper &&
+    compositeOverColor(bgColor, backdropBase).contrast(primary) < 4.55
+  ) {
+    for (let step = 0.1; step <= 1.001; step += 0.1) {
+      const candidate = surfaceBase
+        .mix(contrastTarget, Math.min(step, 1))
+        .mix(primary, isDark ? 0.08 : 0.05)
+        .alpha(isDark ? 0.95 : 0.96);
+      bgColor = candidate;
+      if (
+        compositeOverColor(candidate, backdropBase).contrast(primary) >= 4.55
+      ) {
+        break;
+      }
+    }
   }
+
+  const resolvedBg = compositeOverColor(bgColor, backdropBase);
+  let textColor = primary;
+  if (resolvedBg.contrast(textColor) < 4.55) {
+    for (let step = 0.05; step <= 1.001; step += 0.05) {
+      const candidateText = primary.mix(textTarget, Math.min(step, 1));
+      if (resolvedBg.contrast(candidateText) >= 4.6) {
+        textColor = candidateText;
+        break;
+      }
+    }
+  }
+
   return {
-    backgroundColor: surfaceBase
-      .mix(primary, isDark ? 0.18 : 0.11)
-      .alpha(isDark ? 0.92 : 0.94)
-      .rgb()
-      .string(),
+    backgroundColor: ePaper ? bgColor.hex() : bgColor.rgb().string(),
     borderColor: primary
-      .alpha(isDark ? 0.36 : 0.24)
+      .alpha(ePaper ? 0.45 : isDark ? 0.36 : 0.24)
       .rgb()
       .string(),
+    textColor: textColor.hex(),
   };
 }

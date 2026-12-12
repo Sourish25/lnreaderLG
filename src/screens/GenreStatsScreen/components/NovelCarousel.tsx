@@ -115,6 +115,7 @@ const styles = StyleSheet.create({
   },
   seeAllCard: {
     width: 80,
+    minHeight: 44,
     marginRight: 16,
     justifyContent: 'center',
     alignItems: 'center',

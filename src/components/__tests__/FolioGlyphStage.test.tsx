@@ -1,7 +1,8 @@
 import { Fragment } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
-import { fireEvent, render, screen } from '@test-utils';
+import { act, fireEvent, render, screen } from '@test-utils';
 import { Skia } from 'react-native-skia';
 import {
   adoptTexture,
@@ -41,8 +42,19 @@ const mockTheme = {
 let mockEPaperEnabled = false;
 const mockDevice = jest.fn();
 
+jest.mock('@react-navigation/native', () => ({
+  useFocusEffect: jest.fn(),
+  useIsFocused: () => true,
+  useNavigation: () => ({ navigate: jest.fn(), setOptions: jest.fn() }),
+  useRoute: () => ({ params: {} }),
+}));
+
 jest.mock('@hooks/persisted', () => ({
   useTheme: () => mockTheme,
+  useAppSettings: () => ({
+    reduceAppAnimations: false,
+    ePaperOptimizations: mockEPaperEnabled,
+  }),
 }));
 
 jest.mock('@hooks/persisted/useSettings', () => ({
@@ -152,6 +164,54 @@ describe('FolioGlyphStage and WebGPU glyph pipeline', () => {
     });
 
     expect(onPipelineReady).not.toHaveBeenCalled();
+  });
+
+  it('pauses requestAnimationFrame when inactive or backgrounded and resumes when active', () => {
+    let appStateHandler: ((state: AppStateStatus) => void) | undefined;
+    AppState.currentState = 'active';
+    const appStateSpy = jest
+      .spyOn(AppState, 'addEventListener')
+      .mockImplementation((_event, handler) => {
+        appStateHandler = handler;
+        return { remove: jest.fn() };
+      });
+    const rafSpy = jest
+      .spyOn(globalThis, 'requestAnimationFrame')
+      .mockImplementation(() => 101);
+    const cafSpy = jest
+      .spyOn(globalThis, 'cancelAnimationFrame')
+      .mockImplementation(() => {});
+
+    try {
+      const { rerender } = render(
+        <FolioGlyphStage
+          theme={mockTheme}
+          active={false}
+          testID="folio-stage"
+        />,
+        { wrapper: Fragment },
+      );
+
+      fireEvent(screen.getByTestId('folio-stage'), 'layout', {
+        nativeEvent: { layout: { width: 320, height: 140 } },
+      });
+      expect(rafSpy).not.toHaveBeenCalled();
+
+      rerender(
+        <FolioGlyphStage theme={mockTheme} active testID="folio-stage" />,
+      );
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+
+      act(() => appStateHandler?.('background'));
+      expect(cafSpy).toHaveBeenCalledWith(101);
+
+      act(() => appStateHandler?.('active'));
+      expect(rafSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      appStateSpy.mockRestore();
+      rafSpy.mockRestore();
+      cafSpy.mockRestore();
+    }
   });
 
   it('builds Paragraph atlas and renders instanced WGSL pass when WebGPU is ready', () => {

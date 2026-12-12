@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
+import {
+  I18nManager,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Badge, Text } from 'react-native-paper';
 import { LinearGradient, RoundedRect, vec } from 'react-native-skia';
@@ -46,6 +52,8 @@ function CustomBottomTabBar({
   showLabelsInNav,
   renderIcon,
 }: CustomBottomTabBarProps) {
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 600;
   const { reduceAppAnimations = false, ePaperOptimizations = false } =
     useAppSettings();
   const instant = reduceAppAnimations || ePaperOptimizations;
@@ -167,7 +175,11 @@ function CustomBottomTabBar({
         focusProgress={dockGlow}
         onDimensionsChange={handleDimensionsChange}
         renderSkiaOverlay={renderSkiaPill}
-        style={[styles.dockOuter, { height: dockHeight }]}
+        style={[
+          styles.dockOuter,
+          isTablet && styles.dockTablet,
+          { height: dockHeight },
+        ]}
         contentStyle={styles.dockInner}
       >
         {state.routes.map((route, index) => {
@@ -219,7 +231,7 @@ function CustomBottomTabBar({
                   style={[
                     styles.epaperIndicator,
                     {
-                      backgroundColor: theme.secondaryContainer,
+                      backgroundColor: tokens.activePillTop,
                       borderColor: tokens.activePillRim,
                     },
                   ]}
@@ -291,8 +303,12 @@ const styles = StyleSheet.create({
   dockOuter: {
     width: '100%',
   },
+  dockTablet: {
+    alignSelf: 'center',
+    maxWidth: 580,
+  },
   epaperIndicator: {
-    borderRadius: 999,
+    borderRadius: FOLIO_RADII.pill,
     borderWidth: StyleSheet.hairlineWidth,
     bottom: PILL_INSET_Y,
     left: PILL_INSET_X,
@@ -316,6 +332,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
+    minHeight: 44,
     paddingHorizontal: 4,
     position: 'relative',
   },

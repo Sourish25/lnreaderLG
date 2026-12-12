@@ -57,14 +57,15 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
   const {
     defaultChapterSort,
     reduceAppAnimations = false,
+    ePaperOptimizations = false,
     dateFormat = 'default',
     relativeTimestamps = true,
   } = useAppSettings();
   const listRef = useRef<NativeChapterListRef | null>(null);
 
   const styles = useMemo(
-    () => createStylesheet(theme, insets),
-    [theme, insets],
+    () => createStylesheet(theme, insets, ePaperOptimizations),
+    [theme, insets, ePaperOptimizations],
   );
 
   const { sort = defaultChapterSort } = novelSettings;
@@ -96,8 +97,6 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
    * loading; the list then mounts at `initialPosition` instead of scrolling.
    */
   const scrollToIndex = useRef<number | undefined>(currentScrollIndex);
-
-  // --- Native list data ---
 
   // Page, sort, filter and scanlator changes replace the chapter list.
   const chapterSetKey = useMemo(
@@ -143,8 +142,6 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
     [dateFormat, relativeTimestamps],
   );
 
-  // --- Footer buttons ---
-
   const [highlightedVisibility, setHighlightedVisibility] =
     useState<HighlightedVisibility>('visible');
 
@@ -176,8 +173,6 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
     }
     return buttons;
   }, [currentScrollIndex, highlightedVisibility, listAscending]);
-
-  // --- Press ---
 
   const openChapter = useCallback(
     (item: ChapterInfo) => {
@@ -293,11 +288,15 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
   );
 };
 
-const createStylesheet = (theme: ThemeColors, insets: EdgeInsets) => {
-  const tokens = getFolioTokens(theme);
+const createStylesheet = (
+  theme: ThemeColors,
+  insets: EdgeInsets,
+  ePaper = false,
+) => {
+  const tokens = getFolioTokens(theme, ePaper);
   return StyleSheet.create({
     button: {
-      borderRadius: FOLIO_RADII.pill,
+      borderRadius: FOLIO_RADII.button,
       marginVertical: 4,
     },
     drawer: {

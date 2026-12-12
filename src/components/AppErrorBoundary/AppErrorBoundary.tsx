@@ -10,6 +10,7 @@ import { getErrorChainMessages } from '@utils/error';
 import { showToast } from '@utils/showToast';
 import { Button, List } from '@components';
 import { useTheme } from '@hooks/persisted';
+import { FOLIO_RADII, getFolioTokens } from '@theme/folioDesignSystem';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { restartApplication, shareCrashLogs } from '@services/crashLogs';
 
@@ -23,6 +24,7 @@ export const ErrorFallback: React.FC<ErrorFallbackProps> = ({
   resetError,
 }) => {
   const theme = useTheme();
+  const tokens = useMemo(() => getFolioTokens(theme), [theme]);
   const [isSharing, setIsSharing] = useState(false);
 
   const fallbackGetString = (
@@ -89,58 +91,61 @@ export const ErrorFallback: React.FC<ErrorFallbackProps> = ({
     <SafeAreaView
       style={[styles.mainCtn, { backgroundColor: theme.background }]}
     >
-      <View style={styles.errorInfoCtn}>
-        <Text style={[styles.errorTitle, { color: theme.onSurface }]}>
-          {fallbackGetString(
-            'errorBoundary.title',
-            'An Unexpected Error Occurred',
-          )}
-        </Text>
-        <Text style={[styles.errorDesc, { color: theme.onSurface }]}>
-          {fallbackGetString(
-            'errorBoundary.description',
-            'The application ran into an unexpected error. Please share the crash logs in our Discord support channel.',
-          )}
-        </Text>
-        <Text
-          style={[styles.versionDetails, { color: theme.onSurfaceVariant }]}
-        >
-          {versionDetails}
-        </Text>
-        <ScrollView
-          style={[
-            styles.errorCtn,
-            {
-              backgroundColor: theme.surfaceVariant,
-            },
-          ]}
-          contentContainerStyle={styles.errorContent}
-        >
-          <Text style={[styles.errorText, { color: theme.onSurfaceVariant }]}>
-            {`${chainMessages.join('\n\nCaused by: ')}\n\n${error.stack}`}
+      <View style={styles.centeredShell}>
+        <View style={styles.errorInfoCtn}>
+          <Text style={[styles.errorTitle, { color: theme.onSurface }]}>
+            {fallbackGetString(
+              'errorBoundary.title',
+              'An Unexpected Error Occurred',
+            )}
           </Text>
-        </ScrollView>
-      </View>
-      <List.Divider theme={theme} />
-      <View style={styles.actionsCtn}>
-        <Button
-          disabled={isSharing}
-          loading={isSharing}
-          onPress={handleShareCrashLogs}
-          title={fallbackGetString(
-            'errorBoundary.shareCrashLogs',
-            'Share crash logs',
-          )}
-          mode="outlined"
-        />
-        <Button
-          onPress={handleRestart}
-          title={fallbackGetString(
-            'errorBoundary.restart',
-            'Restart the application',
-          )}
-          mode="contained"
-        />
+          <Text style={[styles.errorDesc, { color: theme.onSurface }]}>
+            {fallbackGetString(
+              'errorBoundary.description',
+              'The application ran into an unexpected error. Please share the crash logs in our Discord support channel.',
+            )}
+          </Text>
+          <Text
+            style={[styles.versionDetails, { color: theme.onSurfaceVariant }]}
+          >
+            {versionDetails}
+          </Text>
+          <ScrollView
+            style={[
+              styles.errorCtn,
+              {
+                backgroundColor: tokens.chromeSurface,
+                borderColor: tokens.inkHairline,
+              },
+            ]}
+            contentContainerStyle={styles.errorContent}
+          >
+            <Text style={[styles.errorText, { color: theme.onSurfaceVariant }]}>
+              {`${chainMessages.join('\n\nCaused by: ')}\n\n${error.stack}`}
+            </Text>
+          </ScrollView>
+        </View>
+        <List.Divider theme={theme} />
+        <View style={styles.actionsCtn}>
+          <Button
+            disabled={isSharing}
+            loading={isSharing}
+            onPress={handleShareCrashLogs}
+            title={fallbackGetString(
+              'errorBoundary.shareCrashLogs',
+              'Share crash logs',
+            )}
+            mode="outlined"
+          />
+          <Button
+            onPress={handleRestart}
+            title={fallbackGetString(
+              'errorBoundary.restart',
+              'Restart the application',
+            )}
+            mode="contained"
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -164,38 +169,47 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 20,
   },
-  errorCtn: {
+  centeredShell: {
+    alignSelf: 'center',
     flex: 1,
-    borderRadius: 8,
-    marginBottom: 16,
+    maxWidth: 560,
+    width: '100%',
   },
   errorContent: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 14,
     paddingVertical: 16,
   },
-  errorText: {
-    lineHeight: 20,
+  errorCtn: {
+    borderRadius: FOLIO_RADII.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    flex: 1,
+    marginBottom: 16,
   },
   errorDesc: {
     lineHeight: 20,
     marginTop: 8,
+    textAlign: 'center',
   },
   errorInfoCtn: {
     flex: 1,
     padding: 16,
     paddingTop: 32,
   },
+  errorText: {
+    lineHeight: 20,
+  },
   errorTitle: {
     fontSize: 20,
+    fontWeight: '600',
     marginBottom: 8,
     textAlign: 'center',
+  },
+  mainCtn: {
+    flex: 1,
   },
   versionDetails: {
     lineHeight: 24,
     marginVertical: 16,
     textAlign: 'center',
-  },
-  mainCtn: {
-    flex: 1,
   },
 });

@@ -1,8 +1,8 @@
-import { StyleSheet, View, FlatList, Text, FlatListProps } from 'react-native';
+import { StyleSheet, FlatList, FlatListProps } from 'react-native';
 import { useTheme } from '@hooks/persisted';
 
 import ListView from '../../components/ListView';
-import { Appbar } from '@components';
+import { Appbar, EmptyView, SafeAreaView } from '@components';
 import { SourceNovelsScreenProps } from '@navigators/types';
 import { NovelInfo } from '@database/types';
 import { getString } from '@i18n/translations';
@@ -28,7 +28,7 @@ const SourceNovels = ({ navigation, route }: SourceNovelsScreenProps) => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView excludeTop>
       <Appbar
         title={getString('browseScreen.selectNovel')}
         handleGoBack={navigation.goBack}
@@ -36,28 +36,34 @@ const SourceNovels = ({ navigation, route }: SourceNovelsScreenProps) => {
       />
       <FlatList
         data={sourceNovels}
+        contentContainerStyle={[
+          styles.listContent,
+          !sourceNovels.length && styles.emptyList,
+        ]}
         keyExtractor={item => 'migrateFrom' + item.id}
         renderItem={renderItem}
         ListEmptyComponent={
-          <Text
-            style={[
-              {
-                color: theme.onSurfaceVariant,
-              },
-              styles.text,
-            ]}
-          >
-            {getString('browseScreen.noSource')}
-          </Text>
+          <EmptyView
+            description={getString('browseScreen.noSource')}
+            theme={theme}
+          />
         }
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
 export default SourceNovels;
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  text: { padding: 20, textAlign: 'center' },
+  emptyList: {
+    flexGrow: 1,
+  },
+  listContent: {
+    alignSelf: 'center',
+    maxWidth: 840,
+    paddingBottom: 24,
+    paddingHorizontal: 4,
+    width: '100%',
+  },
 });

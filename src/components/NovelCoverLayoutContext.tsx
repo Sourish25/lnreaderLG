@@ -34,14 +34,25 @@ export const useNovelCoverLayoutValue = (
   const orientation = useDeviceOrientation();
 
   return useMemo(() => {
+    const isTablet = width >= 600;
+    const globalSearchColumns = isTablet
+      ? Math.max(3, Math.floor(width / 145))
+      : 3;
     const numColumns = globalSearch
-      ? 3
-      : orientation === 'landscape'
-        ? 6
-        : displayMode === DisplayModes.List
-          ? 1
-          : novelsPerRow;
-    const coverWidth = globalSearch ? width / 3 - 16 : undefined;
+      ? globalSearchColumns
+      : displayMode === DisplayModes.List
+        ? 1
+        : orientation === 'landscape'
+          ? Math.max(6, Math.floor(width / 150))
+          : isTablet
+            ? Math.max(novelsPerRow, Math.floor(width / 150))
+            : novelsPerRow;
+    const rawGlobalCoverWidth = width / numColumns - 16;
+    const coverWidth = globalSearch
+      ? isTablet
+        ? Math.min(rawGlobalCoverWidth, 156)
+        : rawGlobalCoverWidth
+      : undefined;
     const coverHeight = (coverWidth ?? width / numColumns) * (4 / 3);
 
     return {
